@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>王国ポータル</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=M+PLUS+1p:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #EEF2F6;
+    --surface: #FFFFFF;
+    --ink: #142233;
+    --muted: #5E7084;
+    --line: #D5DEE8;
+    --band: #102A43;
+    --band-ink: #E8F1FA;
+    --band-muted: #9FB6CC;
+    --accent: #2F80C8;
+    --accent-soft: #D7E8F7;
+    --flame: #D9772B;
+    --flame-soft: #F7DEC8;
+    --ok: #2E8B57;
+    --down: #C0473A;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0B1622; --surface: #12212F; --ink: #E3ECF5; --muted: #93A7BB; --line: #22364A;
+      --band: #071019; --band-ink: #E3ECF5; --band-muted: #7F96AC;
+      --accent: #6CB2F0; --accent-soft: #173450; --flame: #F0A060; --flame-soft: #4A2E17;
+      --ok: #5CC28A; --down: #F07C70;
+      color-scheme: dark;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "M PLUS 1p", "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 15px; line-height: 1.65;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; border-radius: 3px; }
+  .num { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; }
+
+  /* ヘッダー */
+  header.band { background: var(--band); color: var(--band-ink); padding-top: env(safe-area-inset-top, 0px); }
+  header.band .in { max-width: 1100px; margin: 0 auto; padding: 14px 20px 0; }
+  .brandrow { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .brand { font-weight: 700; font-size: 18px; color: var(--band-ink); }
+  .brand .num { font-size: 26px; font-weight: 700; margin-right: 6px; letter-spacing: .02em; }
+  .updated { margin-left: auto; font-size: 12px; color: var(--band-muted); }
+  nav.tabs { display: flex; gap: 4px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs a {
+    color: var(--band-muted); padding: 8px 14px 10px; font-size: 14px; white-space: nowrap;
+    border-bottom: 3px solid transparent;
+  }
+  nav.tabs a:hover { color: var(--band-ink); text-decoration: none; }
+  nav.tabs a[aria-current=page] { color: var(--band-ink); border-bottom-color: var(--flame); font-weight: 700; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 22px 20px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; line-height: 1.35; }
+  h2 { font-size: 17px; margin: 34px 0 6px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  h2 small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .lead { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .dim { color: var(--muted); font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 14px 0 6px; }
+  .stats div { padding: 10px 14px; box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); }
+  .stats dt { font-size: 12px; color: var(--muted); }
+  .stats dd { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .note { font-size: 13px; color: var(--muted); padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; background: var(--surface); margin: 8px 0 14px; }
+  .note b { color: var(--ink); }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 8px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { font-size: 12px; font-weight: 500; color: var(--muted); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable[aria-sort=descending]::after { content: " ▼"; font-size: 9px; }
+  th.sortable[aria-sort=ascending]::after { content: " ▲"; font-size: 9px; }
+  td.r, th.r { text-align: right; }
+  td.wrap { white-space: normal; min-width: 7.5em; }
+  td .num { font-size: 16px; }
+  tbody tr:hover { background: color-mix(in srgb, var(--accent-soft) 40%, transparent); }
+  .rk { color: var(--muted); width: 3em; }
+  h1 .tag { font-size: 1.05em; }
+  .tag { font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 15px; letter-spacing: .02em; }
+
+  .bar { display: grid; grid-template-columns: minmax(80px, 1fr) 5.4em; align-items: center; gap: 10px; min-width: 180px; }
+  .bar i { display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar i b { display: block; height: 100%; background: var(--accent); }
+  .bar > span { text-align: right; }
+
+  .delta { font-size: 12px; }
+  .delta.up { color: var(--ok); }
+  .delta.down { color: var(--down); }
+
+  .pill { display: inline-block; font-size: 12px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); line-height: 1.7; }
+  .pill.r5 { border-color: var(--flame); color: var(--flame); font-weight: 700; }
+  .pill.r4 { border-color: var(--accent); color: var(--accent); }
+
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+  .seg button { font: inherit; font-size: 13px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .seg button[aria-selected=true] { border-color: var(--flame); color: var(--flame); font-weight: 700; }
+
+  .toolsrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; }
+  input[type=search] { font: inherit; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); width: min(280px, 100%); }
+  button.more { font: inherit; font-size: 14px; padding: 7px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; margin-top: 10px; }
+
+  /* 日程 */
+  .events { display: grid; gap: 10px; }
+  .ev { display: grid; grid-template-columns: 7.5em 1fr; gap: 14px; padding: 12px 14px; align-items: start; }
+  .ev .when { font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .ev .when b { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 22px; color: var(--ink); font-weight: 700; }
+  .ev h3 { margin: 0; font-size: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .ev p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .ev.now { border-color: var(--flame); box-shadow: inset 4px 0 0 var(--flame); }
+  .kind { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .kind.svs, .kind.castle { background: var(--flame-soft); color: var(--flame); }
+  details.past summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 18px 0 10px; }
+
+  /* ルール・ツール */
+  .rules { display: grid; gap: 12px; }
+  .rules section { padding: 14px 16px; }
+  .rules h3 { margin: 0 0 6px; font-size: 16px; display: flex; gap: 8px; align-items: center; }
+  .rules ul { margin: 0; padding-left: 1.3em; }
+  .rules li { margin: 2px 0; }
+  .status { font-size: 11px; padding: 1px 8px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
+  .status.ok { border-color: var(--ok); color: var(--ok); }
+  .toolgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .tool { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .tool h3 { margin: 0; font-size: 16px; }
+  .tool p { margin: 0; font-size: 13px; color: var(--muted); flex: 1; }
+  .tool .go { margin-top: 8px; font-size: 14px; }
+  .tool.off { opacity: .65; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 24px; }
+  footer { max-width: 1100px; margin: 0 auto; padding: 0 20px 40px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 560px) {
+    main { padding: 16px 14px 56px; }
+    header.band .in { padding: 12px 14px 0; }
+    .ev { grid-template-columns: 1fr; gap: 4px; }
+    .ev .when b { display: inline; margin-right: 6px; }
+    th, td { padding: 7px 9px; }
+    .bar { grid-template-columns: 1fr; min-width: 0; }
+    .bar i { display: none; }
+    .hsp { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <div class="brandrow">
+      <a class="brand" href="#/" id="brand">王国ポータル</a>
+      <span class="updated" id="updated"></span>
+    </div>
+    <nav class="tabs" id="tabs">
+      <a href="#/">勢力図</a>
+      <a href="#/ranking">ランキング</a>
+      <a href="#/events">日程</a>
+      <a href="#/rules">ルール</a>
+      <a href="#/tools">ツール</a>
+    </nav>
+  </div>
+</header>
+<main id="app"><p class="dim">読み込み中…</p></main>
+<footer id="foot">非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。ランキングのデータは Whiteout Stats API から毎日取得しています。</footer>
+
+<script>
+"use strict";
+const app = document.getElementById("app");
+
+// ---------- 読み込み ----------
+const cache = new Map();
+async function load(rel) {
+  if (cache.has(rel)) return cache.get(rel);
+  const p = fetch(rel, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  cache.set(rel, p);
+  return p;
+}
+
+// ---------- 表示用の小さな関数 ----------
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const int = n => (n == null || n === "" || isNaN(n) ? "–" : Number(n).toLocaleString("ja-JP"));
+function jp(n) {
+  if (n == null || n === "" || isNaN(n)) return "–";
+  n = Number(n); const a = Math.abs(n);
+  if (a >= 1e8) return Number((n / 1e8).toFixed(a >= 1e10 ? 0 : 2)).toLocaleString("ja-JP") + "億";
+  if (a >= 1e4) return Number((n / 1e4).toFixed(a >= 1e6 ? 0 : 1)).toLocaleString("ja-JP") + "万";
+  return n.toLocaleString("ja-JP");
+}
+function ago(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const f = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  return f.format(d);
+}
+const safeTag = tag => encodeURIComponent(tag).replace(/%/g, "_");
+const boardRows = (boards, key) => (boards || []).find(b => b.key === key)?.rows || [];
+function bar(v, max) {
+  const pct = max > 0 && v ? Math.max(2, Math.round((Number(v) / max) * 100)) : 0;
+  return `<div class="bar"><i><b style="width:${pct}%"></b></i><span class="num">${jp(v)}</span></div>`;
+}
+function delta(cur, prev, fmt = jp, invert = false) {
+  if (cur == null || prev == null) return `<span class="delta dim">–</span>`;
+  const d = Number(cur) - Number(prev);
+  if (!d) return `<span class="delta dim">±0</span>`;
+  const up = invert ? d < 0 : d > 0;
+  return `<span class="delta ${up ? "up" : "down"}">${d > 0 ? "+" : "−"}${fmt(Math.abs(d))}</span>`;
+}
+function rankPill(label, rank) {
+  const r = Number(rank) || 0;
+  const text = label || (r ? "R" + r : "–");
+  return `<span class="pill ${r === 5 ? "r5" : r === 4 ? "r4" : ""}">${esc(text)}</span>`;
+}
+const WD = ["日", "月", "火", "水", "木", "金", "土"];
+function md(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const wd = WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return { y, text: `${m}/${d}`, wd };
+}
+function todayJst() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
+
+// 並べ替えできる表
+function sortableTable({ columns, rows, initialSort, pageSize = 100, filter }) {
+  const wrap = document.createElement("div");
+  let sort = { ...initialSort }, shown = pageSize;
+  const val = (r, c) => (c.sortVal ? c.sortVal(r) : r[c.key]);
+  function render() {
+    const f = filter ? filter() : () => true;
+    let list = rows.filter(f);
+    const col = columns.find(c => c.key === sort.key);
+    if (col) list = [...list].sort((a, b) => {
+      const x = val(a, col), y = val(b, col);
+      const nx = x == null || x === "", ny = y == null || y === "";
+      if (nx || ny) return nx === ny ? 0 : nx ? 1 : -1;
+      const c = typeof x === "number" || typeof y === "number" ? Number(x) - Number(y) : String(x).localeCompare(String(y), "ja");
+      return sort.dir === "asc" ? c : -c;
+    });
+    const maxes = {};
+    for (const c of columns) if (c.bar) maxes[c.key] = Math.max(0, ...list.map(r => Number(r[c.key]) || 0));
+    wrap.innerHTML = `<div class="tablewrap"><table><thead><tr>${columns.map(c =>
+      `<th class="${c.r ? "r " : ""}${c.sp === false ? "hsp " : ""}${c.nosort ? "" : "sortable"}" data-k="${c.key}" ${c.nosort ? "" : `tabindex="0" aria-sort="${sort.key === c.key ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}"`}>${c.label}</th>`).join("")}</tr></thead>
+      <tbody>${list.slice(0, shown).map((r, i) => `<tr>${columns.map(c => `<td class="${c.r ? "r" : ""}${c.sp === false ? " hsp" : ""}${c.cls ? " " + c.cls : ""}">${c.cell(r, i, maxes[c.key])}</td>`).join("")}</tr>`).join("") ||
+      `<tr><td colspan="${columns.length}" class="dim">該当なし</td></tr>`}</tbody></table></div>
+      ${list.length > shown ? `<button type="button" class="more">さらに表示（残り ${list.length - shown} 件）</button>` : ""}`;
+    wrap.querySelectorAll("th.sortable").forEach(th => {
+      const go = () => { const k = th.dataset.k; sort = { key: k, dir: sort.key === k && sort.dir === "desc" ? "asc" : "desc" }; render(); };
+      th.onclick = go; th.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+    });
+    const more = wrap.querySelector("button.more");
+    if (more) more.onclick = () => { shown += pageSize; render(); };
+  }
+  render();
+  wrap.rerender = render;
+  return wrap;
+}
+
+const NO_DATA = `<div class="note">ランキングのデータはまだありません。GitHub Actions の初回の取得が終わると表示されます（毎日 4:00 ごろ更新）。</div>`;
+const POWER_NOTE = `<div class="note"><b>戦力について</b>：戦力には兵の数が含まれるので、実際に戦ったときの強さとは一致しないことがあります。規模の目安として見てください。</div>`;
+
+// 一番近い「n日前」の記録を探す（ちょうどの日がなければ、それより前で一番新しいもの）
+function snapshotBefore(history, days) {
+  const list = history?.snapshots || [];
+  if (list.length < 2) return null;
+  const latest = list[list.length - 1].date;
+  const t = new Date(latest + "T00:00:00Z").getTime() - days * 864e5;
+  let best = null;
+  for (const s of list.slice(0, -1)) if (new Date(s.date + "T00:00:00Z").getTime() <= t) best = s;
+  return best || list[0];
+}
+
+// ---------- 勢力図（ホーム） ----------
+async function viewHome() {
+  const [d, hist, ev] = await Promise.all([load("data/state.json"), load("data/history.json"), load("content/events.json")]);
+  const s = d?.state || {};
+  const al = boardRows(d?.boards, "alliance_power");
+  const lab = boardRows(d?.boards, "labyrinth");
+  const prev = snapshotBefore(hist, 7);
+  const prevAl = new Map((prev?.alliances || []).map(a => [a[0], a]));
+  const stat = (label, v) => `<div><dt>${label}</dt><dd class="num">${v}</dd></div>`;
+  const site = await load("content/site.json");
+
+  let html = `
+    <h1>王国 <span class="num">${esc(site?.kid ?? s.kid ?? "")}</span> の勢力図</h1>
+    <p class="lead">${esc(site?.description || "")}</p>`;
+  if (!d) { app.innerHTML = html + NO_DATA + await upcomingBlock(ev); return; }
+
+  html += `
+    <dl class="stats">
+      ${stat("開設から", s.age_days ? `${int(s.age_days)}<span class="dim">日目</span>` + (s.opened_on ? `<span class="dim" style="display:block">${esc(String(s.opened_on).slice(0, 10))} 開設</span>` : "") : "–")}
+      ${stat("人数", int(s.player_count))}
+      ${stat("同盟数", int(s.alliance_count))}
+      ${stat("総戦力", jp(s.power))}
+      ${stat("7日の戦力増", jp(s.power_gain_7d))}
+      ${stat("全王国中の戦力順位", s.power_rank ? int(s.power_rank) + "位" : "–")}
+    </dl>`;
+
+  // 箱主の目安：同盟ごとに地底探検の最上位の人
+  const labByTag = new Map();
+  lab.forEach((r, i) => {
+    const t = r.alliance_abbr; if (!t) return;
+    const e = labByTag.get(t) || { top: null, second: null, n: 0 };
+    const row = { ...r, rank: r.rank ?? i + 1 };
+    if (!e.top) e.top = row; else if (!e.second) e.second = row;
+    e.n++; labByTag.set(t, e);
+  });
+  const leaders = al.slice(0, 20).map(a => ({ ...a, ...(labByTag.get(a.abbr) || { top: null, second: null, n: 0 }) }))
+    .filter(a => a.top).sort((a, b) => a.top.rank - b.top.rank);
+
+  html += `<h2>各同盟のトップ <small>箱主の目安。地底探検（総合）の順位で比べています</small></h2>
+    <div class="note">地底探検は英雄・ペット・宝石・研究・装備などの育て具合を表すと考えられ、戦力と違って兵の数の影響を受けにくい目安です。兵のTier・火晶・戦闘中のバフは入っていないと思われるので、最終的には実際の勝敗で確かめてください。</div>
+    <div id="leaders"></div>`;
+  html += `<h2>同盟ランキング <small>戦力順・上位${al.length}同盟${prev ? `　前回比は ${md(prev.date).text} の記録との差` : ""}</small></h2>${POWER_NOTE}<div id="alliances"></div>`;
+  html += await upcomingBlock(ev);
+  app.innerHTML = html;
+
+  app.querySelector("#leaders").append(sortableTable({
+    rows: leaders, initialSort: { key: "_top", dir: "asc" }, pageSize: 20,
+    columns: [
+      { key: "abbr", label: "同盟", cls: "wrap", cell: r => allianceLink(r.abbr, r.name) },
+      { key: "_top", label: "トップ", cls: "wrap", sortVal: r => r.top.rank, cell: r => `${esc(r.top.nick_name)} <span class="dim">${r.top.rank}位・${int(r.top.score)}</span>` },
+      { key: "_second", label: "2番手", sp: false, sortVal: r => r.second?.rank, cell: r => r.second ? `${esc(r.second.nick_name)} <span class="dim">${r.second.rank}位・${int(r.second.score)}</span>` : `<span class="dim">–</span>` },
+      { key: "n", label: `上位${lab.length}人中`, r: true, cell: r => `<span class="num">${r.n}</span><span class="dim">人</span>` },
+    ],
+  }));
+  app.querySelector("#alliances").append(sortableTable({
+    rows: al.map((r, i) => ({ ...r, rank: r.rank ?? i + 1, _prev: prevAl.get(r.abbr)?.[2] ?? null })),
+    initialSort: { key: "rank", dir: "asc" }, pageSize: 20,
+    columns: [
+      { key: "rank", label: "順位", cls: "rk", cell: r => `<span class="num">${r.rank}</span>` },
+      { key: "abbr", label: "同盟", cls: "wrap", cell: r => allianceLink(r.abbr, r.name) },
+      { key: "leader_name", label: "盟主", sp: false, cell: r => esc(r.leader_name || "–") },
+      { key: "member_count", label: "人数", r: true, sp: false, cell: r => `<span class="num">${int(r.member_count)}</span>` },
+      { key: "score", label: "戦力", bar: true, cell: (r, i, mx) => bar(r.score, mx) },
+      { key: "_d", label: "前回比", r: true, nosort: true, cell: r => delta(r.score, r._prev) },
+    ],
+  }));
+}
+function allianceLink(tag, name) {
+  return `<a href="#/alliance/${encodeURIComponent(tag)}"><span class="tag">[${esc(tag)}]</span> ${esc(name || "")}</a>`;
+}
+async function upcomingBlock(ev) {
+  const list = (ev?.events || []).filter(e => (e.end || e.start) >= todayJst()).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 3);
+  if (!list.length) return "";
+  return `<h2>次のイベント <small><a href="#/events">日程をすべて見る</a></small></h2><div class="events">${list.map(e => eventCard(e, ev.kinds)).join("")}</div>`;
+}
+
+// ---------- ランキング ----------
+const BOARDS = [
+  { key: "labyrinth", label: "地底探検 総合", fmt: "int" },
+  { key: "land_of_heroes", label: "英雄の地", fmt: "label" },
+  { key: "cave_of_monsters", label: "獣の洞窟", fmt: "label" },
+  { key: "charm_mine", label: "宝石鉱山", fmt: "label" },
+  { key: "research_center", label: "地下科学研究所", fmt: "label" },
+  { key: "gear_forge", label: "装備の鍛冶炉", fmt: "label" },
+  { key: "gaia_heart", label: "大地の心", fmt: "label" },
+  { key: "personal_power", label: "個人戦力", fmt: "jp", note: true },
+  { key: "chief_gear", label: "領主装備", fmt: "jp" },
+  { key: "chief_charm", label: "領主宝石", fmt: "jp" },
+  { key: "pet_power", label: "ペット", fmt: "jp" },
+  { key: "master_power", label: "専門家", fmt: "jp" },
+];
+async function viewRanking(key) {
+  const [d, hist] = await Promise.all([load("data/state.json"), load("data/history.json")]);
+  if (!d) { app.innerHTML = `<h1>ランキング</h1>` + NO_DATA; return; }
+  const avail = BOARDS.filter(b => boardRows(d.boards, b.key).length);
+  const cur = avail.find(b => b.key === key) || avail[0];
+  if (!cur) { app.innerHTML = `<h1>ランキング</h1>` + NO_DATA; return; }
+  const rows = boardRows(d.boards, cur.key).map((r, i) => ({ ...r, rank: r.rank ?? i + 1 }));
+  // 前回比（地底探検総合と個人戦力だけ記録している）
+  const prev = snapshotBefore(hist, 7);
+  const prevList = cur.key === "labyrinth" ? prev?.labyrinth : cur.key === "personal_power" ? prev?.power : null;
+  const prevRank = new Map((prevList || []).map((p, i) => [String(p[0]), i + 1]));
+  const showPrev = prevList && prevList.length;
+
+  app.innerHTML = `
+    <h1>ランキング</h1>
+    <p class="lead">王国内の上位${rows.length}人です。</p>
+    <div class="seg" role="tablist">${avail.map(b => `<button type="button" role="tab" aria-selected="${b.key === cur.key}" data-k="${b.key}">${b.label}</button>`).join("")}</div>
+    ${cur.note ? POWER_NOTE : ""}
+    <div class="toolsrow"><input type="search" id="q" placeholder="領主・同盟で絞り込み" autocomplete="off" aria-label="領主・同盟で絞り込み"></div>
+    <div id="list"></div>`;
+  app.querySelectorAll(".seg button").forEach(b => b.onclick = () => { location.hash = `#/ranking/${b.dataset.k}`; });
+  const q = app.querySelector("#q");
+  const fmt = r => cur.fmt === "jp" ? jp(r.score) : cur.fmt === "label" && r.score_label ? esc(r.score_label) : int(r.score);
+  const table = sortableTable({
+    rows, initialSort: { key: "rank", dir: "asc" },
+    filter: () => { const v = q.value.trim().toLowerCase(); return r => !v || String(r.nick_name || "").toLowerCase().includes(v) || String(r.alliance_abbr || "").toLowerCase().includes(v); },
+    columns: [
+      { key: "rank", label: "順位", cls: "rk", cell: r => `<span class="num">${r.rank}</span>` },
+      { key: "nick_name", label: "領主", cell: r => esc(r.nick_name) },
+      { key: "alliance_abbr", label: "同盟", cell: r => r.alliance_abbr ? `<a class="tag" href="#/alliance/${encodeURIComponent(r.alliance_abbr)}">[${esc(r.alliance_abbr)}]</a>` : `<span class="dim">–</span>` },
+      { key: "score", label: "スコア", r: true, cell: r => `<span class="num">${fmt(r)}</span>` },
+      ...(showPrev ? [{ key: "_d", label: "順位の変化", r: true, nosort: true, cell: r => {
+        const p = prevRank.get(String(r.uid));
+        return p ? delta(r.rank, p, x => x, true) : `<span class="delta dim">新</span>`;
+      } }] : []),
+    ],
+  });
+  q.oninput = () => table.rerender();
+  app.querySelector("#list").append(table);
+}
+
+// ---------- 同盟の名簿 ----------
+async function viewAlliance(tag) {
+  const [d, sd] = await Promise.all([load(`data/alliances/${safeTag(tag)}.json`), load("data/state.json")]);
+  const alRow = boardRows(sd?.boards, "alliance_power").find(r => r.abbr === tag);
+  const lab = new Map(boardRows(sd?.boards, "labyrinth").map((r, i) => [String(r.uid), { score: r.score, rank: r.rank ?? i + 1 }]));
+  const head = `<p class="dim"><a href="#/">勢力図に戻る</a></p><h1><span class="tag">[${esc(tag)}]</span> ${esc(d?.alliance?.name || alRow?.name || "")}</h1>`;
+  if (!d) {
+    app.innerHTML = head + `<div class="note">この同盟の名簿はまだありません。名簿を取るのは戦力上位の同盟だけです（config.json の roster_alliances で数を変えられます）。</div>`;
+    return;
+  }
+  const a = d.alliance || {};
+  const m = (d.members || []).map(x => { const L = lab.get(String(x.uid)); return { ...x, _lab: L?.score ?? null, _labRank: L?.rank ?? null }; });
+  const stat = (label, v) => `<div><dt>${label}</dt><dd class="num">${v}</dd></div>`;
+  app.innerHTML = head + `
+    <p class="lead">盟主 ${esc(a.leader_name || alRow?.leader_name || "–")}　更新 ${ago(d.updated_at)}</p>
+    <dl class="stats">
+      ${stat("同盟戦力", jp(a.power ?? alRow?.score))}
+      ${stat("メンバー", int(a.count ?? m.length))}
+      ${stat("地底探検 上位入り", int(m.filter(x => x._lab != null).length) + "人")}
+    </dl>
+    <h2>メンバー</h2>
+    <p class="dim">地底探検は王国内の上位${lab.size}人の記録です。それより下の人は「圏外」と表示されます。</p>
+    <div class="toolsrow"><input type="search" id="q" placeholder="領主を検索" autocomplete="off" aria-label="領主を検索"></div>
+    <div id="list"></div>`;
+  const q = app.querySelector("#q");
+  const table = sortableTable({
+    rows: m, initialSort: { key: "_lab", dir: "desc" },
+    filter: () => { const v = q.value.trim().toLowerCase(); return r => !v || String(r.nick_name || "").toLowerCase().includes(v); },
+    columns: [
+      { key: "nick_name", label: "領主", cell: r => esc(r.nick_name) },
+      { key: "alliance_rank", label: "階級", sortVal: r => Number(r.alliance_rank) || 0, cell: r => rankPill(r.alliance_rank_label, r.alliance_rank) },
+      { key: "_lab", label: "地底探検", r: true, cell: r => r._lab != null ? `<span class="num">${int(r._lab)}</span> <span class="dim">${r._labRank}位</span>` : `<span class="dim">圏外</span>` },
+      { key: "power", label: "戦力", bar: true, cell: (r, i, mx) => bar(r.power, mx) },
+      { key: "furnace_level", label: "炉Lv", r: true, sp: false, cell: r => `<span class="num">${r.furnace_level ?? "–"}</span>` },
+      { key: "kills", label: "撃破数", r: true, sp: false, cell: r => `<span class="num">${jp(r.kills)}</span>` },
+    ],
+  });
+  q.oninput = () => table.rerender();
+  app.querySelector("#list").append(table);
+}
+
+// ---------- 日程 ----------
+function eventCard(e, kinds) {
+  const s = md(e.start), en = e.end && e.end !== e.start ? md(e.end) : null;
+  const t = todayJst();
+  const now = e.start <= t && (e.end || e.start) >= t;
+  const kindLabel = (kinds || {})[e.kind] || e.kind || "";
+  return `<article class="card ev${now ? " now" : ""}">
+    <div class="when"><b>${s.text}</b>(${s.wd})${en ? `〜${en.text}(${en.wd})` : ""}${now ? `<br><span style="color:var(--flame);font-weight:700">開催中</span>` : ""}</div>
+    <div>
+      <h3>${kindLabel ? `<span class="kind ${esc(e.kind)}">${esc(kindLabel)}</span>` : ""}${esc(e.title || "")}</h3>
+      <p>時刻：${esc(e.time || "未定")}</p>
+      ${e.note ? `<p>${esc(e.note)}</p>` : ""}
+    </div>
+  </article>`;
+}
+async function viewEvents() {
+  const ev = await load("content/events.json");
+  const t = todayJst();
+  const all = (ev?.events || []).filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e.start || ""));
+  const up = all.filter(e => (e.end || e.start) >= t).sort((a, b) => a.start.localeCompare(b.start));
+  const past = all.filter(e => (e.end || e.start) < t).sort((a, b) => b.start.localeCompare(a.start));
+  app.innerHTML = `
+    <h1>イベント日程</h1>
+    <p class="lead">${esc(ev?.note || "")}</p>
+    ${up.length ? `<div class="events">${up.map(e => eventCard(e, ev.kinds)).join("")}</div>` : `<div class="note">予定はまだありません。</div>`}
+    ${past.length ? `<details class="past"><summary>終わったイベント（${past.length}件）</summary><div class="events">${past.map(e => eventCard(e, ev.kinds)).join("")}</div></details>` : ""}`;
+}
+
+// ---------- ルール ----------
+async function viewRules() {
+  const r = await load("content/rules.json");
+  const secs = r?.sections || [];
+  app.innerHTML = `
+    <h1>王国のルール</h1>
+    <p class="lead">${esc(r?.intro || "")}${r?.updated ? `　最終更新 ${esc(r.updated)}` : ""}</p>
+    <div class="rules">${secs.map(s => `
+      <section class="card">
+        <h3>${esc(s.title)}${s.status ? `<span class="status ${s.status === "決定" ? "ok" : ""}">${esc(s.status)}</span>` : ""}</h3>
+        ${(s.items || []).length ? `<ul>${s.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : `<p class="dim" style="margin:0">まだ決まっていません。</p>`}
+      </section>`).join("")}</div>`;
+}
+
+// ---------- ツール ----------
+async function viewTools() {
+  const t = await load("content/tools.json");
+  app.innerHTML = `
+    <h1>ツール</h1>
+    <p class="lead">${esc(t?.note || "")}</p>
+    <div class="toolgrid">${(t?.tools || []).map(x => `
+      <article class="card tool${x.url ? "" : " off"}">
+        <h3>${esc(x.name)}</h3>
+        <p>${esc(x.description || "")}</p>
+        <div class="go">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">開く ↗</a>` : `<span class="dim">準備中</span>`}</div>
+      </article>`).join("")}</div>`;
+}
+
+// ---------- 画面の切り替え ----------
+async function route() {
+  const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+  const page = parts[0] || "";
+  const tabKey = page === "alliance" ? "" : page;
+  document.querySelectorAll("#tabs a").forEach(a => {
+    const k = a.getAttribute("href").replace(/^#\/?/, "");
+    if (k === tabKey) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  app.innerHTML = `<p class="dim">読み込み中…</p>`;
+  try {
+    if (page === "ranking") await viewRanking(parts[1]);
+    else if (page === "alliance" && parts[1]) await viewAlliance(parts[1]);
+    else if (page === "events") await viewEvents();
+    else if (page === "rules") await viewRules();
+    else if (page === "tools") await viewTools();
+    else await viewHome();
+  } catch (e) {
+    console.error(e);
+    app.innerHTML = `<div class="note">表示中に問題が起きました。ページを読み込み直してください。</div>`;
+  }
+  window.scrollTo(0, 0);
+}
+
+(async () => {
+  const [site, meta] = await Promise.all([load("content/site.json"), load("data/meta.json")]);
+  if (site) {
+    document.title = site.name || "王国ポータル";
+    const m = String(site.name || "").match(/^(\d+)\s*(.*)$/);
+    document.getElementById("brand").innerHTML = m ? `<span class="num">${esc(m[1])}</span>${esc(m[2])}` : esc(site.name || "王国ポータル");
+    const links = (site.links || []).filter(l => l.url);
+    if (links.length) document.getElementById("tabs").insertAdjacentHTML("beforeend", links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join(""));
+  }
+  if (meta?.updated_at) document.getElementById("updated").textContent = "データ更新 " + ago(meta.updated_at);
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>

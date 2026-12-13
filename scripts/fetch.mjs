@@ -1,0 +1,166 @@
+// Whiteout Stats API から 1 つの王国（config.json の kid）のデータを取り、public/data/ に保存する。
+// GitHub Actions から毎日 1 回実行する想定。1 回の実行で使う API 回数は「1 + 名簿を取る同盟の数」（初期設定で 13 回）。
+// 必要な環境変数: WOS_API_KEY（GitHub の Secrets に保存）
+//
+// 保存するもの
+//   public/data/state.json          王国の概要とランキング（サイトで使う項目だけ）
+//   public/data/alliances/<タグ>.json 上位同盟の名簿
+//   history/snapshots/<日付>.json    毎日の記録（小さくまとめたもの。リポジトリに残して推移の比較に使う）
+//   public/data/history.json        直近の記録をまとめたもの（サイトで前回比を出すのに使う）
+
+import fs from "node:fs/promises";
+import path from "node:path";
+
+const API_BASE = process.env.WOS_API_BASE || "https://api.whiteoutstats.com/v1";
+const API_KEY = process.env.WOS_API_KEY;
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const DATA = path.join(ROOT, "public", "data");
+const SNAP = path.join(ROOT, "history", "snapshots");
+const MIN_INTERVAL_MS = Number(process.env.WOS_MIN_INTERVAL_MS ?? 1050); // 毎分 60 回の制限に合わせる
+
+if (!API_KEY) {
+  console.error("WOS_API_KEY が設定されていません。GitHub の Settings > Secrets and variables > Actions に登録してください。");
+  process.exit(1);
+}
+
+const config = JSON.parse(await fs.readFile(path.join(ROOT, "config.json"), "utf8"));
+const KID = Number(config.kid);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const now = new Date().toISOString();
+// 記録の日付は日本時間で付ける
+const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+
+// ---------- API 呼び出し（回数管理つき） ----------
+let budget = 0;
+let lastCallAt = 0;
+class BudgetExhausted extends Error {}
+
+async function api(pathAndQuery, { counted = true } = {}) {
+  if (counted && budget <= 0) throw new BudgetExhausted("本日の回数枠の上限に達しました");
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const wait = lastCallAt + MIN_INTERVAL_MS - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastCallAt = Date.now();
+    const res = await fetch(API_BASE + pathAndQuery, {
+      headers: { Authorization: `Bearer ${API_KEY}`, Accept: "application/json" },
+      signal: AbortSignal.timeout(150000),
+    });
+    if (counted) budget--;
+    if (res.status === 429) {
+      const dayLeft = Number(res.headers.get("X-RateLimit-Remaining-Day"));
+      if (dayLeft === 0) throw new BudgetExhausted("API 側で 1 日の上限に達しました");
+      const reset = Number(res.headers.get("X-RateLimit-Reset-Minute"));
+      const ms = reset ? Math.max(1000, reset * 1000 - Date.now() + 500) : 61000;
+      console.warn(`429: ${Math.round(ms / 1000)} 秒待って再試行 (${pathAndQuery})`);
+      await sleep(ms);
+      continue;
+    }
+    if (res.status === 404) return null;
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      if (res.status >= 500 && attempt < 4) { await sleep(5000); continue; }
+      throw new Error(`HTTP ${res.status} ${pathAndQuery} ${text.slice(0, 200)}`);
+    }
+    return res.json();
+  }
+  throw new Error(`再試行の上限に達しました: ${pathAndQuery}`);
+}
+
+// ---------- 応答の形の違いを吸収するヘルパー ----------
+function firstArray(obj, keys) {
+  if (Array.isArray(obj)) return obj;
+  if (!obj || typeof obj !== "object") return [];
+  for (const k of keys) if (Array.isArray(obj[k])) return obj[k];
+  for (const v of Object.values(obj)) if (Array.isArray(v) && v.length && typeof v[0] === "object") return v;
+  return [];
+}
+const pick = (o, fields) => Object.fromEntries(fields.filter((f) => o?.[f] !== undefined).map((f) => [f, o[f]]));
+
+const STATE_FIELDS = [
+  "kid", "name", "player_count", "alliance_count", "age_days", "opened_on", "power", "avg_power", "power_rank",
+  "power_gain_7d", "labyrinth", "pet_power", "island_prosperity", "master_power", "active_7d", "active_30d",
+];
+const KEEP_BOARDS = new Set([
+  "alliance_power", "personal_power",
+  "labyrinth", "land_of_heroes", "cave_of_monsters", "charm_mine", "research_center", "gear_forge", "gaia_heart",
+  "chief_gear", "chief_charm", "master_power", "pet_power",
+]);
+const ALLIANCE_ROW = ["rank", "abbr", "name", "score", "member_count", "leader_name"];
+const PLAYER_ROW = ["rank", "uid", "nick_name", "alliance_abbr", "score", "score_label"];
+const MEMBER_FIELDS = ["uid", "nick_name", "alliance_rank", "alliance_rank_label", "power", "furnace_level", "kills"];
+
+function trimBoards(boards) {
+  if (!boards) return [];
+  const list = Array.isArray(boards) ? boards : Object.entries(boards).map(([key, v]) => ({ key, ...(Array.isArray(v) ? { rows: v } : v) }));
+  return list
+    .filter((b) => KEEP_BOARDS.has(b.key))
+    .map((b) => ({
+      key: b.key,
+      rows: firstArray(b, ["rows", "entries", "items", "ranks"]).map((r) => pick(r, b.key === "alliance_power" ? ALLIANCE_ROW : PLAYER_ROW)),
+    }))
+    .filter((b) => b.rows.length);
+}
+const rowsOf = (boards, key) => boards.find((b) => b.key === key)?.rows ?? [];
+
+async function writeJSON(file, data) {
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  await fs.writeFile(file, JSON.stringify(data));
+}
+const safeTag = (tag) => encodeURIComponent(tag).replace(/%/g, "_");
+
+// ---------- 本体 ----------
+const log = [];
+try {
+  const usage = await api("/usage", { counted: false });
+  const remaining = usage?.daily?.remaining ?? 5000;
+  budget = Math.max(0, remaining - (config.daily_safety_margin ?? 50));
+  console.log(`本日の残り回数: ${remaining}（今回使える上限: ${budget}）`);
+
+  // 1) 王国の概要とランキング
+  const body = await api(`/states/${KID}?include=boards&limit=${config.board_limit ?? 100}`);
+  if (!body) throw new Error(`王国 ${KID} が見つかりません`);
+  const state = pick(body.state ?? body, STATE_FIELDS);
+  const boards = trimBoards(body.boards ?? body.state?.boards);
+  await writeJSON(path.join(DATA, "state.json"), { updated_at: now, state, boards });
+  log.push(`王国 ${KID}: ランキング ${boards.length} 種類`);
+
+  // 2) 上位同盟の名簿
+  const tops = rowsOf(boards, "alliance_power").slice(0, config.roster_alliances ?? 12);
+  const index = [];
+  for (const a of tops) {
+    if (!a.abbr) continue;
+    const r = await api(`/alliances/${KID}/${encodeURIComponent(a.abbr)}?include=info,roster`);
+    if (!r) { console.warn(`同盟が見つかりません: ${a.abbr}`); continue; }
+    const info = r.alliance ?? r.info ?? r;
+    const members = firstArray(r.members ?? r.roster ?? r, ["members", "roster"]).map((m) => pick(m, MEMBER_FIELDS));
+    await writeJSON(path.join(DATA, "alliances", `${safeTag(a.abbr)}.json`), {
+      updated_at: now,
+      alliance: pick(info, ["abbr", "name", "power", "power_rank", "count", "leader_name"]),
+      members,
+    });
+    index.push({ tag: a.abbr, count: members.length });
+  }
+  await writeJSON(path.join(DATA, "alliances", "index.json"), { updated_at: now, alliances: index });
+  log.push(`同盟の名簿: ${index.length} 件`);
+
+  // 3) 毎日の記録（小さくまとめてリポジトリに残す）
+  const slim = (rows, n) => rows.slice(0, n).map((r) => [r.uid ?? null, r.nick_name ?? "", r.alliance_abbr ?? "", r.score ?? null]);
+  const snapshot = {
+    date: today,
+    state: pick(state, ["power", "avg_power", "power_rank", "player_count", "alliance_count", "labyrinth"]),
+    alliances: rowsOf(boards, "alliance_power").slice(0, 30).map((r) => [r.abbr, r.name ?? "", r.score ?? null, r.member_count ?? null, r.leader_name ?? ""]),
+    labyrinth: slim(rowsOf(boards, "labyrinth"), 100),
+    power: slim(rowsOf(boards, "personal_power"), 100),
+  };
+  await writeJSON(path.join(SNAP, `${today}.json`), snapshot);
+  log.push(`記録: ${today}`);
+} catch (e) {
+  if (e instanceof BudgetExhausted) log.push(`途中終了: ${e.message}（続きは次回）`);
+  else { console.error(e); process.exitCode = 1; log.push(`エラー: ${e.message}`); }
+}
+
+// 4) サイト用に直近の記録をまとめる（API は使わない）
+try { await import("./build-history.mjs"); } catch (e) { console.error(e); }
+
+await writeJSON(path.join(DATA, "meta.json"), { updated_at: now, kid: KID, log });
+console.log(log.join("\n"));
