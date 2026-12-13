@@ -70,7 +70,7 @@
   .lead { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
   .dim { color: var(--muted); font-size: 12px; }
 
-  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 14px 0 6px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 14px 0 6px; }
   .stats div { padding: 10px 14px; box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); }
   .stats dt { font-size: 12px; color: var(--muted); }
   .stats dd { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
@@ -116,6 +116,11 @@
   input[type=search] { font: inherit; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); width: min(280px, 100%); }
   button.more { font: inherit; font-size: 14px; padding: 7px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; margin-top: 10px; }
 
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+  .chip { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; color: var(--ink); }
+  .chip .num { font-size: 16px; font-weight: 700; }
+  a.chip:hover { text-decoration: none; border-color: var(--accent); }
+  details.faclist summary { cursor: pointer; color: var(--accent); font-size: 14px; margin: 4px 0 10px; }
   /* 日程 */
   .events { display: grid; gap: 10px; }
   .ev { display: grid; grid-template-columns: 7.5em 1fr; gap: 14px; padding: 12px 14px; align-items: start; }
@@ -282,7 +287,7 @@ function snapshotBefore(history, days) {
 
 // ---------- 勢力図（ホーム） ----------
 async function viewHome() {
-  const [d, hist, ev] = await Promise.all([load("data/state.json"), load("data/history.json"), load("content/events.json")]);
+  const [d, hist, ev, fac] = await Promise.all([load("data/state.json"), load("data/history.json"), load("content/events.json"), load("data/facilities.json")]);
   const s = d?.state || {};
   const al = boardRows(d?.boards, "alliance_power");
   const lab = boardRows(d?.boards, "labyrinth");
@@ -321,6 +326,7 @@ async function viewHome() {
   html += `<h2>各同盟のトップ <small>箱主の目安。地底探検（総合）の順位で比べています</small></h2>
     <div class="note">地底探検は英雄・ペット・宝石・研究・装備などの育て具合を表すと考えられ、戦力と違って兵の数の影響を受けにくい目安です。兵のTier・火晶・戦闘中のバフは入っていないと思われるので、最終的には実際の勝敗で確かめてください。</div>
     <div id="leaders"></div>`;
+  html += facilitiesBlock(fac);
   html += `<h2>同盟ランキング <small>戦力順・上位${al.length}同盟${prev ? `　前回比は ${md(prev.date).text} の記録との差` : ""}</small></h2>${POWER_NOTE}<div id="alliances"></div>`;
   html += await upcomingBlock(ev);
   app.innerHTML = html;
@@ -347,6 +353,64 @@ async function viewHome() {
     ],
   }));
 }
+// ---------- 施設（砦・拠点など）の持ち主 ----------
+// API の項目名が分からない部分があるので、よくある名前を順に探す
+function facInfo(f) {
+  const get = (...keys) => {
+    for (const k of keys) {
+      const v = k.split(".").reduce((o, p) => (o == null ? undefined : o[p]), f);
+      if (v != null && v !== "") return v;
+    }
+    return null;
+  };
+  return {
+    id: get("facility_id", "id"),
+    name: get("name_ja", "name", "facility_name", "type_name"),
+    type: get("type", "category", "kind", "facility_type"),
+    level: get("level", "lv"),
+    tag: get("alliance_abbr", "alliance_tag", "owner_abbr", "owner_alliance_abbr", "owner.abbr", "owner.tag", "alliance.abbr", "alliance.tag"),
+    aname: get("alliance_name", "owner_alliance_name", "owner.name", "alliance.name"),
+    vulnerable: get("vulnerable", "is_vulnerable"),
+    prot: get("protected", "is_protected", "protection", "protection_state", "state", "status"),
+    end: get("end_time", "protection_end", "protect_end_time", "ends_at", "end_at", "expire_time", "protection_end_time"),
+    buff: get("buff_name", "buff", "buff_desc"),
+  };
+}
+function fmtTime(v) {
+  if (v == null || v === "") return "";
+  let t = typeof v === "number" ? (v < 1e12 ? v * 1000 : v) : Date.parse(v);
+  if (!t || isNaN(t)) return esc(v);
+  return new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(t));
+}
+const textOf = v => (v == null ? "" : typeof v === "object" ? (v.name || v.label || v.desc || JSON.stringify(v)) : String(v));
+function facilitiesBlock(fac) {
+  const list = (fac?.facilities || []).map(facInfo);
+  if (!list.length) return "";
+  const count = new Map();
+  for (const x of list) { const k = x.tag || ""; count.set(k, (count.get(k) || 0) + 1); }
+  const owners = [...count.entries()].filter(([k]) => k).sort((a, b) => b[1] - a[1]);
+  const none = count.get("") || 0;
+  const rows = [...list].sort((a, b) => (Number(b.level) || 0) - (Number(a.level) || 0) || String(a.tag || "~").localeCompare(String(b.tag || "~")) || (Number(a.id) || 0) - (Number(b.id) || 0));
+  const state = x => {
+    if (x.vulnerable === true) return `<span class="delta down">攻撃できる</span>`;
+    if (x.vulnerable === false) return `<span class="dim">保護中</span>`;
+    return x.prot != null ? `<span class="dim">${esc(textOf(x.prot))}</span>` : `<span class="dim">–</span>`;
+  };
+  return `<h2>施設の持ち主 <small>王国内の施設 ${list.length}か所・更新 ${ago(fac.updated_at)}</small></h2>
+    <div class="chips">${owners.map(([k, n]) => `<a class="chip" href="#/alliance/${encodeURIComponent(k)}"><span class="tag">[${esc(k)}]</span> <span class="num">${n}</span></a>`).join("")}${none ? `<span class="chip dim">持ち主なし <span class="num">${none}</span></span>` : ""}</div>
+    <details class="faclist"><summary>施設の一覧を見る</summary>
+    <div class="tablewrap"><table><thead><tr><th>施設</th><th class="r">Lv</th><th>持ち主</th><th>状態</th><th class="hsp">保護の終了</th><th class="hsp">効果</th></tr></thead><tbody>
+    ${rows.map(x => `<tr>
+      <td>${esc(textOf(x.name) || (x.type ? textOf(x.type) : "施設"))}${x.id != null ? ` <span class="dim">#${esc(x.id)}</span>` : ""}</td>
+      <td class="r"><span class="num">${esc(x.level ?? "–")}</span></td>
+      <td>${x.tag ? `<a class="tag" href="#/alliance/${encodeURIComponent(x.tag)}">[${esc(x.tag)}]</a> ${esc(x.aname || "")}` : `<span class="dim">なし</span>`}</td>
+      <td>${state(x)}</td>
+      <td class="hsp">${fmtTime(x.end) || `<span class="dim">–</span>`}</td>
+      <td class="hsp">${esc(textOf(x.buff))}</td>
+    </tr>`).join("")}
+    </tbody></table></div></details>`;
+}
+
 function allianceLink(tag, name) {
   return `<a href="#/alliance/${encodeURIComponent(tag)}"><span class="tag">[${esc(tag)}]</span> ${esc(name || "")}</a>`;
 }

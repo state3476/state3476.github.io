@@ -143,6 +143,23 @@ try {
   await writeJSON(path.join(DATA, "alliances", "index.json"), { updated_at: now, alliances: index });
   log.push(`同盟の名簿: ${index.length} 件`);
 
+  // 2-b) 施設（砦・拠点など）の持ち主。失敗しても他のデータは保存する
+  try {
+    const fb = await api(`/states/${KID}/facilities`);
+    const items = firstArray(fb, ["facilities", "items", "data", "results"]).map((f) => {
+      // 画像の URL など、サイトで使わない大きな項目は落とす
+      const out = {};
+      for (const [k, v] of Object.entries(f || {})) if (!/_url$|^avatar|^icon|^image/.test(k)) out[k] = v;
+      return out;
+    });
+    await writeJSON(path.join(DATA, "facilities.json"), { updated_at: now, facilities: items });
+    log.push(`施設: ${items.length} 件`);
+  } catch (e) {
+    if (e instanceof BudgetExhausted) throw e;
+    console.error(e);
+    log.push(`施設: 取得に失敗（${e.message}）`);
+  }
+
   // 3) 毎日の記録（小さくまとめてリポジトリに残す）
   const slim = (rows, n) => rows.slice(0, n).map((r) => [r.uid ?? null, r.nick_name ?? "", r.alliance_abbr ?? "", r.score ?? null]);
   const snapshot = {

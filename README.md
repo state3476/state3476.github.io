@@ -9,18 +9,28 @@ GitHub Pages で公開し、ランキングは Whiteout Stats API から毎日�
 
 | ページ | 中身 | 更新のしかた |
 |---|---|---|
-| 勢力図 | 王国の概要、各同盟のトップ（箱主の目安）、同盟ランキング、次のイベント | 自動（毎日 4:00） |
+| 勢力図 | 王国の概要、各同盟のトップ（箱主の目安）、施設（砦・拠点など）の持ち主、同盟ランキング、次のイベント | 自動（毎日 4:00） |
 | ランキング | 地底探検（総合と6エリア）、個人戦力、領主装備、領主宝石、ペット、専門家 | 自動 |
 | 同盟の名簿 | 戦力上位の同盟のメンバー一覧（地底探検の順位つき） | 自動 |
-| 日程 | イベントの予定 | `public/content/events.json` を編集 |
-| ルール | NAP・王城の持ち回り・砦の割り振りなど | `public/content/rules.json` を編集 |
-| ツール | ツールへのリンク | `public/content/tools.json` を編集 |
+| 日程 | イベントの予定 | 管理ページ、または `public/content/events.json` を編集 |
+| ルール | NAP・王城の持ち回り・砦の割り振りなど | 管理ページ、または `public/content/rules.json` を編集 |
+| ツール | ツールへのリンク | 管理ページ、または `public/content/tools.json` を編集 |
 
 サイト名やリンク（同盟サイト・Discord）は `public/content/site.json` で変えられます。
+
+## 管理ページ
+
+https://state3476.github.io/admin/ で、ルール・日程・ツール・サイト設定をフォームで編集できます。「保存して公開」を押すと、GitHub に直接コミットされ、1〜2分でサイトに反映されます。
+
+- ログインには、GitHub の **Fine-grained token** を使います（mog-alliance で作成。Resource owner を `state3476`、Repository access を `state3476.github.io` だけ、Permissions の Contents を「Read and write」）。
+- トークンはそのブラウザの中にだけ保存され、GitHub 以外には送られません。「このブラウザに保存する」を付けなければ、ブラウザを閉じると消えます。
+- 管理ページで保存したあとにローカルで作業するときは、先に `git pull --rebase` をしてください。
+- 同時に別の場所で同じファイルが更新されていた場合は、上書きせずに止まります（「読み直す」で最新を読み込んでから編集し直す）。
 
 ## 構成
 
 - `public/index.html` … サイト本体
+- `public/admin/index.html` … 管理ページ
 - `public/content/` … 手で編集する内容（日程・ルール・ツール・サイト名）
 - `public/data/` … 自動で取得したデータ（リポジトリには入れず、Actions のキャッシュで引き継ぐ）
 - `history/snapshots/` … 毎日の記録（1日10〜20KB。前回比の計算に使う。自動でコミットされる）
@@ -39,7 +49,7 @@ GitHub Pages で公開し、ランキングは Whiteout Stats API から毎日�
 | `daily_safety_margin` | API の1日の回数枠のうち、使わずに残す回数 | 50 |
 | `history_days_on_site` | サイトに載せる記録の日数 | 60 |
 
-1回の更新で使う API の回数は「1 + roster_alliances」です（初期設定で13回）。
+1回の更新で使う API の回数は「2 + roster_alliances」です（王国・施設・名簿。初期設定で14回）。
 
 ## 最初の設定
 
