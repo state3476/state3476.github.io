@@ -4,34 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>王国ポータル</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 10 160 170'%3E%3Cpath d='M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z' fill='%23F08A3C'/%3E%3Cellipse cx='40' cy='124' rx='14' ry='23' transform='rotate(-22 40 124)' fill='%23FFC93A'/%3E%3Cellipse cx='160' cy='124' rx='14' ry='23' transform='rotate(22 160 124)' fill='%23FFC93A'/%3E%3Cellipse cx='100' cy='112' rx='66' ry='64' fill='%23FFD95A'/%3E%3Cellipse cx='100' cy='134' rx='42' ry='34' fill='%23FFE68C'/%3E%3Cpath d='M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z' fill='%238FD3C7'/%3E%3Cellipse cx='64' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='136' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='78' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Cellipse cx='122' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Ccircle cx='80' cy='101' r='2.3' fill='%23FFF'/%3E%3Ccircle cx='124' cy='101' r='2.3' fill='%23FFF'/%3E%3Cpath d='M91 116 L109 116 L100 127 Z' fill='%23F2A03D' stroke='%23F2A03D' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=M+PLUS+1p:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=M+PLUS+1p:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
 <style>
+  /* デザインシステム「3476 雪あかり」（2026-12-14） */
   :root {
-    --bg: #EEF2F6;
+    --bg: #F3F4FB;
     --surface: #FFFFFF;
-    --ink: #142233;
-    --muted: #5E7084;
-    --line: #D5DEE8;
-    --band: #102A43;
-    --band-ink: #E8F1FA;
-    --band-muted: #9FB6CC;
-    --accent: #2F80C8;
-    --accent-soft: #D7E8F7;
-    --flame: #D9772B;
-    --flame-soft: #F7DEC8;
-    --ok: #2E8B57;
+    --sunk: #ECEEF8;
+    --ink: #2A2D4A;
+    --muted: #62668A;
+    --line: #E2E3F0;
+    --band: #FFFFFF;
+    --band-ink: #2A2D4A;
+    --band-muted: #62668A;
+    --accent: #4F63C2;
+    --accent-soft: #E9ECFA;
+    --on-accent: #FFFFFF;
+    --flame: #F29A76;
+    --flame-soft: #FDEDE6;
+    --flame-ink: #A2492A;
+    --mint: #8FD3C7;
+    --mint-soft: #E3F5F1;
+    --mint-ink: #22695C;
+    --ok: #2E7D57;
     --down: #C0473A;
+    --r-sm: 12px; --r-md: 18px; --r-lg: 24px;
+    --font-round: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0B1622; --surface: #12212F; --ink: #E3ECF5; --muted: #93A7BB; --line: #22364A;
-      --band: #071019; --band-ink: #E3ECF5; --band-muted: #7F96AC;
-      --accent: #6CB2F0; --accent-soft: #173450; --flame: #F0A060; --flame-soft: #4A2E17;
-      --ok: #5CC28A; --down: #F07C70;
+      --bg: #171A2E; --surface: #20243B; --sunk: #1B1F34; --ink: #E9EAF6; --muted: #A5A9C8; --line: #33385A;
+      --band: #20243B; --band-ink: #E9EAF6; --band-muted: #A5A9C8;
+      --accent: #9AA8F0; --accent-soft: #2C3360; --on-accent: #171A2E;
+      --flame: #F29A76; --flame-soft: #3E2A2A; --flame-ink: #F7B79C;
+      --mint-soft: #1F3A37; --mint-ink: #9EE0D3;
+      --ok: #6CCB97; --down: #F08A7E;
       color-scheme: dark;
     }
   }
@@ -44,46 +55,54 @@
   }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  :focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; border-radius: 3px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
   .num { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; }
 
   /* ヘッダー */
-  header.band { background: var(--band); color: var(--band-ink); padding-top: env(safe-area-inset-top, 0px); }
-  header.band .in { max-width: 1100px; margin: 0 auto; padding: 14px 20px 0; }
-  .brandrow { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-  .brand { font-weight: 700; font-size: 18px; color: var(--band-ink); }
-  .brand .num { font-size: 26px; font-weight: 700; margin-right: 6px; letter-spacing: .02em; }
+  header.band { background: var(--band); color: var(--band-ink); padding-top: env(safe-area-inset-top, 0px); border-bottom: 1px solid var(--line); }
+  header.band .in { max-width: 1100px; margin: 0 auto; padding: 12px 20px 0; }
+  .brandrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .piyo { width: 30px; height: 30px; flex: none; }
+  .brand { font-family: var(--font-round); font-weight: 800; font-size: 18px; color: var(--band-ink); }
+  .brand:hover { text-decoration: none; }
+  .brand .num { font-size: 22px; font-weight: 800; margin-right: 6px; letter-spacing: .02em; font-family: var(--font-round); }
   .updated { margin-left: auto; font-size: 12px; color: var(--band-muted); }
-  nav.tabs { display: flex; gap: 4px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+  nav.tabs { display: flex; gap: 6px; margin-top: 10px; padding-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
   nav.tabs::-webkit-scrollbar { display: none; }
   nav.tabs a {
-    color: var(--band-muted); padding: 8px 14px 10px; font-size: 14px; white-space: nowrap;
-    border-bottom: 3px solid transparent;
+    color: var(--band-muted); padding: 7px 16px; font-size: 14px; white-space: nowrap;
+    border-radius: 999px; background: var(--sunk); font-weight: 500;
   }
   nav.tabs a:hover { color: var(--band-ink); text-decoration: none; }
-  nav.tabs a[aria-current=page] { color: var(--band-ink); border-bottom-color: var(--flame); font-weight: 700; }
+  nav.tabs a[aria-current=page] { color: var(--on-accent); background: var(--accent); font-weight: 700; }
 
   main { max-width: 1100px; margin: 0 auto; padding: 22px 20px 64px; }
-  h1 { font-size: 22px; margin: 0 0 4px; line-height: 1.35; }
-  h2 { font-size: 17px; margin: 34px 0 6px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  h1 { font-family: var(--font-round); font-weight: 800; font-size: 24px; margin: 0 0 4px; line-height: 1.35; }
+  h2 { font-family: var(--font-round); font-weight: 800; font-size: 19px; margin: 34px 0 8px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   h2 small { font-size: 12px; font-weight: 400; color: var(--muted); }
   .lead { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
   .dim { color: var(--muted); font-size: 12px; }
 
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 14px 0 6px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; margin: 14px 0 6px; }
   .stats div { padding: 10px 14px; box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); }
   .stats dt { font-size: 12px; color: var(--muted); }
   .stats dd { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
 
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
-  .note { font-size: 13px; color: var(--muted); padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; background: var(--surface); margin: 8px 0 14px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+  .note { font-size: 13px; color: var(--muted); padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); margin: 8px 0 14px; }
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 22px 16px; border: 1px dashed var(--line); border-radius: var(--r-lg); background: var(--surface); margin: 10px 0 16px; }
+  .empty svg { width: 80px; height: 80px; }
+  .empty b { font-size: 15px; color: var(--ink); }
+  .empty span { font-size: 13px; color: var(--muted); }
+  details.more-info summary { cursor: pointer; color: var(--accent); font-size: 13px; margin: 4px 0 8px; }
+  details.more-info .note { margin-top: 0; }
   .note b { color: var(--ink); }
 
-  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
   table { border-collapse: collapse; width: 100%; font-size: 14px; }
   th, td { padding: 8px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
   tbody tr:last-child td { border-bottom: 0; }
-  th { font-size: 12px; font-weight: 500; color: var(--muted); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); }
+  th { font-size: 12px; font-weight: 500; color: var(--muted); background: var(--sunk); }
   th.sortable { cursor: pointer; user-select: none; }
   th.sortable[aria-sort=descending]::after { content: " ▼"; font-size: 9px; }
   th.sortable[aria-sort=ascending]::after { content: " ▲"; font-size: 9px; }
@@ -105,16 +124,16 @@
   .delta.down { color: var(--down); }
 
   .pill { display: inline-block; font-size: 12px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); line-height: 1.7; }
-  .pill.r5 { border-color: var(--flame); color: var(--flame); font-weight: 700; }
+  .pill.r5 { border-color: var(--flame); background: var(--flame-soft); color: var(--flame-ink); font-weight: 700; }
   .pill.r4 { border-color: var(--accent); color: var(--accent); }
 
   .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
-  .seg button { font: inherit; font-size: 13px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
-  .seg button[aria-selected=true] { border-color: var(--flame); color: var(--flame); font-weight: 700; }
+  .seg button { font: inherit; font-size: 13px; padding: 6px 14px; min-height: 36px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .seg button[aria-selected=true] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
 
   .toolsrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; }
-  input[type=search] { font: inherit; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); width: min(280px, 100%); }
-  button.more { font: inherit; font-size: 14px; padding: 7px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; margin-top: 10px; }
+  input[type=search] { font: inherit; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); width: min(280px, 100%); }
+  button.more { font: inherit; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); cursor: pointer; margin-top: 10px; }
 
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
   .chip { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; color: var(--ink); }
@@ -125,25 +144,25 @@
   .events { display: grid; gap: 10px; }
   .ev { display: grid; grid-template-columns: 7.5em 1fr; gap: 14px; padding: 12px 14px; align-items: start; }
   .ev .when { font-size: 13px; color: var(--muted); line-height: 1.4; }
-  .ev .when b { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 22px; color: var(--ink); font-weight: 700; }
-  .ev h3 { margin: 0; font-size: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .ev .when b { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 26px; color: var(--ink); font-weight: 700; }
+  .ev h3 { margin: 0; font-family: var(--font-round); font-size: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .ev p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
-  .ev.now { border-color: var(--flame); box-shadow: inset 4px 0 0 var(--flame); }
-  .kind { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
-  .kind.svs, .kind.castle, .kind.dragon { background: var(--flame-soft); color: var(--flame); }
+  .ev.now { border: 2px solid var(--flame); }
+  .live { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: var(--flame-soft); color: var(--flame-ink); }
+  .kind { font-size: 12px; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
   details.past summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 18px 0 10px; }
 
   /* ルール・ツール */
   .rules { display: grid; gap: 12px; }
   .rules section { padding: 14px 16px; }
-  .rules h3 { margin: 0 0 6px; font-size: 16px; display: flex; gap: 8px; align-items: center; }
+  .rules h3 { margin: 0 0 6px; font-family: var(--font-round); font-size: 16px; display: flex; gap: 8px; align-items: center; }
   .rules ul { margin: 0; padding-left: 1.3em; }
   .rules li { margin: 2px 0; }
-  .status { font-size: 11px; padding: 1px 8px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
+  .status { font-size: 12px; padding: 1px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
   .status.ok { border-color: var(--ok); color: var(--ok); }
   .toolgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
   .tool { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
-  .tool h3 { margin: 0; font-size: 16px; }
+  .tool h3 { margin: 0; font-family: var(--font-round); font-size: 16px; }
   .tool p { margin: 0; font-size: 13px; color: var(--muted); flex: 1; }
   .tool .go { margin-top: 8px; font-size: 14px; }
   .tool.off { opacity: .65; }
@@ -166,6 +185,7 @@
 <header class="band">
   <div class="in">
     <div class="brandrow">
+      <svg class="piyo" viewBox="20 10 160 170" aria-hidden="true"><path d="M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z" fill="#F08A3C"/><ellipse cx="40" cy="124" rx="14" ry="23" transform="rotate(-22 40 124)" fill="#FFC93A"/><ellipse cx="160" cy="124" rx="14" ry="23" transform="rotate(22 160 124)" fill="#FFC93A"/><ellipse cx="100" cy="112" rx="66" ry="64" fill="#FFD95A"/><ellipse cx="100" cy="134" rx="42" ry="34" fill="#FFE68C"/><path d="M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z" fill="#8FD3C7"/><ellipse cx="64" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="136" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="78" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><ellipse cx="122" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><circle cx="80" cy="101" r="2.3" fill="#FFF"/><circle cx="124" cy="101" r="2.3" fill="#FFF"/><path d="M91 116 L109 116 L100 127 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/></svg>
       <a class="brand" href="#/" id="brand">王国ポータル</a>
       <span class="updated" id="updated"></span>
     </div>
@@ -196,6 +216,16 @@ async function load(rel) {
 
 // ---------- 表示用の小さな関数 ----------
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// 炉Lv: API の furnace_level は 1〜30 が通常の Lv、31 からは火晶の小段階を 1 ずつ数えた値
+// （31〜34 = 30-1〜30-4、35 = FC1、36〜39 = FC1-1〜FC1-4、40 = FC2 … 70 = FC8）。
+function furnaceLabel(v) {
+  const n = Number(v);
+  if (v == null || v === "" || isNaN(n) || n <= 0) return "–";
+  if (n <= 30) return String(n);
+  const k = n - 30, fc = Math.floor(k / 5), sub = k % 5;
+  if (fc === 0) return `30-${sub}`;
+  return sub ? `FC${fc}-${sub}` : `FC${fc}`;
+}
 const int = n => (n == null || n === "" || isNaN(n) ? "–" : Number(n).toLocaleString("ja-JP"));
 function jp(n) {
   if (n == null || n === "" || isNaN(n)) return "–";
@@ -271,8 +301,10 @@ function sortableTable({ columns, rows, initialSort, pageSize = 100, filter }) {
   return wrap;
 }
 
-const NO_DATA = `<div class="note">ランキングのデータはまだありません。GitHub Actions の初回の取得が終わると表示されます（毎日 4:00 ごろ更新）。</div>`;
-const POWER_NOTE = `<div class="note"><b>戦力について</b>：戦力には兵の数が含まれるので、実際に戦ったときの強さとは一致しないことがあります。規模の目安として見てください。</div>`;
+const PIYO_WORRIED = `<svg viewBox="20 10 160 170" aria-hidden="true"><path d="M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z" fill="#F08A3C"/><ellipse cx="40" cy="124" rx="14" ry="23" transform="rotate(-22 40 124)" fill="#FFC93A"/><ellipse cx="160" cy="124" rx="14" ry="23" transform="rotate(22 160 124)" fill="#FFC93A"/><ellipse cx="100" cy="112" rx="66" ry="64" fill="#FFD95A"/><ellipse cx="100" cy="134" rx="42" ry="34" fill="#FFE68C"/><path d="M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z" fill="#8FD3C7"/><ellipse cx="64" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="136" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><path d="M68 90 L86 96" stroke="#3A2A22" stroke-width="3.5" stroke-linecap="round"/><path d="M132 90 L114 96" stroke="#3A2A22" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="78" cy="106" rx="5" ry="6.5" fill="#3A2A22"/><ellipse cx="122" cy="106" rx="5" ry="6.5" fill="#3A2A22"/><path d="M92 118 L108 118 L100 127 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/><path d="M150 70 C144 80 144 88 150 90 C156 88 156 80 150 70 Z" fill="#9CD3F0"/></svg>`;
+const empty = (title, sub) => `<div class="empty">${PIYO_WORRIED}<b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
+const NO_DATA = empty("ランキングのデータはまだありません", "毎朝 4:00 ごろ更新されます。");
+const POWER_NOTE = `<p class="dim">戦力は兵の数を含む目安です。</p>`;
 
 // 一番近い「n日前」の記録を探す（ちょうどの日がなければ、それより前で一番新しいもの）
 function snapshotBefore(history, days) {
@@ -324,7 +356,7 @@ async function viewHome() {
     .filter(a => a.top).sort((a, b) => a.top.rank - b.top.rank);
 
   html += `<h2>各同盟のトップ <small>箱主の目安。地底探検（総合）の順位で比べています</small></h2>
-    <div class="note">地底探検は英雄・ペット・宝石・研究・装備などの育て具合を表すと考えられ、戦力と違って兵の数の影響を受けにくい目安です。兵のTier・火晶・戦闘中のバフは入っていないと思われるので、最終的には実際の勝敗で確かめてください。</div>
+    <details class="more-info"><summary>地底探検で比べる理由</summary><div class="note">英雄・ペット・装備などの育ち具合の目安で、兵の数に左右されにくいためです。兵のTier・火晶・バフは入っていないと思われます。</div></details>
     <div id="leaders"></div>`;
   html += facilitiesBlock(fac);
   html += `<h2>同盟ランキング <small>戦力順・上位${al.length}同盟${prev ? `　前回比は ${md(prev.date).text} の記録との差` : ""}</small></h2>${POWER_NOTE}<div id="alliances"></div>`;
@@ -483,7 +515,7 @@ async function viewAlliance(tag) {
   const lab = new Map(boardRows(sd?.boards, "labyrinth").map((r, i) => [String(r.uid), { score: r.score, rank: r.rank ?? i + 1 }]));
   const head = `<p class="dim"><a href="#/">勢力図に戻る</a></p><h1><span class="tag">[${esc(tag)}]</span> ${esc(d?.alliance?.name || alRow?.name || "")}</h1>`;
   if (!d) {
-    app.innerHTML = head + `<div class="note">この同盟の名簿はまだありません。名簿を取るのは戦力上位の同盟だけです（config.json の roster_alliances で数を変えられます）。</div>`;
+    app.innerHTML = head + empty("この同盟の名簿はまだありません", "名簿は戦力上位の同盟だけ載せています。");
     return;
   }
   const a = d.alliance || {};
@@ -509,7 +541,7 @@ async function viewAlliance(tag) {
       { key: "alliance_rank", label: "階級", sortVal: r => Number(r.alliance_rank) || 0, cell: r => rankPill(r.alliance_rank_label, r.alliance_rank) },
       { key: "_lab", label: "地底探検", r: true, cell: r => r._lab != null ? `<span class="num">${int(r._lab)}</span> <span class="dim">${r._labRank}位</span>` : `<span class="dim">圏外</span>` },
       { key: "power", label: "戦力", bar: true, cell: (r, i, mx) => bar(r.power, mx) },
-      { key: "furnace_level", label: "炉Lv", r: true, sp: false, cell: r => `<span class="num">${r.furnace_level ?? "–"}</span>` },
+      { key: "furnace_level", label: "炉Lv", r: true, sp: false, cell: r => `<span class="num" title="${esc(r.furnace_level ?? "")}">${furnaceLabel(r.furnace_level)}</span>` },
       { key: "kills", label: "撃破数", r: true, sp: false, cell: r => `<span class="num">${jp(r.kills)}</span>` },
     ],
   });
@@ -524,7 +556,7 @@ function eventCard(e, kinds) {
   const now = e.start <= t && (e.end || e.start) >= t;
   const kindLabel = (kinds || {})[e.kind] || e.kind || "";
   return `<article class="card ev${now ? " now" : ""}">
-    <div class="when"><b>${s.text}</b>(${s.wd})${en ? `〜${en.text}(${en.wd})` : ""}${now ? `<br><span style="color:var(--flame);font-weight:700">開催中</span>` : ""}</div>
+    <div class="when"><b>${s.text}</b>(${s.wd})${en ? `〜${en.text}(${en.wd})` : ""}${now ? `<br><span class="live">開催中</span>` : ""}</div>
     <div>
       <h3>${kindLabel ? `<span class="kind ${esc(e.kind)}">${esc(kindLabel)}</span>` : ""}${esc(e.title || "")}</h3>
       <p>時刻：${esc(e.time || "未定")}</p>
@@ -541,7 +573,7 @@ async function viewEvents() {
   app.innerHTML = `
     <h1>イベント日程</h1>
     <p class="lead">${esc(ev?.note || "")}</p>
-    ${up.length ? `<div class="events">${up.map(e => eventCard(e, ev.kinds)).join("")}</div>` : `<div class="note">予定はまだありません。</div>`}
+    ${up.length ? `<div class="events">${up.map(e => eventCard(e, ev.kinds)).join("")}</div>` : empty("予定はまだありません", "")}
     ${past.length ? `<details class="past"><summary>終わったイベント（${past.length}件）</summary><div class="events">${past.map(e => eventCard(e, ev.kinds)).join("")}</div></details>` : ""}`;
 }
 
@@ -592,7 +624,7 @@ async function route() {
     else await viewHome();
   } catch (e) {
     console.error(e);
-    app.innerHTML = `<div class="note">表示中に問題が起きました。ページを読み込み直してください。</div>`;
+    app.innerHTML = empty("データを読み込めませんでした", "少し時間をおいて開き直してください。");
   }
   window.scrollTo(0, 0);
 }
