@@ -232,6 +232,14 @@
   .conf.hi { background: var(--mint-soft); color: var(--mint-ink); }
   .conf.mid { background: var(--accent-soft); color: var(--accent); }
   .conf.lo { background: var(--flame-soft); color: var(--flame-ink); }
+  .flowlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: f; }
+  .flowlist li { counter-increment: f; display: grid; grid-template-columns: 30px 7.2em 1fr; gap: 4px 10px; align-items: baseline; padding: 10px 12px; }
+  .flowlist li::before { content: counter(f); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 800; font-family: var(--font-round); font-size: 13px; align-self: center; }
+  .flowlist .when { font-weight: 700; font-size: 14px; }
+  .flowlist .what { font-size: 14px; }
+  .flowlist .what small { display: block; color: var(--muted); font-size: 12px; }
+  .flowlist li.risk { border: 2px dashed var(--flame); }
+  @media (max-width: 560px) { .flowlist li { grid-template-columns: 30px 1fr; } .flowlist .what { grid-column: 2; } }
   .movetbl td:first-child { white-space: nowrap; font-weight: 700; }
   .border .line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .border .line .num { font-size: 26px; font-weight: 700; }
@@ -334,15 +342,26 @@
       <thead><tr><th>なにが</th><th>気をつけること</th><th>確度</th></tr></thead>
       <tbody>
         <tr><td>移る先</td><td class="wrap">エントリーが終わった時点で<b>95位以内</b>の同盟でないと出られない（上の表）</td><td><span class="conf hi">高</span></td></tr>
-        <tr><td>もう一度移る</td><td class="wrap">エントリーが終わったあとに別の同盟へ移ると、移った先が資格のある同盟でも出られない</td><td><span class="conf mid">中</span></td></tr>
+        <tr><td>もう一度移る</td><td class="wrap">エントリーが終わったあとに別の同盟へ移ると、出られなくなるという説明がある。行き来しても出られたという話もあり、はっきりしない</td><td><span class="conf lo">低</span></td></tr>
         <tr><td>霜竜のポイント</td><td class="wrap">同盟を抜けても、それまでに稼いだポイントは減らない</td><td><span class="conf hi">高</span></td></tr>
-        <tr><td>同盟争覇戦</td><td class="wrap">登録は 月 9:00〜木 8:00。登録したあとに抜けると、入り直して登録し直すまで出られない。登録の締め切り後に抜けると、部隊は元の同盟として戦うが、元の同盟のKO報酬はもらえない、という説も</td><td><span class="conf lo">低</span></td></tr>
+        <tr><td>同盟争覇戦</td><td class="wrap">登録は 月 9:00〜木 8:00、戦闘は 木〜土 21:00（毎週同じ）。登録したあとに抜けると、入り直して登録し直すまで出られない。登録の締め切り後に抜けると、部隊は元の同盟として戦うが、元の同盟のKO報酬はもらえない、という説も</td><td><span class="conf lo">低</span></td></tr>
         <tr><td>砦・要塞</td><td class="wrap">戦闘は金曜。戦闘の日に抜けることはできるが、その週は別の同盟で砦戦に出られない。占領の同盟報酬はそのときのメンバーに届くので、報酬が出てから移ると安心</td><td><span class="conf mid">中</span></td></tr>
         <tr><td>熊狩り</td><td class="wrap">移っても罰はない。前回参加した日から2日後に、また参加できる</td><td><span class="conf mid">中</span></td></tr>
         <tr><td>戻るとき</td><td class="wrap">元の同盟のホワイトリストに入れてもらうと、自由に抜けて戻れる</td><td><span class="conf mid">中</span></td></tr>
       </tbody>
     </table></div>
     <p class="dim">確度：高＝公式・ゲーム内、中＝複数の攻略サイト、低＝攻略サイトで説明が分かれている。時刻は日本時間。</p>
+
+  <h3 style="font-family:var(--font-round);font-size:16px;margin:22px 0 4px">例：霜竜はほかの同盟で、争覇戦は自分の同盟で出る</h3>
+  <p class="dim" style="margin:0 0 10px">今回の日付です（時刻は日本時間）。同盟争覇戦の日程は毎週同じです。</p>
+  <ol class="flowlist">
+    <li class="card"><span class="when">水 12/16 9:00 まで</span><span class="what">霜竜に出る同盟（95位以内）に移る<small>霜竜のエントリーの締め切り</small></span></li>
+    <li class="card"><span class="when">水 9:00 すぐ</span><span class="what">その同盟の盟主・R4 に、参戦依頼に入れてもらう<small>参戦依頼は 金 12/18 9:00 まで</small></span></li>
+    <li class="card risk"><span class="when">木 12/17 8:00 まで</span><span class="what">自分の同盟に戻り、争覇戦に登録する<small>争覇戦の登録の締め切り。戦闘は 木〜土 21:00</small></span></li>
+    <li class="card risk"><span class="when">土 12/19 21:00 以降</span><span class="what">争覇戦が終わったら、霜竜の同盟にまた移る<small>戦場が開くのは 日 12/20 20:00</small></span></li>
+  </ol>
+  <p class="warn" style="margin-top:10px">点線の手順（3・4）は、霜竜のエントリーが終わってから同盟を行き来します。行き来しても出られたという話と、出られなくなるという説明の両方があり、公式の説明はありません。<b>自己責任で</b>行ってください。</p>
+  <p class="dim">争覇戦は、登録から戦闘が終わるまで自分の同盟にいるので、ふつうに出られます。行き来をしないなら、1・2だけで霜竜に出られます（争覇戦はその同盟で登録）。</p>
   </section>
 
   <h2>戦場のつくり <small>イメージ図（実際の配置とは違います）</small></h2>
