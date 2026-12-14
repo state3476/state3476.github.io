@@ -182,6 +182,7 @@
       <a href="#/">勢力図</a>
       <a href="#/ranking">ランキング</a>
       <a href="#/events">日程</a>
+      <a href="dragon/">霜竜の覇者</a>
       <a href="#/rules">ルール</a>
       <a href="#/tools">ツール</a>
     </nav>
@@ -550,6 +551,7 @@ function eventCard(e, kinds) {
       <h3>${kindLabel ? `<span class="kind ${esc(e.kind)}">${esc(kindLabel)}</span>` : ""}${esc(e.title || "")}</h3>
       <p>時刻：${esc(e.time || "未定")}</p>
       ${e.note ? `<p>${esc(e.note)}</p>` : ""}
+      ${e.kind === "dragon" ? `<p><a href="dragon/">くわしいルールと日程 →</a></p>` : ""}
     </div>
   </article>`;
 }

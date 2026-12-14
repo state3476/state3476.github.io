@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>霜竜の覇者｜3476 王国ポータル</title>
+<meta name="description" content="王国3476の「霜竜の覇者」の日程とルールのまとめ。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 10 160 170'%3E%3Cpath d='M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z' fill='%23F08A3C'/%3E%3Cellipse cx='40' cy='124' rx='14' ry='23' transform='rotate(-22 40 124)' fill='%23FFC93A'/%3E%3Cellipse cx='160' cy='124' rx='14' ry='23' transform='rotate(22 160 124)' fill='%23FFC93A'/%3E%3Cellipse cx='100' cy='112' rx='66' ry='64' fill='%23FFD95A'/%3E%3Cellipse cx='100' cy='134' rx='42' ry='34' fill='%23FFE68C'/%3E%3Cpath d='M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z' fill='%238FD3C7'/%3E%3Cellipse cx='64' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='136' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='78' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Cellipse cx='122' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Ccircle cx='80' cy='101' r='2.3' fill='%23FFF'/%3E%3Ccircle cx='124' cy='101' r='2.3' fill='%23FFF'/%3E%3Cpath d='M91 116 L109 116 L100 127 Z' fill='%23F2A03D' stroke='%23F2A03D' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=M+PLUS+1p:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  /* デザインシステム「3476 雪あかり」（2026-12-14） */
+  :root {
+    --bg: #F3F4FB;
+    --surface: #FFFFFF;
+    --sunk: #ECEEF8;
+    --ink: #2A2D4A;
+    --muted: #62668A;
+    --line: #E2E3F0;
+    --band: #FFFFFF;
+    --band-ink: #2A2D4A;
+    --band-muted: #62668A;
+    --accent: #4F63C2;
+    --accent-soft: #E9ECFA;
+    --on-accent: #FFFFFF;
+    --flame: #F29A76;
+    --flame-soft: #FDEDE6;
+    --flame-ink: #A2492A;
+    --mint: #8FD3C7;
+    --mint-soft: #E3F5F1;
+    --mint-ink: #22695C;
+    --ok: #2E7D57;
+    --down: #C0473A;
+    --r-sm: 12px; --r-md: 18px; --r-lg: 24px;
+    --font-round: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+    color-scheme: light;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "M PLUS 1p", "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 15px; line-height: 1.65;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .num { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; }
+
+  /* ヘッダー */
+  header.band { background: var(--band); color: var(--band-ink); padding-top: env(safe-area-inset-top, 0px); border-bottom: 1px solid var(--line); }
+  header.band .in { max-width: 1100px; margin: 0 auto; padding: 12px 20px 0; }
+  .brandrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .piyo { width: 30px; height: 30px; flex: none; }
+  .brand { font-family: var(--font-round); font-weight: 800; font-size: 18px; color: var(--band-ink); }
+  .brand:hover { text-decoration: none; }
+  .brand .num { font-size: 22px; font-weight: 800; margin-right: 6px; letter-spacing: .02em; font-family: var(--font-round); }
+  .updated { margin-left: auto; font-size: 12px; color: var(--band-muted); }
+  nav.tabs { display: flex; gap: 6px; margin-top: 10px; padding-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs a {
+    color: var(--band-muted); padding: 7px 16px; font-size: 14px; white-space: nowrap;
+    border-radius: 999px; background: var(--sunk); font-weight: 500;
+  }
+  nav.tabs a:hover { color: var(--band-ink); text-decoration: none; }
+  nav.tabs a[aria-current=page] { color: var(--on-accent); background: var(--accent); font-weight: 700; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 22px 20px 64px; }
+  h1 { font-family: var(--font-round); font-weight: 800; font-size: 24px; margin: 0 0 4px; line-height: 1.35; }
+  h2 { font-family: var(--font-round); font-weight: 800; font-size: 19px; margin: 34px 0 8px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  h2 small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .lead { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .dim { color: var(--muted); font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; margin: 14px 0 6px; }
+  .stats div { padding: 10px 14px; box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); }
+  .stats dt { font-size: 12px; color: var(--muted); }
+  .stats dd { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+  .note { font-size: 13px; color: var(--muted); padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); margin: 8px 0 14px; }
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 22px 16px; border: 1px dashed var(--line); border-radius: var(--r-lg); background: var(--surface); margin: 10px 0 16px; }
+  .empty svg { width: 80px; height: 80px; }
+  .empty b { font-size: 15px; color: var(--ink); }
+  .empty span { font-size: 13px; color: var(--muted); }
+  details.more-info summary { cursor: pointer; color: var(--accent); font-size: 13px; margin: 4px 0 8px; }
+  details.more-info .note { margin-top: 0; }
+  .note b { color: var(--ink); }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 8px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { font-size: 12px; font-weight: 500; color: var(--muted); background: var(--sunk); }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable[aria-sort=descending]::after { content: " ▼"; font-size: 9px; }
+  th.sortable[aria-sort=ascending]::after { content: " ▲"; font-size: 9px; }
+  td.r, th.r { text-align: right; }
+  td.wrap { white-space: normal; min-width: 7.5em; }
+  td .num { font-size: 16px; }
+  tbody tr:hover { background: color-mix(in srgb, var(--accent-soft) 40%, transparent); }
+  .rk { color: var(--muted); width: 3em; }
+  h1 .tag { font-size: 1.05em; }
+  .tag { font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 15px; letter-spacing: .02em; }
+
+  .bar { display: grid; grid-template-columns: minmax(80px, 1fr) 5.4em; align-items: center; gap: 10px; min-width: 180px; }
+  .bar i { display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar i b { display: block; height: 100%; background: var(--accent); }
+  .bar > span { text-align: right; }
+
+  .delta { font-size: 12px; }
+  .delta.up { color: var(--ok); }
+  .delta.down { color: var(--down); }
+
+  .pill { display: inline-block; font-size: 12px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); line-height: 1.7; }
+  .pill.r5 { border-color: var(--flame); background: var(--flame-soft); color: var(--flame-ink); font-weight: 700; }
+  .pill.r4 { border-color: var(--accent); color: var(--accent); }
+
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+  .seg button { font: inherit; font-size: 13px; padding: 6px 14px; min-height: 36px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .seg button[aria-selected=true] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+  .toolsrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; }
+  input[type=search] { font: inherit; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); width: min(280px, 100%); }
+  button.more { font: inherit; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); cursor: pointer; margin-top: 10px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+  .chip { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; color: var(--ink); }
+  .chip .num { font-size: 16px; font-weight: 700; }
+  a.chip:hover { text-decoration: none; border-color: var(--accent); }
+  details.faclist summary { cursor: pointer; color: var(--accent); font-size: 14px; margin: 4px 0 10px; }
+  /* 日程 */
+  .events { display: grid; gap: 10px; }
+  .ev { display: grid; grid-template-columns: 7.5em 1fr; gap: 14px; padding: 12px 14px; align-items: start; }
+  .ev .when { font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .ev .when b { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 26px; color: var(--ink); font-weight: 700; }
+  .ev h3 { margin: 0; font-family: var(--font-round); font-size: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .ev p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .ev.now { border: 2px solid var(--flame); }
+  .live { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: var(--flame-soft); color: var(--flame-ink); }
+  .kind { font-size: 12px; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  details.past summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 18px 0 10px; }
+
+  /* ルール・ツール */
+  .rules { display: grid; gap: 12px; }
+  .rules section { padding: 14px 16px; }
+  .rules h3 { margin: 0 0 6px; font-family: var(--font-round); font-size: 16px; display: flex; gap: 8px; align-items: center; }
+  .rules ul { margin: 0; padding-left: 1.3em; }
+  .rules li { margin: 2px 0; }
+  .status { font-size: 12px; padding: 1px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
+  .status.ok { border-color: var(--ok); color: var(--ok); }
+  .toolgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .tool { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .tool h3 { margin: 0; font-family: var(--font-round); font-size: 16px; }
+  .tool p { margin: 0; font-size: 13px; color: var(--muted); flex: 1; }
+  .tool .go { margin-top: 8px; font-size: 14px; }
+  .tool.off { opacity: .65; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 24px; }
+  footer { max-width: 1100px; margin: 0 auto; padding: 0 20px 40px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 560px) {
+    main { padding: 16px 14px 56px; }
+    header.band .in { padding: 12px 14px 0; }
+    .ev { grid-template-columns: 1fr; gap: 4px; }
+    .ev .when b { display: inline; margin-right: 6px; }
+    th, td { padding: 7px 9px; }
+    .bar { grid-template-columns: 1fr; min-width: 0; }
+    .bar i { display: none; }
+    .hsp { display: none; }
+  }
+  /* ---------- 霜竜の覇者ページ ---------- */
+  .hero { padding: 18px 18px 16px; display: grid; gap: 12px; }
+  .hero .phase { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hero .phase b { font-family: var(--font-round); font-size: 20px; }
+  .hero .cd { font-size: 14px; color: var(--muted); }
+  .hero .cd .num { font-size: 26px; font-weight: 700; color: var(--ink); margin: 0 2px; }
+  .hero .battle { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--r-md); background: var(--flame-soft); color: var(--flame-ink); }
+  .hero .battle .num { font-size: 30px; font-weight: 700; line-height: 1; }
+  .hero .battle span { font-size: 13px; }
+
+  .timeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .timeline li { position: relative; padding: 12px 12px 10px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); }
+  .timeline li .no { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--sunk); color: var(--muted); font-size: 13px; font-weight: 700; font-family: var(--font-round); }
+  .timeline li h3 { margin: 6px 0 2px; font-family: var(--font-round); font-size: 15px; }
+  .timeline li .t { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .timeline li .d { font-size: 12px; margin-top: 4px; }
+  .timeline li.done { opacity: .55; }
+  .timeline li.now { border: 2px solid var(--flame); }
+  .timeline li.now .no { background: var(--flame); color: #fff; }
+  .timeline li.key { background: var(--flame-soft); }
+
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .trio div { padding: 14px; text-align: center; }
+  .trio svg { width: 44px; height: 44px; }
+  .trio b { display: block; font-family: var(--font-round); font-size: 15px; margin-top: 4px; }
+  .trio span { font-size: 13px; color: var(--muted); line-height: 1.5; display: block; }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .steps li { counter-increment: s; padding: 14px 14px 12px; position: relative; }
+  .steps li::before { content: counter(s); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 800; font-family: var(--font-round); }
+  .steps li b { display: block; font-family: var(--font-round); font-size: 15px; margin: 6px 0 2px; }
+  .steps li span { font-size: 13px; color: var(--muted); }
+  .steps li .who { display: inline-block; margin-top: 6px; font-size: 12px; padding: 0 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+
+  .mapwrap { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 16px; align-items: center; }
+  .mapwrap svg { width: 100%; height: auto; display: block; }
+  .spires { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .spires div { padding: 10px 12px; }
+  .spires b { font-family: var(--font-round); font-size: 15px; }
+  .spires span { display: block; font-size: 13px; color: var(--muted); }
+
+  .check { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .check label { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); cursor: pointer; font-size: 14px; }
+  .check input { width: 20px; height: 20px; accent-color: var(--ok); flex: none; }
+  .check label:has(input:checked) { border-color: var(--ok); background: var(--mint-soft); }
+
+  .rulelist { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+  .rulelist li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; font-size: 14px; }
+  .rulelist li i { font-style: normal; font-size: 20px; line-height: 1.3; flex: none; width: 26px; text-align: center; }
+  .rulelist li small { display: block; color: var(--muted); font-size: 12px; }
+
+  .rolebox { padding: 14px 16px; }
+  .rolebox ul { margin: 0; padding-left: 1.2em; }
+  .rolebox li { margin: 3px 0; }
+  .rolebox[hidden] { display: none !important; }
+
+  .warn { font-size: 13px; padding: 10px 14px; border-radius: var(--r-md); background: var(--flame-soft); color: var(--flame-ink); margin: 8px 0 0; }
+  .sources { font-size: 12px; color: var(--muted); padding-left: 1.2em; }
+  .sources li { margin: 2px 0; }
+
+  @media (max-width: 760px) {
+    .timeline { grid-template-columns: 1fr; }
+    .timeline li { display: grid; grid-template-columns: 28px 1fr; column-gap: 10px; align-items: start; }
+    .timeline li .no { grid-row: span 3; }
+    .timeline li h3 { margin: 0; }
+    .mapwrap { grid-template-columns: 1fr; }
+    .mapwrap svg { max-width: 340px; margin: 0 auto; }
+  }
+  @media (max-width: 560px) {
+    .trio, .steps { grid-template-columns: 1fr; }
+    .trio div { display: grid; grid-template-columns: 44px 1fr; gap: 0 12px; text-align: left; align-items: center; }
+    .trio svg { grid-row: span 2; }
+    .trio b { margin: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <div class="brandrow">
+      <svg class="piyo" viewBox="20 10 160 170" aria-hidden="true"><path d="M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z" fill="#F08A3C"/><ellipse cx="40" cy="124" rx="14" ry="23" transform="rotate(-22 40 124)" fill="#FFC93A"/><ellipse cx="160" cy="124" rx="14" ry="23" transform="rotate(22 160 124)" fill="#FFC93A"/><ellipse cx="100" cy="112" rx="66" ry="64" fill="#FFD95A"/><ellipse cx="100" cy="134" rx="42" ry="34" fill="#FFE68C"/><path d="M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z" fill="#8FD3C7"/><ellipse cx="64" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="136" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="78" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><ellipse cx="122" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><circle cx="80" cy="101" r="2.3" fill="#FFF"/><circle cx="124" cy="101" r="2.3" fill="#FFF"/><path d="M91 116 L109 116 L100 127 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/></svg>
+      <a class="brand" href="../#/"><span class="num">3476</span>王国ポータル</a>
+    </div>
+    <nav class="tabs">
+      <a href="../#/">勢力図</a>
+      <a href="../#/ranking">ランキング</a>
+      <a href="../#/events">日程</a>
+      <a href="./" aria-current="page">霜竜の覇者</a>
+      <a href="../#/rules">ルール</a>
+      <a href="../#/tools">ツール</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>霜竜の覇者</h1>
+  <p class="lead">3476 の今回の日程と、知っておきたいルール。時刻は日本時間です。</p>
+
+  <section class="card hero" id="hero" aria-live="polite">
+    <div class="phase"><span class="live" id="nowTag">いま</span><b id="nowName">…</b></div>
+    <div class="cd" id="nowCd"></div>
+    <div class="battle">
+      <div><div class="num" id="battleDate">12/20</div><span id="battleWd">（日）</span></div>
+      <div><b>決戦：霜竜王城の争奪</b><br><span id="battleTime">21:00 〜 翌 3:00（戦場は 20:00 に開く）</span></div>
+    </div>
+  </section>
+
+  <h2>流れ <small>5つの段階</small></h2>
+  <ol class="timeline" id="timeline"></ol>
+
+  <h2>ひとことで</h2>
+  <div class="trio">
+    <div class="card">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 40V20l6 4V14l8-6 8 6v10l6-4v20z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 40v-8h8v8" fill="none" stroke="var(--accent)" stroke-width="2.4"/></svg>
+      <b>霜竜王城を取り合う</b><span>複数の王国の同盟が<br>1つの戦場に集まる</span>
+    </div>
+    <div class="card">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="14" fill="var(--flame-soft)" stroke="var(--flame)" stroke-width="2.4"/><path d="M24 18v8l6 4" fill="none" stroke="var(--flame-ink)" stroke-width="2.6" stroke-linecap="round"/><path d="M19 7h10" stroke="var(--flame)" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <b>いちばん長く占領した人が勝ち</b><span>王城の占領時間の合計で<br>「霜竜の覇者」が決まる</span>
+    </div>
+    <div class="card">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18l8 6 8-12 8 12 8-6-4 20H12z" fill="var(--mint-soft)" stroke="var(--mint-ink)" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 38h24" stroke="var(--mint-ink)" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <b>特典は30日間</b><span>専用の装飾・称号など。<br>同盟の順位報酬もある</span>
+    </div>
+  </div>
+  <details class="more-info"><summary>占領時間はだれに数えられる？</summary>
+    <div class="note">攻略サイトでは「<b>集結の主</b>の時間だけが数えられ、援軍の時間は数えられない。同じ時間なら先に達した人が上」と説明されています（heaven-guardian.com）。日本語の攻略サイト（altema.jp）は「累計で最も長く占領した領主」とだけ書いています。</div>
+  </details>
+
+  <h2>参加するには</h2>
+  <ol class="steps">
+    <li class="card"><b>同盟エントリー</b><span>エリア内で上位の同盟が参戦資格を得る</span><br><span class="who">盟主・R4</span></li>
+    <li class="card"><b>参戦依頼を受ける</b><span>同盟から依頼が届いた人だけが入れる</span><br><span class="who">盟主・R4 → メンバー</span></li>
+    <li class="card"><b>戦場に入る</b><span>戦場が開いたら入場して移転する</span><br><span class="who">依頼を受けた人</span></li>
+  </ol>
+  <p class="warn">エントリーが終わってから同盟に入った人は、参戦依頼を受けられません。同盟を移るなら、エントリーより前に。</p>
+
+  <h2>戦場のつくり <small>イメージ図（実際の配置とは違います）</small></h2>
+  <div class="mapwrap">
+    <svg viewBox="0 0 320 320" role="img" aria-label="中央に霜竜王城、その周りに石塔が4つ、外側に辺境がある図">
+      <rect x="4" y="4" width="312" height="312" rx="28" fill="var(--mint-soft)" stroke="var(--mint)" stroke-width="2"/>
+      <text x="160" y="26" text-anchor="middle" font-size="12" fill="var(--mint-ink)" font-weight="700">辺境（シールドが使える）</text>
+      <rect x="44" y="40" width="232" height="240" rx="22" fill="var(--surface)" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="160" y="58" text-anchor="middle" font-size="11" fill="var(--muted)">内側（シールドが外れる）</text>
+      <g font-size="12" font-weight="700" text-anchor="middle">
+        <g transform="translate(160 92)"><circle r="22" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text y="4" fill="var(--accent)">生命</text></g>
+        <g transform="translate(238 165)"><circle r="22" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text y="4" fill="var(--accent)">竜息</text></g>
+        <g transform="translate(160 238)"><circle r="22" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text y="4" fill="var(--accent)">庇護</text></g>
+        <g transform="translate(82 165)"><circle r="22" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text y="4" fill="var(--accent)">鋭刃</text></g>
+      </g>
+      <g transform="translate(160 165)">
+        <circle r="34" fill="var(--flame-soft)" stroke="var(--flame)" stroke-width="2.5"/>
+        <path transform="translate(0 -7)" d="M-14 10V-4l5 3v-9l9-7 9 7v9l5-3v14z" fill="none" stroke="var(--flame-ink)" stroke-width="2" stroke-linejoin="round"/>
+        <text y="26" text-anchor="middle" font-size="11" font-weight="700" fill="var(--flame-ink)">霜竜王城</text>
+      </g>
+    </svg>
+    <div>
+      <p class="dim" style="margin:0 0 8px">石塔は30分ごとに取り合い。その30分間でいちばん長く占領した同盟に、30分間のバフ。</p>
+      <div class="spires">
+        <div class="card"><b>生命</b><span>部隊のHP アップ</span></div>
+        <div class="card"><b>竜息</b><span>部隊の殺傷力 アップ</span></div>
+        <div class="card"><b>庇護</b><span>部隊の防御力 アップ</span></div>
+        <div class="card"><b>鋭刃</b><span>部隊の攻撃力 アップ</span></div>
+      </div>
+      <p class="dim" style="margin:8px 0 0">上がる量は攻略サイトで「+50%」「+20%」と分かれています。ゲーム内の表示で確認してください。</p>
+    </div>
+  </div>
+
+  <h2>入場前のチェック <small>タップで印をつけられます（保存はされません）</small></h2>
+  <ul class="check">
+    <li><label><input type="checkbox">偵察・出征中の部隊がいない</label></li>
+    <li><label><input type="checkbox">城壁が燃えていない</label></li>
+    <li><label><input type="checkbox">大使館に、ほかの領主の援軍がいない</label></li>
+    <li><label><input type="checkbox">科学研究・都市強化・ペットなどのバフを使う準備ができている</label></li>
+  </ul>
+
+  <h2>戦場のルール</h2>
+  <ul class="rulelist">
+    <li class="card"><i>⏳</i><div>開いてから<b>5分間は準備</b><small>移転・攻撃・偵察・駐屯ができない</small></div></li>
+    <li class="card"><i>🏰</i><div>点になるのは<b>王城と石塔の戦い</b>だけ<small>ほかの領主の都市を攻めても点にならない</small></div></li>
+    <li class="card"><i>🛡️</i><div>戦力が低めの人は<b>辺境へ</b><small>辺境ならシールドで部隊を守れる</small></div></li>
+    <li class="card"><i>🔥</i><div>都市が<b>とても燃えやすい</b><small>こまめに修理する</small></div></li>
+    <li class="card"><i>🏥</i><div>戦場では<b>軍医所の上限なし</b>・死なない<small>出たら元の上限に戻る。満杯だと新しい重傷兵は死亡</small></div></li>
+    <li class="card"><i>⚔️</i><div>王城・石塔の戦いに出せるのは<b>1部隊</b><small>駐屯中の施設は追加の部隊で守れる</small></div></li>
+    <li class="card"><i>🚪</i><div>途中で出たら<b>10分待って</b>から戻れる</div></li>
+    <li class="card"><i>💰</i><div>勝っても<b>資源は奪えない</b></div></li>
+  </ul>
+
+  <h2>役割ごとにやること</h2>
+  <div class="seg" role="tablist" id="roleTabs">
+    <button role="tab" aria-selected="true" data-r="all">みんな</button>
+    <button role="tab" aria-selected="false" data-r="rally">集結の主</button>
+    <button role="tab" aria-selected="false" data-r="lead">盟主・R4</button>
+  </div>
+  <section class="card rolebox" data-r="all">
+    <ul>
+      <li>高レベルの兵をできるだけ用意しておく</li>
+      <li>当日は指示された持ち場へ。むやみに内側にいない（シールドが使えない）</li>
+      <li>指示があれば竜髄水晶を採集する（スキルの燃料になる）</li>
+      <li>治療は<b>戦後回復</b>の期間にまとめると安く早い</li>
+    </ul>
+  </section>
+  <section class="card rolebox" data-r="rally" hidden>
+    <ul>
+      <li>集結をたくさん出すより、<b>途切れずに出し続ける</b>ことが大事</li>
+      <li>石塔のバフが付いている時間に王城を攻める</li>
+      <li>兵の割合は同盟の指示に合わせる</li>
+    </ul>
+  </section>
+  <section class="card rolebox" data-r="lead" hidden>
+    <ul>
+      <li>12/16 9:00 までに<b>同盟エントリー</b></li>
+      <li>12/16〜12/18 に<b>参戦依頼</b>を出す（だれを入れるか決めておく）</li>
+      <li>当日は水晶スキルで味方を支える（下の表）</li>
+    </ul>
+  </section>
+
+  <details class="more-info"><summary>水晶スキルの一覧（竜髄水晶を使う）</summary>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>スキル</th><th class="r">竜髄水晶</th><th>効果</th><th>待ち時間</th></tr></thead>
+        <tbody>
+          <tr><td>竜血の加護</td><td class="r num">40,000</td><td class="wrap">10分間、王城・石塔で勝つと負傷兵の50%が回復し、すぐ次の戦闘へ</td><td>60分</td></tr>
+          <tr><td>竜鱗の守護</td><td class="r num">50,000</td><td class="wrap">30分間、王城・石塔の防衛部隊の攻撃力・防御力 +25%</td><td>60分</td></tr>
+          <tr><td>竜頭戦旗</td><td class="r num">50,000</td><td class="wrap">30分間、同盟メンバーの集結容量 +30%</td><td>60分</td></tr>
+          <tr><td>竜骨の禁錮</td><td class="r num">35,000</td><td class="wrap">10分間、都市攻撃に勝つと相手を辺境へ飛ばし、10分間移転できなくする</td><td>20分</td></tr>
+          <tr><td>竜息堅城</td><td class="r num">20,000</td><td class="wrap">10分間、都市の防衛戦で敵の損失率 +50%、味方の負傷率 −50%</td><td>30分</td></tr>
+          <tr><td>竜翼疾走</td><td class="r num">20,000</td><td class="wrap">10分間、ソロ行軍の速度 +100%</td><td>30分</td></tr>
+          <tr><td>竜爪深掘</td><td class="r num">20,000</td><td class="wrap">10分間、竜髄水晶の採集速度 +50%</td><td>30分</td></tr>
+          <tr><td>甦る竜の末裔</td><td class="r num">10,000</td><td class="wrap">10分間、都市を攻めたときの損失兵の50%が負傷兵になる</td><td>30分</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="dim">竜髄水晶は、戦場の竜髄水晶鉱を採集したり、霜竜護衛を倒したりして集めます。</p>
+  </details>
+
+  <details class="more-info"><summary>戦後回復と報酬</summary>
+    <div class="note">
+      <b>戦後回復</b>：争奪に参加した王国は、治療速度 +500%・治療の資源 −30%。<br>
+      <b>報酬</b>：王城の占領時間の順位報酬（同盟）、個人ポイントの段階報酬とランキング報酬、覇者の専用装飾・称号・ギフト。個人ポイントは、敵に重傷を負わせた数などで増え、建物を持っているだけでは増えないと説明されています。<br>
+      <b>竜鱗水晶</b>：「霜風の旅程」やデイリーミッションで集め、「竜族の商人」でミスリルやレジェンド英雄装備の宝箱などと交換。
+    </div>
+  </details>
+
+  <h2>出典</h2>
+  <ul class="sources">
+    <li>公式ヘルプ「Other Details」（戦場の5分の準備、軍医所、燃えやすさ、移転先、点になる戦い）</li>
+    <li>altema.jp「霜竜の覇者イベントの解説」（各段階、入場条件、水晶スキル、報酬）</li>
+    <li>heaven-guardian.com「Frostdragon Tyrant Guide」（2026年10月。覇者の数え方、石塔、ポイント、役割ごとのコツ）</li>
+    <li>3476 の日程は、ゲーム内の表示をもとに入力しています。攻略サイトで数字が違うところは、<b>ゲーム内の表示を優先</b>してください。</li>
+  </ul>
+</main>
+<footer>非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。</footer>
+
+<script>
+"use strict";
+// ---- 今回の日程（次の回はここを直す） ----
+// 段階の長さ: エントリー48h → 参戦依頼48h → 前夜59h → 戦場開放8h → 戦後回復54h（altema.jp）
+const DRAGON = {
+  start: "2026-12-14T09:00:00+09:00",
+  phases: [
+    { name: "同盟エントリー", hours: 48, what: "盟主・R4がエントリー" },
+    { name: "参戦依頼", hours: 48, what: "盟主・R4が依頼を出す" },
+    { name: "戦場開放前夜", hours: 59, what: "準備・予想" },
+    { name: "戦場開放", hours: 8, what: "王城の争奪は開放の1時間後から6時間", key: true },
+    { name: "戦後回復", hours: 54, what: "治療 +500%・資源 −30%" },
+  ],
+};
+
+const WD = ["日", "月", "火", "水", "木", "金", "土"];
+function jst(d) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", weekday: "short", hour12: false }).formatToParts(d).map(x => [x.type, x.value]));
+  return { md: `${p.month}/${p.day}`, wd: p.weekday, hm: `${p.hour === "24" ? "00" : p.hour}:${p.minute}` };
+}
+const fmt = d => { const j = jst(d); return `${j.md}(${j.wd}) ${j.hm}`; };
+
+// 段階ごとの開始・終了
+let t = new Date(DRAGON.start).getTime();
+const phases = DRAGON.phases.map(p => { const s = t; t += p.hours * 3600e3; return { ...p, s, e: t }; });
+const open = phases[3];
+const capS = open.s + 3600e3, capE = capS + 6 * 3600e3;
+
+function render() {
+  const now = Date.now();
+  const tl = document.getElementById("timeline");
+  tl.innerHTML = phases.map((p, i) => {
+    const st = now >= p.e ? "done" : now >= p.s ? "now" : "";
+    return `<li class="${st}${p.key ? " key" : ""}">
+      <span class="no">${i + 1}</span>
+      <h3>${p.name}</h3>
+      <div class="t">${fmt(new Date(p.s))}<br>〜 ${fmt(new Date(p.e))}</div>
+      <div class="d">${p.what}${st === "now" ? '　<span class="live">いま</span>' : ""}</div>
+    </li>`;
+  }).join("");
+
+  const cur = phases.find(p => now >= p.s && now < p.e);
+  const nameEl = document.getElementById("nowName"), cdEl = document.getElementById("nowCd"), tag = document.getElementById("nowTag");
+  if (now < phases[0].s) {
+    tag.textContent = "まもなく"; nameEl.textContent = "同盟エントリーが始まります"; cdEl.innerHTML = left(phases[0].s - now, "始まるまで");
+  } else if (cur) {
+    tag.textContent = "いま"; nameEl.textContent = cur.name;
+    if (cur === open && now >= capS && now < capE) cdEl.innerHTML = left(capE - now, "王城の争奪が終わるまで");
+    else if (cur === open && now < capS) cdEl.innerHTML = left(capS - now, "王城の争奪が始まるまで");
+    else cdEl.innerHTML = left(cur.e - now, cur === phases[4] ? "終わるまで" : `「${phases[phases.indexOf(cur) + 1].name}」まで`);
+  } else {
+    tag.textContent = "終了"; nameEl.textContent = "今回の霜竜の覇者は終わりました"; cdEl.textContent = "次の回の日程が分かったら更新します。";
+  }
+  if (now < capS && cur !== open) cdEl.innerHTML += `<br>${left(capS - now, "決戦まで")}`;
+
+  const cj = jst(new Date(capS)), ce = jst(new Date(capE)), oj = jst(new Date(open.s));
+  document.getElementById("battleDate").textContent = cj.md;
+  document.getElementById("battleWd").textContent = `（${cj.wd}）`;
+  document.getElementById("battleTime").textContent = `${cj.hm} 〜 翌 ${ce.hm}（戦場は ${oj.hm} に開く）`;
+}
+function left(ms, label) {
+  const m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mi = m % 60;
+  const parts = d ? `<span class="num">${d}</span>日<span class="num">${h}</span>時間` : `<span class="num">${h}</span>時間<span class="num">${mi}</span>分`;
+  return `${label} あと ${parts}`;
+}
+render();
+setInterval(render, 30000);
+
+// 役割のタブ
+document.querySelectorAll("#roleTabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#roleTabs button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+  document.querySelectorAll(".rolebox").forEach(s => s.hidden = s.dataset.r !== b.dataset.r);
+});
+</script>
+</body>
+</html>
