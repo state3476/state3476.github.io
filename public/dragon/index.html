@@ -227,6 +227,12 @@
 
   .warn { font-size: 13px; padding: 10px 14px; border-radius: var(--r-md); background: var(--flame-soft); color: var(--flame-ink); margin: 8px 0 0; }
   .border { padding: 14px 16px; }
+  .move .warn { margin: 0 0 10px; }
+  .conf { display: inline-block; font-size: 11px; font-weight: 700; padding: 0 8px; border-radius: 999px; line-height: 1.8; white-space: nowrap; vertical-align: middle; }
+  .conf.hi { background: var(--mint-soft); color: var(--mint-ink); }
+  .conf.mid { background: var(--accent-soft); color: var(--accent); }
+  .conf.lo { background: var(--flame-soft); color: var(--flame-ink); }
+  .movetbl td:first-child { white-space: nowrap; font-weight: 700; }
   .border .line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .border .line .num { font-size: 26px; font-weight: 700; }
   .blist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -320,6 +326,24 @@
 
   <h2>3476 の同盟は入れる？ <small>12/14 11:44 のゲーム内表示から</small></h2>
   <section class="card border" id="border"></section>
+
+  <h2>同盟を移ってエントリーするとき</h2>
+  <section class="move">
+    <p class="warn"><b>12/16（水）9:00 までに移る。</b>エントリーが終わってから入った人は、参戦依頼を受けられません。</p>
+    <div class="tablewrap"><table class="movetbl">
+      <thead><tr><th>なにが</th><th>気をつけること</th><th>確度</th></tr></thead>
+      <tbody>
+        <tr><td>移る先</td><td class="wrap">エントリーが終わった時点で<b>95位以内</b>の同盟でないと出られない（上の表）</td><td><span class="conf hi">高</span></td></tr>
+        <tr><td>もう一度移る</td><td class="wrap">エントリーが終わったあとに別の同盟へ移ると、移った先が資格のある同盟でも出られない</td><td><span class="conf mid">中</span></td></tr>
+        <tr><td>霜竜のポイント</td><td class="wrap">同盟を抜けても、それまでに稼いだポイントは減らない</td><td><span class="conf hi">高</span></td></tr>
+        <tr><td>同盟争覇戦</td><td class="wrap">登録は 月 9:00〜木 8:00。登録したあとに抜けると、入り直して登録し直すまで出られない。登録の締め切り後に抜けると、部隊は元の同盟として戦うが、元の同盟のKO報酬はもらえない、という説も</td><td><span class="conf lo">低</span></td></tr>
+        <tr><td>砦・要塞</td><td class="wrap">戦闘は金曜。戦闘の日に抜けることはできるが、その週は別の同盟で砦戦に出られない。占領の同盟報酬はそのときのメンバーに届くので、報酬が出てから移ると安心</td><td><span class="conf mid">中</span></td></tr>
+        <tr><td>熊狩り</td><td class="wrap">移っても罰はない。前回参加した日から2日後に、また参加できる</td><td><span class="conf mid">中</span></td></tr>
+        <tr><td>戻るとき</td><td class="wrap">元の同盟のホワイトリストに入れてもらうと、自由に抜けて戻れる</td><td><span class="conf mid">中</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="dim">確度：高＝公式・ゲーム内、中＝複数の攻略サイト、低＝攻略サイトで説明が分かれている。時刻は日本時間。</p>
+  </section>
 
   <h2>戦場のつくり <small>イメージ図（実際の配置とは違います）</small></h2>
   <div class="mapwrap">
@@ -430,6 +454,7 @@
 
   <h2>出典</h2>
   <ul class="sources">
+    <li>同盟を移るとき：公式ヘルプ Frostdragon Tyrant（抜けてもポイントは減らない）、theriagames.com（エントリー後に移ると出られない）、mobi.gg・wos.h5joy-games.com（同盟争覇戦）、whiteoutsurvival.wiki・heaven-guardian.com（砦戦・熊狩り）、outof.games（ホワイトリスト）</li>
     <li>ゲーム内「エントリー同盟リスト」（12/14 の表示。今回は総力ランキング上位95位以内）</li>
     <li>公式ヘルプ「Signing up for Frostdragon Tyrant」（参戦資格の同盟数は、エリア内の王国数で回ごとに変わる）</li>
     <li>公式ヘルプ「Other Details」（戦場の5分の準備、軍医所、燃えやすさ、移転先、点になる戦い）</li>
