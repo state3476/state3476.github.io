@@ -226,6 +226,17 @@
   .rolebox[hidden] { display: none !important; }
 
   .warn { font-size: 13px; padding: 10px 14px; border-radius: var(--r-md); background: var(--flame-soft); color: var(--flame-ink); margin: 8px 0 0; }
+  .border { padding: 14px 16px; }
+  .border .line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .border .line .num { font-size: 26px; font-weight: 700; }
+  .blist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .blist li { display: grid; grid-template-columns: 3.2em 1fr 4.6em 5.6em; align-items: center; gap: 8px; font-size: 14px; }
+  .blist .meter { height: 8px; border-radius: 4px; background: var(--sunk); position: relative; overflow: visible; }
+  .blist .meter b { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--muted); opacity: .45; }
+  .blist .meter i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--flame); }
+  .blist li.in .meter b { background: var(--ok); opacity: 1; }
+  .blist .st { font-size: 12px; text-align: center; border-radius: 999px; padding: 0 6px; background: var(--sunk); color: var(--muted); }
+  .blist li.in .st { background: var(--mint-soft); color: var(--mint-ink); font-weight: 700; }
   .sources { font-size: 12px; color: var(--muted); padding-left: 1.2em; }
   .sources li { margin: 2px 0; }
 
@@ -257,6 +268,7 @@
       <a href="../#/ranking">ランキング</a>
       <a href="../#/events">日程</a>
       <a href="./" aria-current="page">霜竜の覇者</a>
+      <a href="../officials/">執政官バフ</a>
       <a href="../#/rules">ルール</a>
       <a href="../#/tools">ツール</a>
     </nav>
@@ -300,11 +312,14 @@
 
   <h2>参加するには</h2>
   <ol class="steps">
-    <li class="card"><b>同盟エントリー</b><span>エリア内で上位の同盟が参戦資格を得る</span><br><span class="who">盟主・R4</span></li>
+    <li class="card"><b>同盟エントリー</b><span>エントリーが終わった時点で、エリアの<b>総力ランキング95位以内</b>の同盟が参戦資格を得る（今回のゲーム内表示）</span><br><span class="who">盟主・R4</span></li>
     <li class="card"><b>参戦依頼を受ける</b><span>同盟から依頼が届いた人だけが入れる</span><br><span class="who">盟主・R4 → メンバー</span></li>
     <li class="card"><b>戦場に入る</b><span>戦場が開いたら入場して移転する</span><br><span class="who">依頼を受けた人</span></li>
   </ol>
   <p class="warn">エントリーが終わってから同盟に入った人は、参戦依頼を受けられません。同盟を移るなら、エントリーより前に。</p>
+
+  <h2>3476 の同盟は入れる？ <small>12/14 11:44 のゲーム内表示から</small></h2>
+  <section class="card border" id="border"></section>
 
   <h2>戦場のつくり <small>イメージ図（実際の配置とは違います）</small></h2>
   <div class="mapwrap">
@@ -415,6 +430,8 @@
 
   <h2>出典</h2>
   <ul class="sources">
+    <li>ゲーム内「エントリー同盟リスト」（12/14 の表示。今回は総力ランキング上位95位以内）</li>
+    <li>公式ヘルプ「Signing up for Frostdragon Tyrant」（参戦資格の同盟数は、エリア内の王国数で回ごとに変わる）</li>
     <li>公式ヘルプ「Other Details」（戦場の5分の準備、軍医所、燃えやすさ、移転先、点になる戦い）</li>
     <li>altema.jp「霜竜の覇者イベントの解説」（各段階、入場条件、水晶スキル、報酬）</li>
     <li>heaven-guardian.com「Frostdragon Tyrant Guide」（2026年10月。覇者の数え方、石塔、ポイント、役割ごとのコツ）</li>
@@ -490,6 +507,31 @@ function left(ms, label) {
 }
 render();
 setInterval(render, 30000);
+
+// 参戦資格のボーダー（エントリー同盟リストの95位）と 3476 の主な同盟の総力
+const BORDER = { rank: 95, power: 23306132931, at: "12/14 11:44" };
+const MINE = [ // 総力: PBM はゲーム内表示、ほかは 12/13 の Whiteout Stats API
+  { tag: "Diz", power: 28816530934 },
+  { tag: "Lov", power: 18594793434 },
+  { tag: "007", power: 13254137735 },
+  { tag: "hag", power: 10855563291 },
+  { tag: "PBM", power: 10044615312 },
+];
+(() => {
+  const oku = n => (n / 1e8).toFixed(0);
+  const max = Math.max(BORDER.power, ...MINE.map(m => m.power)) * 1.08;
+  const pos = n => (n / max * 100).toFixed(1) + "%";
+  document.getElementById("border").innerHTML = `
+    <div class="line"><span>${BORDER.rank}位のボーダー</span><span class="num">${oku(BORDER.power)}</span><span>億</span><span class="dim">（これより総力が上なら参戦資格）</span></div>
+    <ul class="blist">${MINE.map(m => {
+      const ok = m.power >= BORDER.power;
+      return `<li class="${ok ? "in" : ""}"><span class="tag">${m.tag}</span>
+        <span class="meter"><b style="width:${pos(m.power)}"></b><i style="left:${pos(BORDER.power)}"></i></span>
+        <span class="num" style="text-align:right">${oku(m.power)}億</span>
+        <span class="st">${ok ? "圏内" : "あと" + oku(BORDER.power - m.power) + "億"}</span></li>`;
+    }).join("")}</ul>
+    <p class="dim" style="margin:10px 0 0">オレンジの線がボーダー。決まるのはエントリーが終わる 12/16 9:00 の順位です。リストに載るのはエントリーした同盟だけ。</p>`;
+})();
 
 // 役割のタブ
 document.querySelectorAll("#roleTabs button").forEach(b => b.onclick = () => {

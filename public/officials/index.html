@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>執政官と官職のバフ｜3476 王国ポータル</title>
+<meta name="description" content="執政官（大統領）と官職のバフ、使い方、クールタイム、よくある回し方のまとめ。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 10 160 170'%3E%3Cpath d='M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z' fill='%23F08A3C'/%3E%3Cellipse cx='40' cy='124' rx='14' ry='23' transform='rotate(-22 40 124)' fill='%23FFC93A'/%3E%3Cellipse cx='160' cy='124' rx='14' ry='23' transform='rotate(22 160 124)' fill='%23FFC93A'/%3E%3Cellipse cx='100' cy='112' rx='66' ry='64' fill='%23FFD95A'/%3E%3Cellipse cx='100' cy='134' rx='42' ry='34' fill='%23FFE68C'/%3E%3Cpath d='M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z' fill='%238FD3C7'/%3E%3Cellipse cx='64' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='136' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='78' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Cellipse cx='122' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Ccircle cx='80' cy='101' r='2.3' fill='%23FFF'/%3E%3Ccircle cx='124' cy='101' r='2.3' fill='%23FFF'/%3E%3Cpath d='M91 116 L109 116 L100 127 Z' fill='%23F2A03D' stroke='%23F2A03D' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=M+PLUS+1p:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  /* デザインシステム「3476 雪あかり」（2026-12-14） */
+  :root {
+    --bg: #F3F4FB;
+    --surface: #FFFFFF;
+    --sunk: #ECEEF8;
+    --ink: #2A2D4A;
+    --muted: #62668A;
+    --line: #E2E3F0;
+    --band: #FFFFFF;
+    --band-ink: #2A2D4A;
+    --band-muted: #62668A;
+    --accent: #4F63C2;
+    --accent-soft: #E9ECFA;
+    --on-accent: #FFFFFF;
+    --flame: #F29A76;
+    --flame-soft: #FDEDE6;
+    --flame-ink: #A2492A;
+    --mint: #8FD3C7;
+    --mint-soft: #E3F5F1;
+    --mint-ink: #22695C;
+    --ok: #2E7D57;
+    --down: #C0473A;
+    --r-sm: 12px; --r-md: 18px; --r-lg: 24px;
+    --font-round: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+    color-scheme: light;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "M PLUS 1p", "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 15px; line-height: 1.65;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .num { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; }
+
+  /* ヘッダー */
+  header.band { background: var(--band); color: var(--band-ink); padding-top: env(safe-area-inset-top, 0px); border-bottom: 1px solid var(--line); }
+  header.band .in { max-width: 1100px; margin: 0 auto; padding: 12px 20px 0; }
+  .brandrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .piyo { width: 30px; height: 30px; flex: none; }
+  .brand { font-family: var(--font-round); font-weight: 800; font-size: 18px; color: var(--band-ink); }
+  .brand:hover { text-decoration: none; }
+  .brand .num { font-size: 22px; font-weight: 800; margin-right: 6px; letter-spacing: .02em; font-family: var(--font-round); }
+  .updated { margin-left: auto; font-size: 12px; color: var(--band-muted); }
+  nav.tabs { display: flex; gap: 6px; margin-top: 10px; padding-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs a {
+    color: var(--band-muted); padding: 7px 16px; font-size: 14px; white-space: nowrap;
+    border-radius: 999px; background: var(--sunk); font-weight: 500;
+  }
+  nav.tabs a:hover { color: var(--band-ink); text-decoration: none; }
+  nav.tabs a[aria-current=page] { color: var(--on-accent); background: var(--accent); font-weight: 700; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 22px 20px 64px; }
+  h1 { font-family: var(--font-round); font-weight: 800; font-size: 24px; margin: 0 0 4px; line-height: 1.35; }
+  h2 { font-family: var(--font-round); font-weight: 800; font-size: 19px; margin: 34px 0 8px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  h2 small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .lead { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .dim { color: var(--muted); font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; margin: 14px 0 6px; }
+  .stats div { padding: 10px 14px; box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); }
+  .stats dt { font-size: 12px; color: var(--muted); }
+  .stats dd { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+  .note { font-size: 13px; color: var(--muted); padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); margin: 8px 0 14px; }
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 22px 16px; border: 1px dashed var(--line); border-radius: var(--r-lg); background: var(--surface); margin: 10px 0 16px; }
+  .empty svg { width: 80px; height: 80px; }
+  .empty b { font-size: 15px; color: var(--ink); }
+  .empty span { font-size: 13px; color: var(--muted); }
+  details.more-info summary { cursor: pointer; color: var(--accent); font-size: 13px; margin: 4px 0 8px; }
+  details.more-info .note { margin-top: 0; }
+  .note b { color: var(--ink); }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 8px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { font-size: 12px; font-weight: 500; color: var(--muted); background: var(--sunk); }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable[aria-sort=descending]::after { content: " ▼"; font-size: 9px; }
+  th.sortable[aria-sort=ascending]::after { content: " ▲"; font-size: 9px; }
+  td.r, th.r { text-align: right; }
+  td.wrap { white-space: normal; min-width: 7.5em; }
+  td .num { font-size: 16px; }
+  tbody tr:hover { background: color-mix(in srgb, var(--accent-soft) 40%, transparent); }
+  .rk { color: var(--muted); width: 3em; }
+  h1 .tag { font-size: 1.05em; }
+  .tag { font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 15px; letter-spacing: .02em; }
+
+  .bar { display: grid; grid-template-columns: minmax(80px, 1fr) 5.4em; align-items: center; gap: 10px; min-width: 180px; }
+  .bar i { display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar i b { display: block; height: 100%; background: var(--accent); }
+  .bar > span { text-align: right; }
+
+  .delta { font-size: 12px; }
+  .delta.up { color: var(--ok); }
+  .delta.down { color: var(--down); }
+
+  .pill { display: inline-block; font-size: 12px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); line-height: 1.7; }
+  .pill.r5 { border-color: var(--flame); background: var(--flame-soft); color: var(--flame-ink); font-weight: 700; }
+  .pill.r4 { border-color: var(--accent); color: var(--accent); }
+
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+  .seg button { font: inherit; font-size: 13px; padding: 6px 14px; min-height: 36px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .seg button[aria-selected=true] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+  .toolsrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; }
+  input[type=search] { font: inherit; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); width: min(280px, 100%); }
+  button.more { font: inherit; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); cursor: pointer; margin-top: 10px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+  .chip { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; color: var(--ink); }
+  .chip .num { font-size: 16px; font-weight: 700; }
+  a.chip:hover { text-decoration: none; border-color: var(--accent); }
+  details.faclist summary { cursor: pointer; color: var(--accent); font-size: 14px; margin: 4px 0 10px; }
+  /* 日程 */
+  .events { display: grid; gap: 10px; }
+  .ev { display: grid; grid-template-columns: 7.5em 1fr; gap: 14px; padding: 12px 14px; align-items: start; }
+  .ev .when { font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .ev .when b { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 26px; color: var(--ink); font-weight: 700; }
+  .ev h3 { margin: 0; font-family: var(--font-round); font-size: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .ev p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .ev.now { border: 2px solid var(--flame); }
+  .live { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: var(--flame-soft); color: var(--flame-ink); }
+  .kind { font-size: 12px; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  details.past summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 18px 0 10px; }
+
+  /* ルール・ツール */
+  .rules { display: grid; gap: 12px; }
+  .rules section { padding: 14px 16px; }
+  .rules h3 { margin: 0 0 6px; font-family: var(--font-round); font-size: 16px; display: flex; gap: 8px; align-items: center; }
+  .rules ul { margin: 0; padding-left: 1.3em; }
+  .rules li { margin: 2px 0; }
+  .status { font-size: 12px; padding: 1px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
+  .status.ok { border-color: var(--ok); color: var(--ok); }
+  .toolgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .tool { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .tool h3 { margin: 0; font-family: var(--font-round); font-size: 16px; }
+  .tool p { margin: 0; font-size: 13px; color: var(--muted); flex: 1; }
+  .tool .go { margin-top: 8px; font-size: 14px; }
+  .tool.off { opacity: .65; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 24px; }
+  footer { max-width: 1100px; margin: 0 auto; padding: 0 20px 40px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 560px) {
+    main { padding: 16px 14px 56px; }
+    header.band .in { padding: 12px 14px 0; }
+    .ev { grid-template-columns: 1fr; gap: 4px; }
+    .ev .when b { display: inline; margin-right: 6px; }
+    th, td { padding: 7px 9px; }
+    .bar { grid-template-columns: 1fr; min-width: 0; }
+    .bar i { display: none; }
+    .hsp { display: none; }
+  }
+  /* ---------- 執政官ページ ---------- */
+  .conf { display: inline-block; font-size: 11px; font-weight: 700; padding: 0 8px; border-radius: 999px; line-height: 1.8; white-space: nowrap; vertical-align: middle; }
+  .conf.hi { background: var(--mint-soft); color: var(--mint-ink); }
+  .conf.mid { background: var(--accent-soft); color: var(--accent); }
+  .conf.lo { background: var(--flame-soft); color: var(--flame-ink); }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .flow li { padding: 14px; position: relative; }
+  .flow li b { display: block; font-family: var(--font-round); font-size: 15px; margin: 6px 0 2px; }
+  .flow li span { font-size: 13px; color: var(--muted); }
+  .flow .ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-family: var(--font-round); }
+
+  .roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .role { padding: 14px 16px; display: grid; gap: 6px; }
+  .role h3 { margin: 0; font-family: var(--font-round); font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .role h3 i { font-style: normal; font-size: 20px; }
+  .role .fx { font-size: 14px; }
+  .role .fx .num { font-size: 18px; font-weight: 700; }
+  .role .sup { font-size: 12px; color: var(--muted); }
+  .role .use { font-size: 13px; padding: 6px 10px; border-radius: var(--r-sm); background: var(--sunk); }
+
+  .howto { counter-reset: h; list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .howto li { counter-increment: h; display: grid; grid-template-columns: 32px 1fr; gap: 10px; padding: 12px 14px; align-items: start; }
+  .howto li::before { content: counter(h); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 800; font-family: var(--font-round); }
+  .howto b { font-family: var(--font-round); }
+  .howto small { display: block; color: var(--muted); font-size: 12px; }
+  .tip { font-size: 13px; padding: 10px 14px; border-radius: var(--r-md); background: var(--mint-soft); color: var(--mint-ink); margin: 10px 0 0; }
+
+  .week { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .day { padding: 10px 10px 12px; display: grid; gap: 6px; align-content: start; }
+  .day h3 { margin: 0; font-family: var(--font-round); font-size: 14px; }
+  .day h3 small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); font-family: inherit; }
+  .day .theme { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .chip2 { display: block; font-size: 12px; padding: 3px 8px; border-radius: var(--r-sm); line-height: 1.4; }
+  .chip2.sk { background: var(--flame-soft); color: var(--flame-ink); font-weight: 700; }
+  .chip2.of { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .day.battle { border: 2px solid var(--flame); }
+  .day.own { border: 2px solid var(--mint); }
+  .conf.own { background: var(--mint); color: #fff; }
+  .wk[hidden] { display: none !important; }
+  .week7 { grid-template-columns: repeat(7, 1fr); }
+  @media (max-width: 1000px) { .week7 { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 560px) { .week7 { grid-template-columns: 1fr 1fr; } }
+
+  .clockbox, .calc { padding: 14px 16px; }
+  .clocks { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .clocks > div:not(.arrow) { display: grid; padding: 8px 14px; border-radius: var(--r-md); background: var(--sunk); min-width: 9.5em; }
+  .clocks .lbl { font-size: 12px; color: var(--muted); }
+  .clocks b { font-size: 34px; line-height: 1.1; }
+  .clocks .d { font-size: 12px; color: var(--muted); }
+  .clocks .arrow { font-size: 13px; color: var(--muted); font-weight: 700; }
+  .pts { margin: 12px 0 0; padding-left: 1.2em; font-size: 14px; }
+  .pts li { margin: 3px 0; }
+  .conv, .calc .row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-top: 12px; }
+  .calc .row { margin-top: 0; }
+  .conv label, .calc label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+  .conv select, .conv input, .calc select, .calc input { font: inherit; font-size: 15px; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); }
+  .conv output { font-size: 24px; font-weight: 700; padding-bottom: 2px; }
+  .calc button { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); cursor: pointer; }
+  .calc .out { margin-top: 12px; display: grid; gap: 8px; }
+  .calc .res { display: grid; grid-template-columns: 7.5em 1fr; gap: 2px 12px; padding: 10px 14px; border-radius: var(--r-md); background: var(--sunk); font-size: 14px; align-items: baseline; }
+  .calc .res b { font-size: 20px; }
+  .calc .res .when2 { color: var(--muted); font-size: 12px; }
+  .calc .res.main { background: var(--mint-soft); }
+  .local { padding: 14px 16px; border: 2px dashed var(--line); border-radius: var(--r-md); background: var(--surface); }
+  .local p { margin: 0; font-size: 13px; color: var(--muted); }
+  .sources { font-size: 12px; color: var(--muted); padding-left: 1.2em; }
+  .sources li { margin: 2px 0; }
+
+  @media (max-width: 860px) {
+    .week { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .calc .res { grid-template-columns: 1fr; }
+    .clocks .arrow { display: none; }
+    .flow { grid-template-columns: 1fr; }
+    .week { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <div class="brandrow">
+      <svg class="piyo" viewBox="20 10 160 170" aria-hidden="true"><path d="M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z" fill="#F08A3C"/><ellipse cx="40" cy="124" rx="14" ry="23" transform="rotate(-22 40 124)" fill="#FFC93A"/><ellipse cx="160" cy="124" rx="14" ry="23" transform="rotate(22 160 124)" fill="#FFC93A"/><ellipse cx="100" cy="112" rx="66" ry="64" fill="#FFD95A"/><ellipse cx="100" cy="134" rx="42" ry="34" fill="#FFE68C"/><path d="M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z" fill="#8FD3C7"/><ellipse cx="64" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="136" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="78" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><ellipse cx="122" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><circle cx="80" cy="101" r="2.3" fill="#FFF"/><circle cx="124" cy="101" r="2.3" fill="#FFF"/><path d="M91 116 L109 116 L100 127 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/></svg>
+      <a class="brand" href="../#/"><span class="num">3476</span>王国ポータル</a>
+    </div>
+    <nav class="tabs">
+      <a href="../#/">勢力図</a>
+      <a href="../#/ranking">ランキング</a>
+      <a href="../#/events">日程</a>
+      <a href="../dragon/">霜竜の覇者</a>
+      <a href="./" aria-current="page">執政官バフ</a>
+      <a href="../#/rules">ルール</a>
+      <a href="../#/tools">ツール</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>執政官と官職のバフ</h1>
+  <p class="lead">執政官（英語版の President）が任命する官職のバフと、使い方・待ち時間・よくある回し方。</p>
+  <div class="legend">
+    <span><span class="conf hi">確度 高</span> ゲーム内・公式</span>
+    <span><span class="conf mid">確度 中</span> 大手の攻略サイト</span>
+    <span><span class="conf lo">確度 低</span> 個人の解説・古い情報・うわさ</span>
+  </div>
+
+  <h2>しくみ</h2>
+  <ol class="flow">
+    <li class="card"><span class="ic">1</span><b>王城決戦に勝つ</b><span>太陽城を取った同盟の盟主が、10時間以内に執政官を選ぶ（選ばなければ盟主か前の執政官）</span> <span class="conf mid">中</span></li>
+    <li class="card"><span class="ic">2</span><b>官職を任命する</b><span>執政官と内政部長が、官職6つと罪人6つを任命できる</span> <span class="conf mid">中</span></li>
+    <li class="card"><span class="ic">3</span><b>SvS で両方勝つと「至高」</b><span>準備と戦闘の両方に勝つと至高執政官に。官職のバフが強くなる</span> <span class="conf mid">中</span></li>
+  </ol>
+
+  <h2>まず押さえたい：クールタイム</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>なにが</th><th>待ち時間</th><th>確度</th></tr></thead>
+    <tbody>
+      <tr><td class="wrap">執政官スキル（医療補助・商業主義・研究補助・戦闘動員）</td><td class="wrap"><b>効果 24時間</b>、次に使えるまで<b>7日</b></td><td><span class="conf mid">中</span></td></tr>
+      <tr><td class="wrap">↑ のスキルの待ち時間は正確には「7日＋30分」</td><td class="wrap">リセットの30分前に使うと、翌週のリセット（9:00）にまた使える</td><td><span class="conf lo">低</span></td></tr>
+      <tr><td class="wrap">官職を途中でやめた（任命を取り消した）とき</td><td class="wrap">その官職に<b>30分</b>の待ち時間がつくことがある</td><td><span class="conf mid">中</span></td></tr>
+      <tr><td class="wrap">執政官本人が、自分のバフをほかの官職の効果に切り替える</td><td class="wrap"><b>5分</b>ごとにできる</td><td><span class="conf lo">低</span></td></tr>
+      <tr><td class="wrap">任命ごとに2時間の待ち時間</td><td class="wrap">古い解説に書かれていた数字。今は違う可能性が高い</td><td><span class="conf lo">低</span></td></tr>
+      <tr><td class="wrap">1人が官職を持っていられる時間</td><td class="wrap">公開されている確かな数字は見つからず。<b>ゲーム内で確認</b></td><td>—</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>時刻の注意：UTC と日本時間</h2>
+  <section class="card clockbox">
+    <div class="clocks">
+      <div><span class="lbl">UTC（ゲームの基準）</span><b class="num" id="cUtc">--:--</b><span class="d" id="dUtc"></span></div>
+      <div class="arrow">＋9時間 →</div>
+      <div><span class="lbl">日本時間</span><b class="num" id="cJst">--:--</b><span class="d" id="dJst"></span></div>
+    </div>
+    <ul class="pts">
+      <li><b>UTC 0:00 ＝ 日本時間 9:00</b>。ゲームの日付とリセットはここで変わる</li>
+      <li>予約や告知の時刻が<b>どちらの時刻か</b>を必ず確かめる。告知するときは両方を書く</li>
+      <li>日本時間の 0:00〜8:59 は、UTC ではまだ<b>前の日</b></li>
+    </ul>
+    <div class="conv">
+      <label>換算する
+        <select id="cvFrom"><option value="utc">UTC → 日本時間</option><option value="jst">日本時間 → UTC</option></select>
+      </label>
+      <input type="time" id="cvTime" value="12:00" aria-label="時刻">
+      <output id="cvOut" class="num"></output>
+    </div>
+  </section>
+
+  <h2>次にいつ使える？ <small>使った時刻（日本時間）を入れると計算します</small></h2>
+  <section class="card calc">
+    <div class="row">
+      <label>なにを
+        <select id="kind">
+          <option value="skill">執政官スキル（7日）</option>
+          <option value="cancel">官職を途中で取り消した（30分）</option>
+        </select>
+      </label>
+      <label>使った時刻（日本時間）<input type="datetime-local" id="usedAt"></label>
+      <button type="button" id="nowBtn">いま</button>
+    </div>
+    <div id="calcOut" class="out"></div>
+  </section>
+
+  <h2>官職のバフ <small>通常 → 至高執政官のとき</small></h2>
+  <div class="roles">
+    <article class="card role">
+      <h3><i>🏗️</i>副執政官 <span class="conf mid">中</span></h3>
+      <div class="fx">建造・研究・訓練の速度 <span class="num">+10%</span></div>
+      <div class="sup">至高：+15%</div>
+      <div class="use">長い建築・研究・大量の訓練を始める前に</div>
+    </article>
+    <article class="card role">
+      <h3><i>🎓</i>教育部長 <span class="conf mid">中</span></h3>
+      <div class="fx">訓練速度 <span class="num">+50%</span>・訓練容量 <span class="num">+200</span></div>
+      <div class="sup">至高：+75%・+300</div>
+      <div class="use">大量の訓練・昇格の前に。SvS の訓練の日にいちばん人気</div>
+    </article>
+    <article class="card role">
+      <h3><i>🏥</i>衛生部長 <span class="conf mid">中</span></h3>
+      <div class="fx">治療速度 <span class="num">+100%</span>・軍医所 <span class="num">+5,000</span></div>
+      <div class="sup">至高：+150%・+7,500</div>
+      <div class="use">王城決戦・SvS のあとの大量の治療に</div>
+    </article>
+    <article class="card role">
+      <h3><i>⚔️</i>戦略部長 <span class="conf mid">中</span></h3>
+      <div class="fx">部隊の攻撃力 <span class="num">+5%</span>・出撃容量 <span class="num">+2,500</span></div>
+      <div class="sup">至高：+8%・+3,750</div>
+      <div class="use">戦いの日の集結主・主力に</div>
+    </article>
+    <article class="card role">
+      <h3><i>🛡️</i>国防部長 <span class="conf mid">中</span></h3>
+      <div class="fx">部隊の殺傷力 <span class="num">+10%</span></div>
+      <div class="sup">至高：+15%</div>
+      <div class="use">戦いの直前に。集結主・主力に</div>
+    </article>
+    <article class="card role">
+      <h3><i>🌾</i>内政部長 <span class="conf mid">中</span></h3>
+      <div class="fx">資源の生産速度 <span class="num">+80%</span></div>
+      <div class="sup">至高：+120%。<b>官職の任命・解除ができる</b></div>
+      <div class="use">順番を管理できる、信頼できる人に固定することが多い</div>
+    </article>
+  </div>
+  <details class="more-info"><summary>罪人（マイナスの役職）6つ</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>罪人</th><th>効果（通常 / 至高）</th></tr></thead>
+      <tbody>
+        <tr><td>貪欲</td><td class="wrap">建造・研究・訓練の速度 −10%</td></tr>
+        <tr><td>怠け者</td><td class="wrap">資源の生産速度 −40% / −60%</td></tr>
+        <tr><td>下品</td><td class="wrap">治療速度 −50% / −75%、軍医所 −2,500 / −3,750</td></tr>
+        <tr><td>非道</td><td class="wrap">部隊の殺傷力 −5% / −7.5%</td></tr>
+        <tr><td>臆病</td><td class="wrap">部隊の攻撃力 −2% / −3%、出撃容量 −1,500 / −2,250</td></tr>
+        <tr><td>のろま</td><td class="wrap">訓練速度 −25% / −38%、訓練容量 −100 / −150</td></tr>
+      </tbody>
+    </table></div>
+    <p class="dim">数値は altema.jp。英語の攻略サイトには数値がなく、名前だけ載っています。</p>
+  </details>
+
+  <h2>官職の使い方</h2>
+  <ol class="howto">
+    <li class="card"><div><b>申請する</b> <span class="conf mid">中</span><small>大溶鉱炉Lv16以上。申請は1人1件まで。官職についている間は、ほかの官職に申請できない</small></div></li>
+    <li class="card"><div><b>順番を待つ</b> <span class="conf mid">中</span><small>承認された人は順番待ちの列に入り、前の人が終わると次の人へ。執政官が時間予約を有効にしていれば、24時間以内の好きな枠を予約できる</small></div></li>
+    <li class="card"><div><b>着任したのを確かめてから始める</b> <span class="conf mid">中</span><small>プロフィールで官職がついているのを確認してから、加速・訓練・研究を始める</small></div></li>
+    <li class="card"><div><b>終わったら早めに次の人へ</b> <span class="conf lo">低</span><small>バフは「始めた瞬間」に効き、終わるまで官職を持っている必要はない、という解説がある</small></div></li>
+  </ol>
+  <p class="tip">ポイント：<b>着任してから「開始」を押す</b>。始めたあとに着任しても、すでに動いている訓練や建築は速くならない、と考えておくのが安全です。</p>
+
+
+  <h2>執政官スキル</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>スキル</th><th>効果</th></tr></thead>
+    <tbody>
+      <tr><td>医療補助</td><td class="wrap">24時間、王国の全員の治療速度 +50%</td></tr>
+      <tr><td>商業主義</td><td class="wrap">24時間、建築速度 +10%</td></tr>
+      <tr><td>研究補助</td><td class="wrap">24時間、研究速度 +10%</td></tr>
+      <tr><td>戦闘動員</td><td class="wrap">24時間、訓練速度 +30%</td></tr>
+      <tr><td>停戦命令</td><td class="wrap">指定した領主は1時間、ほかの領主を攻撃できない</td></tr>
+      <tr><td>強制駆逐</td><td class="wrap">指定した領主の都市をランダムに移転させ、10時間のシールドをつける</td></tr>
+      <tr><td>全域調査</td><td class="wrap">領主の都市の場所を探す（元から王国にいた領主だけ）</td></tr>
+      <tr><td>貢物献上</td><td class="wrap">統治力 27,000 を使ってダイヤと交換</td></tr>
+    </tbody>
+  </table></div>
+  <p class="dim">スキルには「統治力」を使います。統治力は、王国のみんながデイリーの宝箱を受け取ったり、資源を採集したりするとたまります（altema.jp）。</p>
+
+  <h2>よくある回し方 <small>正解はなく、王国ごとに決める</small></h2>
+  <div class="seg" role="tablist" id="wkTabs">
+    <button role="tab" aria-selected="true" data-w="icefield">氷原支配者の週</button>
+    <button role="tab" aria-selected="false" data-w="svs">SvS の準備週</button>
+  </div>
+
+  <div class="wk" data-w="icefield">
+  <p class="lead">氷原支配者は4週間ごと。ポイントの稼ぎ方は SvS の準備と同じ形式です <span class="conf mid">中</span>。月曜は 3476 の通例 <span class="conf own">3476 の通例</span>、ほかの日は日ごとのテーマから考えた案 <span class="conf lo">案</span> です。</p>
+  <div class="week week7">
+    <section class="card day own">
+      <h3>月<small>フェーズ1</small></h3>
+      <div class="theme">火晶の建築・研究、建造・研究・訓練の加速</div>
+      <span class="chip2 sk">商業主義（建築 +10%）</span>
+      <span class="chip2 of">副執政官</span>
+      <span class="conf own">3476 の通例</span>
+    </section>
+    <section class="card day">
+      <h3>火<small>フェーズ2</small></h3>
+      <div class="theme">火晶、専門家の印、英雄の進化、英雄装備・ミスリル</div>
+      <span class="dim" style="font-size:12px">官職の出番は少なめ</span>
+    </section>
+    <section class="card day">
+      <h3>水<small>フェーズ3</small></h3>
+      <div class="theme">ペットの洗練、専門家の印、学識の書</div>
+      <span class="dim" style="font-size:12px">官職の出番は少なめ</span>
+    </section>
+    <section class="card day">
+      <h3>木<small>フェーズ4</small></h3>
+      <div class="theme"><b>兵士の訓練</b>、英雄装備・ミスリル</div>
+      <span class="chip2 sk">戦闘動員（訓練 +30%）</span>
+      <span class="chip2 of">教育部長</span>
+      <span class="conf lo">案</span>
+    </section>
+    <section class="card day">
+      <h3>金<small>フェーズ5</small></h3>
+      <div class="theme">英雄装備・ミスリル、火晶、加速</div>
+      <span class="chip2 of">副執政官</span>
+      <span class="conf lo">案</span>
+    </section>
+    <section class="card day">
+      <h3>土<small>フェーズ6</small></h3>
+      <div class="theme">領主装備、<b>兵士の訓練</b></div>
+      <span class="chip2 of">教育部長</span>
+      <span class="conf lo">案</span>
+    </section>
+    <section class="card day">
+      <h3>日<small>フェーズ7</small></h3>
+      <div class="theme">ペット、火晶、領主装備、採集、英雄の進化、加速</div>
+      <span class="chip2 of">副執政官</span>
+      <span class="conf lo">案</span>
+    </section>
+  </div>
+  <p class="dim">研究補助（研究 +10%）は、火晶で研究する月曜にいっしょに使うか、火晶がポイントになる金・日に回す案があります。医療補助は治療の日がないので、王城決戦などに取っておくのも手です。</p>
+  </div>
+
+  <div class="wk" data-w="svs" hidden>
+  <p class="lead">SvS の準備週の例です。<span class="conf lo">低</span> 攻略サイトに載っている「例」と、SvS の日ごとのテーマ <span class="conf mid">中</span> を組み合わせています。</p>
+  <div class="week">
+    <section class="card day">
+      <h3>月<small>準備 1日目</small></h3>
+      <div class="theme">火晶の建築・研究、建造・研究・訓練の加速</div>
+      <span class="chip2 sk">商業主義</span>
+      <span class="chip2 of">副執政官</span>
+    </section>
+    <section class="card day">
+      <h3>火<small>準備 2日目</small></h3>
+      <div class="theme">火晶の建築・研究、各種の加速、採集</div>
+      <span class="chip2 sk">研究補助</span>
+      <span class="chip2 of">副執政官</span>
+    </section>
+    <section class="card day">
+      <h3>水<small>準備 3日目</small></h3>
+      <div class="theme">ペット、英雄の欠片、巨獣・野獣の討伐</div>
+      <span class="dim" style="font-size:12px">官職の出番は少なめ</span>
+    </section>
+    <section class="card day">
+      <h3>木<small>準備 4日目</small></h3>
+      <div class="theme"><b>兵士の訓練</b>、英雄装備、ミスリル、宝石</div>
+      <span class="chip2 sk">戦闘動員</span>
+      <span class="chip2 of">教育部長</span>
+    </section>
+    <section class="card day">
+      <h3>金<small>準備 5日目</small></h3>
+      <div class="theme">火晶の建築・研究、各種の加速、ペット</div>
+      <span class="chip2 of">副執政官</span>
+      <span class="dim" style="font-size:12px">商業主義・研究補助をこの日にずらす王国もある</span>
+    </section>
+    <section class="card day battle">
+      <h3>土<small>戦闘日</small></h3>
+      <div class="theme">王城戦・都市の攻防</div>
+      <span class="chip2 sk">医療補助</span>
+      <span class="chip2 of">戦略部長・国防部長（集結主）</span>
+      <span class="chip2 of">衛生部長（治療）</span>
+    </section>
+  </div>
+  </div>
+  <p class="dim">オレンジ＝執政官スキル（王国の全員に効く）、青＝官職（持っている人だけに効く）。日付はゲームの日付で、毎日 9:00 に切り替わります。執政官スキルは7日に1回なので、<b>どの週にも同じ曜日に使う</b>と回しやすいです。</p>
+
+  <details class="more-info"><summary>ふだんの週の回し方（よく見かけるもの）</summary>
+    <div class="note">
+      ・官職は「申請を自動で承認」にして、順番待ちで回す。<span class="conf lo">低</span><br>
+      ・内政部長は、順番を管理できる信頼できる人に固定する。<span class="conf mid">中</span><br>
+      ・教育部長は大量の訓練・昇格の前、副執政官は長い建築・研究の前、衛生部長は大量の治療の前。<span class="conf mid">中</span><br>
+      ・執政官スキルは7日ごとなので、SvS の準備週に合わせて使えるように前の週から逆算する。<span class="conf mid">中</span><br>
+      ・使う時刻は、UTC と日本時間の両方と、効果の時間を添えて知らせる。<span class="conf mid">中</span>
+    </div>
+  </details>
+
+  <h2>3476 の運用</h2>
+  <div class="local"><p>3476 での申請の仕方・順番・使う日は、執政官と盟主会で決まったらここに書きます。</p></div>
+
+  <h2>出典</h2>
+  <ul class="sources">
+    <li>altema.jp「氷原の支配者の攻略」（4週間ごと、日ごとのテーマ）</li>
+    <li>altema.jp「執政官とは」（官職・罪人の数値、執政官スキル、任命のしくみ）・「SvS（最強王国）とは」（準備の日ごとのテーマ）</li>
+    <li>heaven-guardian.com「Sunfire Castle: Ministers &amp; President Buffs」「President Guide」（2026年8〜10月。申請・順番待ち・時間予約、30分の待ち時間、7日のクール、SvS の例）</li>
+    <li>whiteoutsurvival.wiki（大統領スキルの7日のクール、任命の2時間の待ち時間は古い記述）</li>
+    <li>ajackof.com「Whiteout Survival President Guide」（7日＋30分、5分ごとの切り替え、自動承認）</li>
+    <li>wos-spy.com（バフは開始の瞬間に効く、2026年11月）</li>
+    <li>数字が出典ごとに違うときは、<b>ゲーム内の表示を優先</b>してください。</li>
+  </ul>
+</main>
+<script>
+
+// ---- 時計・換算・クールタイムの計算 ----
+const pad = n => String(n).padStart(2, "0");
+const WDJ = ["日","月","火","水","木","金","土"];
+function parts(ms, tz) { // tz: 0=UTC, 9=日本時間
+  const d = new Date(ms + tz * 3600e3);
+  return { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(), wd: WDJ[d.getUTCDay()] };
+}
+const fmtD = (ms, tz) => { const p = parts(ms, tz); return `${p.mo}/${p.d}(${p.wd}) ${pad(p.h)}:${pad(p.mi)}`; };
+function tick() {
+  const now = Date.now(), u = parts(now, 0), j = parts(now, 9);
+  document.getElementById("cUtc").textContent = `${pad(u.h)}:${pad(u.mi)}`;
+  document.getElementById("dUtc").textContent = `${u.mo}/${u.d}(${u.wd})`;
+  document.getElementById("cJst").textContent = `${pad(j.h)}:${pad(j.mi)}`;
+  document.getElementById("dJst").textContent = `${j.mo}/${j.d}(${j.wd})`;
+}
+tick(); setInterval(tick, 15000);
+
+function conv() {
+  const v = document.getElementById("cvTime").value || "00:00", from = document.getElementById("cvFrom").value;
+  const [h, m] = v.split(":").map(Number);
+  let h2 = from === "utc" ? h + 9 : h - 9, day = "";
+  if (h2 >= 24) { h2 -= 24; day = "（翌日）"; } else if (h2 < 0) { h2 += 24; day = "（前日）"; }
+  document.getElementById("cvOut").textContent = `${from === "utc" ? "日本時間" : "UTC"} ${pad(h2)}:${pad(m)}${day}`;
+}
+["cvFrom", "cvTime"].forEach(id => document.getElementById(id).addEventListener("input", conv)); conv();
+
+function jstInputToMs(v) {
+  const [d, t] = v.split("T"); const [y, mo, da] = d.split("-").map(Number); const [h, mi] = t.split(":").map(Number);
+  return Date.UTC(y, mo - 1, da, h - 9, mi);
+}
+function msToJstInput(ms) { const p = parts(ms, 9); return `${p.y}-${pad(p.mo)}-${pad(p.d)}T${pad(p.h)}:${pad(p.mi)}`; }
+function leftText(ms) {
+  if (ms <= 0) return "もう過ぎています";
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 3600e3), m = Math.floor(ms % 3600e3 / 60e3);
+  return `あと ${d ? d + "日" : ""}${h}時間${m}分`;
+}
+function calc() {
+  const v = document.getElementById("usedAt").value, out = document.getElementById("calcOut");
+  if (!v) { out.innerHTML = '<p class="dim" style="margin:0">使った時刻を入れるか、「いま」を押してください。</p>'; return; }
+  const t = jstInputToMs(v), kind = document.getElementById("kind").value, now = Date.now();
+  const rows = kind === "skill"
+    ? [{ label: "効果が切れる", ms: t + 24 * 3600e3, note: "24時間後" },
+       { label: "次に使える", ms: t + 7 * 864e5, main: true, note: "7日後（確度 中）" },
+       { label: "念のため", ms: t + 7 * 864e5 + 30 * 60e3, note: "7日＋30分説（確度 低）" }]
+    : [{ label: "また任命できる", ms: t + 30 * 60e3, main: true, note: "30分後（確度 中）" }];
+  out.innerHTML = rows.map(r => `<div class="res${r.main ? " main" : ""}"><span>${r.label}</span><b class="num">日本時間 ${fmtD(r.ms, 9)}</b><span></span><span class="when2">UTC ${fmtD(r.ms, 0)}　${r.note}　${leftText(r.ms - now)}</span></div>`).join("");
+}
+document.getElementById("nowBtn").onclick = () => { document.getElementById("usedAt").value = msToJstInput(Date.now()); calc(); };
+["kind", "usedAt"].forEach(id => document.getElementById(id).addEventListener("input", calc)); calc();
+
+document.querySelectorAll("#wkTabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#wkTabs button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+  document.querySelectorAll(".wk").forEach(w => w.hidden = w.dataset.w !== b.dataset.w);
+});
+</script>
+<footer>非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。</footer>
+</body>
+</html>
