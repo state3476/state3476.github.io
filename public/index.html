@@ -128,6 +128,10 @@
   .chip { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; color: var(--ink); }
   .chip .num { font-size: 16px; font-weight: 700; }
   a.chip:hover { text-decoration: none; border-color: var(--accent); }
+  .factbl td { vertical-align: middle; }
+  .fxs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .fx { display: inline-flex; align-items: baseline; gap: 3px; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .fx b { font-size: 14px; }
   details.faclist summary { cursor: pointer; color: var(--accent); font-size: 14px; margin: 4px 0 10px; }
   /* 日程 */
   .events { display: grid; gap: 10px; }
@@ -376,62 +380,81 @@ async function viewHome() {
     ],
   }));
 }
-// ---------- 施設（砦・拠点など）の持ち主 ----------
-// API の項目名が分からない部分があるので、よくある名前を順に探す
+// ---------- 工程ステーション（施設）の持ち主 ----------
+// API の facilities。name は英語（例 "Lv. 4 Weapons Facility"）なので日本語の種類に直す。
+// 日本語名と効果は altema.jp「工程ステーションとは」・公式ヘルプ FAQ 6548。
+const FAC_TYPES = [
+  { key: "Weapons", ja: "武器", fx: "攻撃力" },
+  { key: "Defense", ja: "防御", fx: "防御力" },
+  { key: "Expedition", ja: "遠征", fx: "出征速度" },
+  { key: "Training", ja: "訓練", fx: "訓練速度" },
+  { key: "Construction", ja: "建築", fx: "建築速度" },
+  { key: "Tech", ja: "技術", fx: "研究速度" },
+  { key: "Production", ja: "生産", fx: "生産速度" },
+  { key: "Gathering", ja: "採集", fx: "採集速度" },
+];
 function facInfo(f) {
-  const get = (...keys) => {
-    for (const k of keys) {
-      const v = k.split(".").reduce((o, p) => (o == null ? undefined : o[p]), f);
-      if (v != null && v !== "") return v;
-    }
-    return null;
-  };
+  const name = String(f.name || "");
+  const t = FAC_TYPES.find(x => name.includes(x.key)) || { key: "", ja: name || "施設", fx: f.buff?.name || "" };
   return {
-    id: get("facility_id", "id"),
-    name: get("name_ja", "name", "facility_name", "type_name"),
-    type: get("type", "category", "kind", "facility_type"),
-    level: get("level", "lv"),
-    tag: get("alliance_abbr", "alliance_tag", "owner_abbr", "owner_alliance_abbr", "owner.abbr", "owner.tag", "alliance.abbr", "alliance.tag"),
-    aname: get("alliance_name", "owner_alliance_name", "owner.name", "alliance.name"),
-    vulnerable: get("vulnerable", "is_vulnerable"),
-    prot: get("protected", "is_protected", "protection", "protection_state", "state", "status"),
-    end: get("end_time", "protection_end", "protect_end_time", "ends_at", "end_at", "expire_time", "protection_end_time"),
-    buff: get("buff_name", "buff", "buff_desc"),
+    id: f.facility_id ?? f.id ?? null,
+    type: t, level: Number(f.level) || Number((name.match(/Lv\.\s*(\d+)/) || [])[1]) || 0,
+    pct: f.buff?.pct ?? null,
+    tag: f.owner?.abbr || f.alliance_abbr || "", aname: f.owner?.name || "",
+    open: f.is_vulnerable === true || f.state === "vulnerable",
+    end: f.end_time ?? null, updated: f.updated_at ?? null,
   };
 }
 function fmtTime(v) {
   if (v == null || v === "") return "";
-  let t = typeof v === "number" ? (v < 1e12 ? v * 1000 : v) : Date.parse(v);
+  const t = typeof v === "number" ? (v < 1e12 ? v * 1000 : v) : Date.parse(v);
   if (!t || isNaN(t)) return esc(v);
   return new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(t));
 }
-const textOf = v => (v == null ? "" : typeof v === "object" ? (v.name || v.label || v.desc || JSON.stringify(v)) : String(v));
 function facilitiesBlock(fac) {
   const list = (fac?.facilities || []).map(facInfo);
   if (!list.length) return "";
-  const count = new Map();
-  for (const x of list) { const k = x.tag || ""; count.set(k, (count.get(k) || 0) + 1); }
-  const owners = [...count.entries()].filter(([k]) => k).sort((a, b) => b[1] - a[1]);
-  const none = count.get("") || 0;
-  const rows = [...list].sort((a, b) => (Number(b.level) || 0) - (Number(a.level) || 0) || String(a.tag || "~").localeCompare(String(b.tag || "~")) || (Number(a.id) || 0) - (Number(b.id) || 0));
-  const state = x => {
-    if (x.vulnerable === true) return `<span class="delta down">攻撃できる</span>`;
-    if (x.vulnerable === false) return `<span class="dim">保護中</span>`;
-    return x.prot != null ? `<span class="dim">${esc(textOf(x.prot))}</span>` : `<span class="dim">–</span>`;
-  };
-  return `<h2>施設の持ち主 <small>王国内の施設 ${list.length}か所・更新 ${ago(fac.updated_at)}</small></h2>
-    <div class="chips">${owners.map(([k, n]) => `<a class="chip" href="#/alliance/${encodeURIComponent(k)}"><span class="tag">[${esc(k)}]</span> <span class="num">${n}</span></a>`).join("")}${none ? `<span class="chip dim">持ち主なし <span class="num">${none}</span></span>` : ""}</div>
-    <details class="faclist"><summary>施設の一覧を見る</summary>
-    <div class="tablewrap"><table><thead><tr><th>施設</th><th class="r">Lv</th><th>持ち主</th><th>状態</th><th class="hsp">保護の終了</th><th class="hsp">効果</th></tr></thead><tbody>
-    ${rows.map(x => `<tr>
-      <td>${esc(textOf(x.name) || (x.type ? textOf(x.type) : "施設"))}${x.id != null ? ` <span class="dim">#${esc(x.id)}</span>` : ""}</td>
-      <td class="r"><span class="num">${esc(x.level ?? "–")}</span></td>
-      <td>${x.tag ? `<a class="tag" href="#/alliance/${encodeURIComponent(x.tag)}">[${esc(x.tag)}]</a> ${esc(x.aname || "")}` : `<span class="dim">なし</span>`}</td>
-      <td>${state(x)}</td>
-      <td class="hsp">${fmtTime(x.end) || `<span class="dim">–</span>`}</td>
-      <td class="hsp">${esc(textOf(x.buff))}</td>
+  // 同盟ごと：数・争奪できる数・種類ごとの一番高い効果（同じ種類の効果は重ならない）
+  const by = new Map();
+  for (const x of list) {
+    const k = x.tag || "";
+    const e = by.get(k) || { tag: k, name: x.aname, n: 0, open: 0, best: new Map() };
+    e.n++; if (x.open) e.open++;
+    const b = e.best.get(x.type.key);
+    if (!b || (x.pct ?? 0) > (b.pct ?? 0)) e.best.set(x.type.key, x);
+    by.set(k, e);
+  }
+  const owners = [...by.values()].filter(e => e.tag).sort((a, b) => b.n - a.n || a.tag.localeCompare(b.tag));
+  const none = by.get("")?.n || 0;
+  const openN = list.filter(x => x.open).length;
+  const dataAt = Math.max(...list.map(x => Number(x.updated) || 0));
+  const fxChip = x => `<span class="fx">${esc(x.type.ja)}<b class="num">+${esc(x.pct ?? "?")}%</b></span>`;
+  const order = k => FAC_TYPES.findIndex(t => t.key === k);
+  const rows = [...list].sort((a, b) => b.level - a.level || order(a.type.key) - order(b.type.key) || String(a.tag || "~").localeCompare(String(b.tag || "~")));
+  return `<h2>工程ステーション <small>占領した同盟のメンバーにバフ・王国内 ${list.length}か所</small></h2>
+    <p class="dim" style="margin:0 0 8px">数字＝その同盟が持っている数。同じ種類の効果は重ならないので、種類ごとに一番高いものを表示。</p>
+    <div class="tablewrap"><table class="factbl"><thead><tr><th>同盟</th><th class="r">数</th><th>効果</th><th class="r hsp">争奪中</th></tr></thead><tbody>
+    ${owners.map(e => `<tr>
+      <td><a href="#/alliance/${encodeURIComponent(e.tag)}"><span class="tag">[${esc(e.tag)}]</span></a></td>
+      <td class="r"><span class="num">${e.n}</span></td>
+      <td class="wrap"><div class="fxs">${[...e.best.values()].sort((a, b) => order(a.type.key) - order(b.type.key)).map(fxChip).join("")}</div></td>
+      <td class="r hsp">${e.open ? `<span class="delta down">${e.open}</span>` : `<span class="dim">–</span>`}</td>
     </tr>`).join("")}
-    </tbody></table></div></details>`;
+    ${none ? `<tr><td class="dim">持ち主なし</td><td class="r"><span class="num">${none}</span></td><td></td><td class="hsp"></td></tr>` : ""}
+    </tbody></table></div>
+    <details class="faclist"><summary>全${list.length}か所の一覧（争奪中 ${openN}か所）</summary>
+    <div class="tablewrap"><table><thead><tr><th>種類</th><th class="r">Lv</th><th>効果</th><th>持ち主</th><th>状態</th><th class="hsp">保護の終了</th></tr></thead><tbody>
+    ${rows.map(x => `<tr>
+      <td>${esc(x.type.ja)}</td>
+      <td class="r"><span class="num">${x.level || "–"}</span></td>
+      <td>${esc(x.type.fx)} <span class="num">+${esc(x.pct ?? "?")}%</span></td>
+      <td>${x.tag ? `<a class="tag" href="#/alliance/${encodeURIComponent(x.tag)}">[${esc(x.tag)}]</a>` : `<span class="dim">なし</span>`}</td>
+      <td>${x.open ? `<span class="delta down">争奪中</span>` : `<span class="dim">保護中</span>`}</td>
+      <td class="hsp">${x.open ? `<span class="dim">–</span>` : fmtTime(x.end)}</td>
+    </tr>`).join("")}
+    </tbody></table></div>
+    <p class="dim">占領すると3日間の保護、そのあと24時間は争奪できる（altema.jp）。Lv4 の争奪だけは兵が死亡する（公式ヘルプ）。${dataAt ? `データの時点 ${fmtTime(dataAt)}（Whiteout Stats）。` : ""}</p>
+    </details>`;
 }
 
 function allianceLink(tag, name) {
