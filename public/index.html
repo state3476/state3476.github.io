@@ -132,6 +132,17 @@
   .fxs { display: flex; flex-wrap: wrap; gap: 4px; }
   .fx { display: inline-flex; align-items: baseline; gap: 3px; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
   .fx b { font-size: 14px; }
+  .xy { font-size: 14px; white-space: nowrap; }
+  .facmap { padding: 8px; max-width: 560px; }
+  .facmap svg { width: 100%; height: auto; display: block; }
+  .facmap .bg { fill: var(--sunk); }
+  .facmap .grid line { stroke: var(--line); stroke-width: 2; }
+  .facmap .ax text { fill: var(--muted); font-size: 26px; }
+  .facmap circle { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 4; }
+  .facmap circle.open { stroke: var(--flame); stroke-width: 7; }
+  .facmap .castle rect { fill: var(--flame-soft); stroke: var(--flame); stroke-width: 4; }
+  .facmap .castle text { fill: var(--flame-ink); font-size: 26px; font-weight: 700; text-anchor: middle; }
+  .facmap .dot text { fill: var(--accent); font-weight: 700; text-anchor: middle; pointer-events: none; }
   details.faclist summary { cursor: pointer; color: var(--accent); font-size: 14px; margin: 4px 0 10px; }
   /* 日程 */
   .events { display: grid; gap: 10px; }
@@ -403,6 +414,7 @@ function facInfo(f) {
     tag: f.owner?.abbr || f.alliance_abbr || "", aname: f.owner?.name || "",
     open: f.is_vulnerable === true || f.state === "vulnerable",
     end: f.end_time ?? null, updated: f.updated_at ?? null,
+    x: Number.isFinite(f.x) ? f.x : null, y: Number.isFinite(f.y) ? f.y : null,
   };
 }
 function fmtTime(v) {
@@ -410,6 +422,28 @@ function fmtTime(v) {
   const t = typeof v === "number" ? (v < 1e12 ? v * 1000 : v) : Date.parse(v);
   if (!t || isNaN(t)) return esc(v);
   return new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(t));
+}
+// 王国マップ上の位置（座標は 0〜1199。点の大きさ＝レベル、文字＝種類の頭文字）
+function facMap(list) {
+  const pts = list.filter(x => x.x != null && x.y != null);
+  if (!pts.length) return "";
+  const S = 1200;
+  // ゲームの地図は斜めに見えるので、ここでは座標をそのまま上から見た形で描く（X が右、Y が下）
+  const dots = pts.map(x => {
+    const r = 14 + x.level * 5;
+    return `<g class="dot" transform="translate(${x.x} ${x.y})"><title>${esc(x.type.ja)} Lv${x.level}・${x.tag ? "[" + esc(x.tag) + "]" : "持ち主なし"}・X:${x.x} Y:${x.y}${x.open ? "・争奪中" : ""}</title>
+      <circle r="${r}" class="${x.open ? "open" : ""}"/><text y="${r * 0.36}" font-size="${r * 1.05}">${esc(x.type.ja.slice(0, 1))}</text></g>`;
+  }).join("");
+  return `<details class="faclist"><summary>地図で見る</summary>
+    <div class="facmap card"><svg viewBox="-70 -50 ${S + 90} ${S + 70}" role="img" aria-label="工程ステーションの位置">
+      <rect width="${S}" height="${S}" rx="40" class="bg"/>
+      <g class="grid">${[200, 400, 600, 800, 1000].map(v => `<line x1="${v}" y1="0" x2="${v}" y2="${S}"/><line x1="0" y1="${v}" x2="${S}" y2="${v}"/>`).join("")}</g>
+      <g class="ax">${[0, 200, 400, 600, 800, 1000, 1200].map(v => `<text x="${v}" y="-14" text-anchor="middle">${v}</text><text x="-12" y="${v + 9}" text-anchor="end">${v}</text>`).join("")}</g>
+      <g class="castle" transform="translate(600 600)"><rect x="-46" y="-46" width="92" height="92" rx="14"/><text y="10">太陽城</text></g>
+      ${dots}
+    </svg></div>
+    <p class="dim">上から見た形で、右がX・下がYです（ゲームの画面は斜めなので向きが違います）。真ん中の太陽城は目安の位置です。点が大きいほど高いレベル。オレンジの縁は争奪中。点を押す（またはマウスを乗せる）と種類・持ち主・座標が出ます。</p>
+    </details>`;
 }
 function facilitiesBlock(fac) {
   const list = (fac?.facilities || []).map(facInfo);
@@ -442,11 +476,13 @@ function facilitiesBlock(fac) {
     </tr>`).join("")}
     ${none ? `<tr><td class="dim">持ち主なし</td><td class="r"><span class="num">${none}</span></td><td></td><td class="hsp"></td></tr>` : ""}
     </tbody></table></div>
-    <details class="faclist"><summary>全${list.length}か所の一覧（争奪中 ${openN}か所）</summary>
-    <div class="tablewrap"><table><thead><tr><th>種類</th><th class="r">Lv</th><th>効果</th><th>持ち主</th><th>状態</th><th class="hsp">保護の終了</th></tr></thead><tbody>
+    ${facMap(list)}
+    <details class="faclist"><summary>全${list.length}か所の一覧と座標（争奪中 ${openN}か所）</summary>
+    <div class="tablewrap"><table><thead><tr><th>種類</th><th class="r">Lv</th><th>座標</th><th>効果</th><th>持ち主</th><th>状態</th><th class="hsp">保護の終了</th></tr></thead><tbody>
     ${rows.map(x => `<tr>
       <td>${esc(x.type.ja)}</td>
       <td class="r"><span class="num">${x.level || "–"}</span></td>
+      <td><span class="num xy">${x.x != null ? `X:${x.x} Y:${x.y}` : "–"}</span></td>
       <td>${esc(x.type.fx)} <span class="num">+${esc(x.pct ?? "?")}%</span></td>
       <td>${x.tag ? `<a class="tag" href="#/alliance/${encodeURIComponent(x.tag)}">[${esc(x.tag)}]</a>` : `<span class="dim">なし</span>`}</td>
       <td>${x.open ? `<span class="delta down">争奪中</span>` : `<span class="dim">保護中</span>`}</td>
