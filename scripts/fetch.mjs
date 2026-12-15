@@ -87,6 +87,16 @@ const KEEP_BOARDS = new Set([
 ]);
 const ALLIANCE_ROW = ["rank", "abbr", "name", "score", "member_count", "leader_name"];
 const PLAYER_ROW = ["rank", "uid", "nick_name", "alliance_abbr", "score", "score_label"];
+// ゲーム内のプレイヤーアイコン（URL）。上位3人だけ保存する。項目名が分からないので候補を順に探す
+// （2026-12-15 追加。ゲーム画像の使用は公式サポートの了承あり）
+const AVATAR_KEYS = ["avatar_image", "avatar", "avatar_url", "avatar_img", "head_img", "headimg", "profile_image", "icon_url"];
+function findAvatar(o) {
+  if (!o || typeof o !== "object") return null;
+  for (const k of AVATAR_KEYS) if (typeof o[k] === "string" && /^https?:\/\//.test(o[k])) return o[k];
+  for (const [k, v] of Object.entries(o)) if (/avatar|head_?img/i.test(k) && typeof v === "string" && /^https?:\/\//.test(v)) return v;
+  for (const v of Object.values(o)) if (v && typeof v === "object" && !Array.isArray(v)) { const a = findAvatar(v); if (a) return a; }
+  return null;
+}
 const MEMBER_FIELDS = ["uid", "nick_name", "alliance_rank", "alliance_rank_label", "power", "furnace_level", "kills"];
 
 function trimBoards(boards) {
@@ -96,7 +106,11 @@ function trimBoards(boards) {
     .filter((b) => KEEP_BOARDS.has(b.key))
     .map((b) => ({
       key: b.key,
-      rows: firstArray(b, ["rows", "entries", "items", "ranks"]).map((r) => pick(r, b.key === "alliance_power" ? ALLIANCE_ROW : PLAYER_ROW)),
+      rows: firstArray(b, ["rows", "entries", "items", "ranks"]).map((r, i) => {
+        const row = pick(r, b.key === "alliance_power" ? ALLIANCE_ROW : PLAYER_ROW);
+        if (b.key !== "alliance_power" && i < 3) { const av = findAvatar(r); if (av) row.avatar = av; }
+        return row;
+      }),
     }))
     .filter((b) => b.rows.length);
 }
@@ -121,6 +135,30 @@ try {
   if (!body) throw new Error(`王国 ${KID} が見つかりません`);
   const state = pick(body.state ?? body, STATE_FIELDS);
   const boards = trimBoards(body.boards ?? body.state?.boards);
+  // ランキングの行にアイコンがなければ、上位3人だけプレイヤー情報から探す（失敗しても続ける）
+  {
+    const firstRaw = firstArray(body.boards ?? body.state?.boards ?? [], ["rows"])[0];
+    if (firstRaw) console.log("ランキングの行の項目:", Object.keys(firstArray(firstRaw, ["rows", "entries", "items", "ranks"])[0] || firstRaw).join(","));
+    const avCache = new Map();
+    let shown = false;
+    for (const b of boards) {
+      if (b.key === "alliance_power") continue;
+      for (const row of b.rows.slice(0, 3)) {
+        if (row.avatar || row.uid == null) continue;
+        if (!avCache.has(row.uid)) {
+          let av = null;
+          try {
+            const p = await api(`/players/${encodeURIComponent(row.uid)}`);
+            if (p && !shown) { console.log("プレイヤー情報の項目:", Object.keys(p.player ?? p).join(",")); shown = true; }
+            av = findAvatar(p);
+          } catch (e) { if (e instanceof BudgetExhausted) throw e; console.warn(`アイコンの取得に失敗: ${row.uid} ${e.message}`); }
+          avCache.set(row.uid, av);
+        }
+        if (avCache.get(row.uid)) row.avatar = avCache.get(row.uid);
+      }
+    }
+    log.push(`アイコン: ${[...avCache.values()].filter(Boolean).length}/${avCache.size} 人`);
+  }
   await writeJSON(path.join(DATA, "state.json"), { updated_at: now, state, boards });
   log.push(`王国 ${KID}: ランキング ${boards.length} 種類`);
 
