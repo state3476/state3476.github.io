@@ -156,6 +156,32 @@
   .kind { font-size: 12px; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
   details.past summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 18px 0 10px; }
 
+  /* 表彰台（ランキングの上位3人） */
+  .podium { display: grid; grid-template-columns: 1fr 1.12fr 1fr; align-items: end; gap: 10px; margin: 14px auto 18px; max-width: 620px; }
+  .pod { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+  .pod .who { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 4px 8px; min-width: 0; width: 100%; }
+  .pod .crown { width: 30px; height: 22px; margin-bottom: -4px; }
+  .pod .av { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-round); font-weight: 800; font-size: 24px; color: var(--ink); border: 4px solid var(--medal); box-shadow: 0 0 0 3px var(--surface), 0 6px 14px color-mix(in srgb, var(--medal) 35%, transparent); }
+  .pod.p1 .av { width: 72px; height: 72px; font-size: 30px; }
+  .pod .nm { font-weight: 700; font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pod .al { font-size: 12px; }
+  .pod .sc { font-size: 18px; font-weight: 700; line-height: 1.1; }
+  .pod .step { width: 100%; border-radius: var(--r-md) var(--r-md) 8px 8px; display: grid; place-items: center; color: #fff; font-family: var(--font-round); font-weight: 800;
+    background: linear-gradient(180deg, var(--medal), color-mix(in srgb, var(--medal) 70%, #000 0%)); }
+  .pod .step b { font-size: 30px; line-height: 1; text-shadow: 0 1px 0 rgba(0,0,0,.15); }
+  .pod.p1 { --medal: #E7B43F; } .pod.p1 .step { height: 92px; }
+  .pod.p2 { --medal: #A7B3C6; } .pod.p2 .step { height: 66px; }
+  .pod.p3 { --medal: #CC8E62; } .pod.p3 .step { height: 50px; }
+  .who-sm { display: inline-flex; align-items: center; gap: 8px; }
+  .av.sm { width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; font-family: var(--font-round); font-weight: 800; font-size: 12px; color: var(--ink); flex: none; }
+  .pod .medal { width: 22px; height: 22px; }
+  @media (max-width: 560px) {
+    .podium { gap: 6px; }
+    .pod .av { width: 48px; height: 48px; font-size: 20px; }
+    .pod.p1 .av { width: 60px; height: 60px; font-size: 25px; }
+    .pod .nm { font-size: 13px; }
+    .pod .sc { font-size: 16px; }
+  }
   /* ルール・ツール */
   .rules { display: grid; gap: 12px; }
   .rules section { padding: 14px 16px; }
@@ -517,6 +543,27 @@ const BOARDS = [
   { key: "pet_power", label: "ペット", fmt: "jp" },
   { key: "master_power", label: "専門家", fmt: "jp" },
 ];
+// ---------- 表彰台（上位3人） ----------
+// アイコンはゲームの画像を使わず、名前の頭文字で作る（ゲーム画像は許可が取れるまで使わない方針）。
+const AV_COLORS = ["#E9ECFA", "#E3F5F1", "#FDEDE6", "#F3E8FB", "#FFF4D6", "#E6F2FB"];
+function avatar(name, uid) {
+  const ch = Array.from(String(name || "?").trim())[0] || "?";
+  let h = 0; for (const c of String(uid ?? name)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return `<span class="av" style="background:${AV_COLORS[h % AV_COLORS.length]}" aria-hidden="true">${esc(ch)}</span>`;
+}
+const CROWN = `<svg class="crown" viewBox="0 0 30 22" aria-hidden="true"><path d="M2 8l6 5 7-11 7 11 6-5-3 12H5z" fill="#E7B43F" stroke="#B9851C" stroke-width="1.5" stroke-linejoin="round"/><circle cx="15" cy="3" r="2" fill="#FFF4D6"/></svg>`;
+function podium(rows, fmt) {
+  const top = rows.slice(0, 3);
+  if (top.length < 3) return "";
+  const cell = (r, n) => `<div class="pod p${n}">
+      <div class="who">${n === 1 ? CROWN : ""}${avatar(r.nick_name, r.uid)}
+        <span class="nm" title="${esc(r.nick_name)}">${esc(r.nick_name)}</span>
+        <span class="al">${r.alliance_abbr ? `<a class="tag" href="#/alliance/${encodeURIComponent(r.alliance_abbr)}">[${esc(r.alliance_abbr)}]</a>` : `<span class="dim">–</span>`}</span>
+        <span class="sc num">${fmt(r)}</span></div>
+      <div class="step"><b>${n}</b></div></div>`;
+  return `<div class="podium" aria-label="上位3人">${cell(top[1], 2)}${cell(top[0], 1)}${cell(top[2], 3)}</div>`;
+}
+
 async function viewRanking(key) {
   const [d, hist] = await Promise.all([load("data/state.json"), load("data/history.json")]);
   if (!d) { app.innerHTML = `<h1>ランキング</h1>` + NO_DATA; return; }
@@ -530,22 +577,23 @@ async function viewRanking(key) {
   const prevRank = new Map((prevList || []).map((p, i) => [String(p[0]), i + 1]));
   const showPrev = prevList && prevList.length;
 
+  const fmt = r => cur.fmt === "jp" ? jp(r.score) : cur.fmt === "label" && r.score_label ? esc(r.score_label) : int(r.score);
   app.innerHTML = `
     <h1>ランキング</h1>
     <p class="lead">王国内の上位${rows.length}人です。</p>
     <div class="seg" role="tablist">${avail.map(b => `<button type="button" role="tab" aria-selected="${b.key === cur.key}" data-k="${b.key}">${b.label}</button>`).join("")}</div>
+    ${podium(rows, fmt)}
     ${cur.note ? POWER_NOTE : ""}
     <div class="toolsrow"><input type="search" id="q" placeholder="領主・同盟で絞り込み" autocomplete="off" aria-label="領主・同盟で絞り込み"></div>
     <div id="list"></div>`;
   app.querySelectorAll(".seg button").forEach(b => b.onclick = () => { location.hash = `#/ranking/${b.dataset.k}`; });
   const q = app.querySelector("#q");
-  const fmt = r => cur.fmt === "jp" ? jp(r.score) : cur.fmt === "label" && r.score_label ? esc(r.score_label) : int(r.score);
   const table = sortableTable({
     rows, initialSort: { key: "rank", dir: "asc" },
     filter: () => { const v = q.value.trim().toLowerCase(); return r => !v || String(r.nick_name || "").toLowerCase().includes(v) || String(r.alliance_abbr || "").toLowerCase().includes(v); },
     columns: [
       { key: "rank", label: "順位", cls: "rk", cell: r => `<span class="num">${r.rank}</span>` },
-      { key: "nick_name", label: "領主", cell: r => esc(r.nick_name) },
+      { key: "nick_name", label: "領主", cell: r => `<span class="who-sm">${avatar(r.nick_name, r.uid).replace('class="av"', 'class="av sm"')}${esc(r.nick_name)}</span>` },
       { key: "alliance_abbr", label: "同盟", cell: r => r.alliance_abbr ? `<a class="tag" href="#/alliance/${encodeURIComponent(r.alliance_abbr)}">[${esc(r.alliance_abbr)}]</a>` : `<span class="dim">–</span>` },
       { key: "score", label: "スコア", r: true, cell: r => `<span class="num">${fmt(r)}</span>` },
       ...(showPrev ? [{ key: "_d", label: "順位の変化", r: true, nosort: true, cell: r => {
