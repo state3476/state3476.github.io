@@ -309,7 +309,7 @@ function sortableTable({ columns, rows, initialSort, pageSize = 100, filter }) {
 
 const PIYO_WORRIED = `<svg viewBox="20 10 160 170" aria-hidden="true"><path d="M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z" fill="#F08A3C"/><ellipse cx="40" cy="124" rx="14" ry="23" transform="rotate(-22 40 124)" fill="#FFC93A"/><ellipse cx="160" cy="124" rx="14" ry="23" transform="rotate(22 160 124)" fill="#FFC93A"/><ellipse cx="100" cy="112" rx="66" ry="64" fill="#FFD95A"/><ellipse cx="100" cy="134" rx="42" ry="34" fill="#FFE68C"/><path d="M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z" fill="#8FD3C7"/><ellipse cx="64" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="136" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><path d="M68 90 L86 96" stroke="#3A2A22" stroke-width="3.5" stroke-linecap="round"/><path d="M132 90 L114 96" stroke="#3A2A22" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="78" cy="106" rx="5" ry="6.5" fill="#3A2A22"/><ellipse cx="122" cy="106" rx="5" ry="6.5" fill="#3A2A22"/><path d="M92 118 L108 118 L100 127 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/><path d="M150 70 C144 80 144 88 150 90 C156 88 156 80 150 70 Z" fill="#9CD3F0"/></svg>`;
 const empty = (title, sub) => `<div class="empty">${PIYO_WORRIED}<b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
-const NO_DATA = empty("ランキングのデータはまだありません", "毎朝 4:00 ごろ更新されます。");
+const NO_DATA = empty("ランキングのデータはまだありません", "1日3回（4時・11時・18時ごろ）更新されます。");
 const POWER_NOTE = `<p class="dim">戦力は兵の数を含む目安です。</p>`;
 
 // 一番近い「n日前」の記録を探す（ちょうどの日がなければ、それより前で一番新しいもの）
