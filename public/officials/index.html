@@ -238,6 +238,12 @@
   .local p { margin: 0; font-size: 13px; color: var(--muted); }
   .sources { font-size: 12px; color: var(--muted); padding-left: 1.2em; }
   .sources li { margin: 2px 0; }
+  details.srcbox { margin: 32px 0 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+  details.srcbox summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-round); font-weight: 700; font-size: 15px; color: var(--accent); }
+  details.srcbox summary::-webkit-details-marker { display: none; }
+  details.srcbox summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+  details.srcbox[open] summary::before { transform: rotate(45deg); }
+  details.srcbox .sources { margin: 8px 0 0; }
 
   @media (max-width: 860px) {
     .week { grid-template-columns: repeat(3, 1fr); }
@@ -522,7 +528,7 @@
     <li class="card"><span class="ic">3</span><b>SvS で両方勝つと「至高」</b><span>準備と戦闘の両方に勝つと至高執政官に。官職のバフが強くなる</span> <span class="conf mid">中</span></li>
   </ol>
 
-  <h2>出典</h2>
+  <details class="srcbox"><summary>出典</summary>
   <ul class="sources">
     <li>altema.jp「氷原の支配者の攻略」（4週間ごと、日ごとのテーマ）</li>
     <li>altema.jp「執政官とは」（官職・罪人の数値、執政官スキル、任命のしくみ）・「SvS（最強王国）とは」（準備の日ごとのテーマ）</li>
@@ -532,6 +538,7 @@
     <li>wos-spy.com（バフは開始の瞬間に効く、2026年11月）</li>
     <li>数字が出典ごとに違うときは、<b>ゲーム内の表示を優先</b>してください。</li>
   </ul>
+  </details>
 </main>
 <script>
 

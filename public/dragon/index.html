@@ -295,6 +295,12 @@
   .blist li.in .st { background: var(--mint-soft); color: var(--mint-ink); font-weight: 700; }
   .sources { font-size: 12px; color: var(--muted); padding-left: 1.2em; }
   .sources li { margin: 2px 0; }
+  details.srcbox { margin: 32px 0 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+  details.srcbox summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-round); font-weight: 700; font-size: 15px; color: var(--accent); }
+  details.srcbox summary::-webkit-details-marker { display: none; }
+  details.srcbox summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+  details.srcbox[open] summary::before { transform: rotate(45deg); }
+  details.srcbox .sources { margin: 8px 0 0; }
 
   @media (max-width: 760px) {
     .timeline { grid-template-columns: 1fr; }
@@ -561,7 +567,7 @@
     </div>
   </details>
 
-  <h2>出典</h2>
+  <details class="srcbox"><summary>出典</summary>
   <ul class="sources">
     <li>同盟を移るとき：公式ヘルプ Frostdragon Tyrant（抜けてもポイントは減らない）、theriagames.com（エントリー後に移ると出られない）、mobi.gg・wos.h5joy-games.com（同盟争覇戦）、whiteoutsurvival.wiki・heaven-guardian.com（砦戦・熊狩り）、outof.games（ホワイトリスト）</li>
     <li>争覇前夜：本人が共有した説明画像（12/16）。宝箱を開けると同盟の準備ポイントが入り、同盟を抜けても残る（whiteoutsurvival.wiki）</li>
@@ -573,6 +579,7 @@
     <li>heaven-guardian.com「Frostdragon Tyrant Guide」（2026年10月。覇者の数え方、石塔、ポイント、役割ごとのコツ）</li>
     <li>3476 の日程は、ゲーム内の表示をもとに入力しています。攻略サイトで数字が違うところは、<b>ゲーム内の表示を優先</b>してください。</li>
   </ul>
+  </details>
 </main>
 <footer>非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。</footer>
 
