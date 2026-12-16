@@ -170,6 +170,24 @@
     .hsp { display: none; }
   }
   /* ---------- 霜竜の覇者ページ ---------- */
+  /* 争覇前夜 */
+  .eve { padding: 16px; display: grid; gap: 12px; }
+  .eve .head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .eve .head b { font-family: var(--font-round); font-size: 16px; }
+  .eve .tasks { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .eve .task { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; background: var(--sunk); font-weight: 700; font-size: 14px; }
+  .eve .task svg { width: 20px; height: 20px; }
+  .eve .arrow { color: var(--muted); font-weight: 700; }
+  .eve .chests { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+  .eve .chest { display: inline-flex; align-items: center; gap: 4px; }
+  .eve .chest svg { width: 20px; height: 20px; }
+  .eve .chest .num { font-size: 18px; font-weight: 700; }
+  .eve .tips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; counter-reset: t; }
+  .eve .tips li { counter-increment: t; padding: 12px; border-radius: var(--r-sm); background: var(--accent-soft); font-size: 13px; line-height: 1.5; display: grid; gap: 4px; justify-items: center; text-align: center; }
+  .eve .tips li::before { content: counter(t); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 800; font-family: var(--font-round); font-size: 12px; }
+  .eve .tips li.key { background: var(--flame-soft); color: var(--flame-ink); font-weight: 700; }
+  .eve .tips li.key::before { background: var(--flame-ink); }
+  @media (max-width: 760px) { .eve .tips { grid-template-columns: 1fr 1fr; } }
   .hero { padding: 16px 16px 16px; display: grid; gap: 12px; }
   .hero .phase { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .hero .phase b { font-family: var(--font-round); font-size: 20px; }
@@ -311,6 +329,34 @@
 
   <h2>流れ <small>5つの段階</small></h2>
   <ol class="timeline" id="timeline"></ol>
+
+  <h2>争覇前夜 <small>期間中の並行イベント</small></h2>
+  <section class="card eve" id="eve">
+    <div class="head"><b>12/16（水）9:00 〜 12/19（土）9:00</b><span class="live" id="eveTag" hidden>開催中</span></div>
+    <div class="tasks" aria-label="タスク">
+      <span class="task"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20L15.5 9.5"/><path d="M7 7.5C10 4.5 15 4 19.5 6c-1.2 1.2-2.6 1.6-4 1.5 1.5 1.8 2.3 4 2.5 7-2-1.2-3.6-3-4.3-5.2"/></svg>採集</span>
+      <span class="arrow">→</span>
+      <span class="task"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg>兵士訓練</span>
+    </div>
+    <div>
+      <div class="chests">タスクポイント
+        <span class="chest"><span class="num">20,000</span>ごとに宝箱1つ</span></div>
+      <div class="chests" style="margin-top:8px" aria-label="宝箱が開けられる点数">
+        <span class="chest"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2" fill="var(--flame-soft)" stroke="var(--flame-ink)" stroke-width="1.6"/><path d="M3 12h18M12 9v11" stroke="var(--flame-ink)" stroke-width="1.6"/><path d="M5 9c0-3 3-5 7-5s7 2 7 5" fill="none" stroke="var(--flame-ink)" stroke-width="1.6"/></svg><span class="num">20,000</span></span>
+        <span class="arrow">→</span>
+        <span class="chest"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2" fill="var(--flame-soft)" stroke="var(--flame-ink)" stroke-width="1.6"/><path d="M3 12h18M12 9v11" stroke="var(--flame-ink)" stroke-width="1.6"/><path d="M5 9c0-3 3-5 7-5s7 2 7 5" fill="none" stroke="var(--flame-ink)" stroke-width="1.6"/></svg><span class="num">40,000</span></span>
+        <span class="arrow">→</span>
+        <span class="chest"><span class="num">60,000</span></span><span class="arrow">→ …</span>
+      </div>
+    </div>
+    <p class="dim" style="margin:0">宝箱を開けると、同盟の準備ポイントが入ります。準備ポイントが一定量たまるごとに、戦場で使えるバフを手に入れたり強くしたりできます。</p>
+    <ol class="tips">
+      <li>宝箱は開けずに<br>ためておける</li>
+      <li class="key">霜竜に出る同盟へ<br>移ってから開ける</li>
+      <li>開けた瞬間に<br>その同盟へポイント</li>
+      <li>たまったポイントで<br>戦場のバフを強化</li>
+    </ol>
+  </section>
 
   <h2>ひとことで</h2>
   <div class="trio">
@@ -483,6 +529,7 @@
   <h2>出典</h2>
   <ul class="sources">
     <li>同盟を移るとき：公式ヘルプ Frostdragon Tyrant（抜けてもポイントは減らない）、theriagames.com（エントリー後に移ると出られない）、mobi.gg・wos.h5joy-games.com（同盟争覇戦）、whiteoutsurvival.wiki・heaven-guardian.com（砦戦・熊狩り）、outof.games（ホワイトリスト）</li>
+    <li>争覇前夜：本人が共有した説明画像（12/16）。宝箱を開けると同盟の準備ポイントが入り、同盟を抜けても残る（whiteoutsurvival.wiki）</li>
     <li>ゲーム内「エントリー同盟リスト」（12/14 の表示。今回は総力ランキング上位95位以内）</li>
     <li>公式ヘルプ「Signing up for Frostdragon Tyrant」（参戦資格の同盟数は、エリア内の王国数で回ごとに変わる）</li>
     <li>公式ヘルプ「Other Details」（戦場の5分の準備、軍医所、燃えやすさ、移転先、点になる戦い）</li>
@@ -586,6 +633,13 @@ const MINE = [ // 総力: PBM はゲーム内表示、ほかは 12/13 の Whiteo
     <p class="dim" style="margin:10px 0 0">オレンジの線がボーダー。決まるのはエントリーが終わる 12/16 9:00 の順位です。リストに載るのはエントリーした同盟だけ。</p>`;
 })();
 
+
+// 争覇前夜（12/16 9:00〜12/19 9:00）の開催中の札
+(() => {
+  const s0 = new Date("2026-12-16T09:00:00+09:00").getTime(), s1 = new Date("2026-12-19T09:00:00+09:00").getTime();
+  const tag = document.getElementById("eveTag"), now = Date.now();
+  if (tag && now >= s0 && now < s1) tag.hidden = false;
+})();
 // 役割のタブ
 document.querySelectorAll("#roleTabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#roleTabs button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
