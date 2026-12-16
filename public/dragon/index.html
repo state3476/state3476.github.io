@@ -170,6 +170,23 @@
     .hsp { display: none; }
   }
   /* ---------- 霜竜の覇者ページ ---------- */
+  /* 負傷兵はどうなる？ */
+  .wflow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; counter-reset: w; }
+  .wflow > li { counter-increment: w; padding: 16px; display: grid; gap: 8px; align-content: start; }
+  .wflow .t { display: flex; align-items: center; gap: 8px; font-family: var(--font-round); font-weight: 700; font-size: 15px; }
+  .wflow .t::before { content: counter(w); flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 800; }
+  .wflow > li.danger { border-color: var(--flame); }
+  .wflow > li.danger .t::before { background: var(--flame-ink); }
+  .wflow ul { margin: 0; padding-left: 1.2em; font-size: 14px; line-height: 1.6; }
+  .wflow .ok { color: var(--up); font-weight: 700; }
+  .wflow .ng { color: var(--down); font-weight: 700; }
+  .qa { display: grid; gap: 8px; margin-top: 12px; }
+  .qa > div { padding: 12px 16px; display: grid; gap: 4px; }
+  .qa .q { font-weight: 700; font-size: 14px; }
+  .qa .q::before { content: "Q "; color: var(--accent); font-family: var(--font-round); }
+  .qa .a { font-size: 14px; line-height: 1.6; }
+  .qa .a::before { content: "A "; color: var(--flame-ink); font-weight: 700; font-family: var(--font-round); }
+  @media (max-width: 760px) { .wflow { grid-template-columns: 1fr; } }
   /* 争覇前夜 */
   .eve { padding: 16px; display: grid; gap: 12px; }
   .eve .head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -349,7 +366,7 @@
         <span class="chest"><span class="num">60,000</span></span><span class="arrow">→ …</span>
       </div>
     </div>
-    <p class="dim" style="margin:0">宝箱を開けると、同盟の準備ポイントが入ります。準備ポイントが一定量たまるごとに、戦場で使えるバフを手に入れたり強くしたりできます。</p>
+    <p class="dim" style="margin:0">宝箱を開けると、同盟の準備ポイントが入ります。準備ポイントが一定量たまるごとに、戦場で使えるバフを手に入れたり強くしたりできます。<br>バフの中身は戦場の軍医所の治療で、50,000 ごとに Lv が上がり Lv6 まで。治療速度 +100〜200%・治療の資源 −10〜30%（攻略サイトの説明）。</p>
     <ol class="tips">
       <li>宝箱は開けずに<br>ためておける</li>
       <li class="key">霜竜に出る同盟へ<br>移ってから開ける</li>
@@ -464,11 +481,29 @@
     <li class="card"><i>🏰</i><div>点になるのは<b>王城と石塔の戦い</b>だけ<small>ほかの領主の都市を攻めても点にならない</small></div></li>
     <li class="card"><i>🛡️</i><div>戦力が低めの人は<b>辺境へ</b><small>辺境ならシールドで部隊を守れる</small></div></li>
     <li class="card"><i>🔥</i><div>都市が<b>とても燃えやすい</b><small>こまめに修理する</small></div></li>
-    <li class="card"><i>🏥</i><div>戦場では<b>軍医所の上限なし</b>・死なない<small>出たら元の上限に戻る。満杯だと新しい重傷兵は死亡</small></div></li>
+    <li class="card"><i>🏥</i><div>戦場では<b>軍医所の上限なし</b><small>王城・石塔の戦いは負傷だけ。都市の攻め合いは重傷・死亡もある（下の「負傷兵はどうなる？」）</small></div></li>
     <li class="card"><i>⚔️</i><div>王城・石塔の戦いに出せるのは<b>1部隊</b><small>駐屯中の施設は追加の部隊で守れる</small></div></li>
     <li class="card"><i>🚪</i><div>途中で出たら<b>10分待って</b>から戻れる</div></li>
     <li class="card"><i>💰</i><div>勝っても<b>資源は奪えない</b></div></li>
   </ul>
+
+  <h2>負傷兵はどうなる？</h2>
+  <ol class="wflow">
+    <li class="card"><div class="t">戦場の中</div>
+      <ul><li>軍医所は<b>上限なし</b></li><li>王城・石塔の戦いは<b>負傷だけ</b></li><li>都市の攻め合いは<b>重傷・死亡</b>もある</li></ul></li>
+    <li class="card"><div class="t">戦場を出たあと</div>
+      <ul><li>軍医所は<b>元の上限に戻る</b></li><li>上限をこえた分も<span class="ok">消えずに軍医所に残る</span></li><li>こえた分は、空きができるまで治療できない</li></ul></li>
+    <li class="card danger"><div class="t">上限をこえているあいだ</div>
+      <ul><li>新しく重傷になった兵は<span class="ng">死亡</span></li><li>その一部だけ、募集所が予備兵として集める</li></ul></li>
+  </ol>
+  <div class="qa">
+    <div class="card"><div class="q">戦後回復のうちに治療を終えないと、負傷兵はなくなる？</div>
+      <div class="a">なくなりません。治療するまで軍医所に残ります。戦後回復が終わると、治療速度 +500%・資源 −30% がなくなるだけです。</div></div>
+    <div class="card"><div class="q">上限をこえた負傷兵は、募集所に行くだけ？</div>
+      <div class="a">いいえ。すでに軍医所にいる兵は、そのまま残ります。募集所が関係するのは、満杯のあいだに<b>新しく</b>重傷になった兵だけです。その兵は死亡し、一部が予備兵として募集所に集まります。</div></div>
+    <div class="card"><div class="q">気をつけることは？</div>
+      <div class="a">上限をこえているあいだは、都市を攻められると兵を失います。シールドを張る、ほかの戦いを控えるなどして、上限の内側に戻るまで治療を進めてください。</div></div>
+  </div>
 
   <h2>役割ごとにやること</h2>
   <div class="seg" role="tablist" id="roleTabs">
@@ -532,7 +567,8 @@
     <li>争覇前夜：本人が共有した説明画像（12/16）。宝箱を開けると同盟の準備ポイントが入り、同盟を抜けても残る（whiteoutsurvival.wiki）</li>
     <li>ゲーム内「エントリー同盟リスト」（12/14 の表示。今回は総力ランキング上位95位以内）</li>
     <li>公式ヘルプ「Signing up for Frostdragon Tyrant」（参戦資格の同盟数は、エリア内の王国数で回ごとに変わる）</li>
-    <li>公式ヘルプ「Other Details」（戦場の5分の準備、軍医所、燃えやすさ、移転先、点になる戦い）</li>
+    <li>公式ヘルプ「Other Details」（戦場の5分の準備、軍医所、燃えやすさ、移転先、点になる戦い）。負傷兵：戦場を出ると軍医所は元の上限に戻る／上限をこえた負傷兵は治療されないが軍医所に残る／上限に達していると新しい重傷兵は死亡し、募集所が予備兵を集める／都市の攻撃は重傷・死亡、王城・石塔は負傷のみ</li>
+    <li>heaven-guardian.com「Frostdragon Tyrant Guide」（軍医所に入った兵は治療するまで残る、戦後回復で治療をまとめる、争覇前夜の準備ポイントのバフ Lv1〜6）</li>
     <li>altema.jp「霜竜の覇者イベントの解説」（各段階、入場条件、水晶スキル、報酬）</li>
     <li>heaven-guardian.com「Frostdragon Tyrant Guide」（2026年10月。覇者の数え方、石塔、ポイント、役割ごとのコツ）</li>
     <li>3476 の日程は、ゲーム内の表示をもとに入力しています。攻略サイトで数字が違うところは、<b>ゲーム内の表示を優先</b>してください。</li>
