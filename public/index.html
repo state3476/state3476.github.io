@@ -132,6 +132,24 @@
   .fxs { display: flex; flex-wrap: wrap; gap: 4px; }
   .fx { display: inline-flex; align-items: baseline; gap: 3px; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
   .fx b { font-size: 14px; }
+  .facmx { border-collapse: collapse; width: 100%; font-size: 13px; }
+  .facmx th, .facmx td { padding: 4px 1px; text-align: center; border-bottom: 1px solid var(--line); }
+  .facmx thead th { font-weight: 700; line-height: 1.2; vertical-align: bottom; color: var(--ink); white-space: nowrap; }
+  .facmx thead th small { display: block; font-weight: 500; color: var(--muted); font-size: 11px; }
+  .facmx th.al, .facmx td.al { text-align: left; padding-left: 8px; padding-right: 4px; white-space: nowrap; }
+  .facmx td.al small { display: block; color: var(--muted); font-size: 11px; }
+  .facmx .tg { border-left: 1px solid var(--line); }
+  .facmx .on { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; }
+  .facmx .off { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1.5px dashed var(--muted); opacity: .55; vertical-align: middle; }
+  .facmx td.miss, .facmx th.mh { font-weight: 700; padding-right: 8px; padding-left: 4px; }
+  @media (max-width: 760px) { .facmx { font-size: 12px; } .facmx .on { width: 18px; height: 18px; } .facmx .off { width: 14px; height: 14px; } .facmx th.al, .facmx td.al { padding-left: 6px; } }
+  .facmx td.miss.zero { color: var(--up); }
+  .facmx tr.none td { color: var(--muted); }
+  .facmx tr.none .on { background: var(--sunk); color: var(--muted); }
+  .fx.miss { background: transparent; color: var(--muted); border: 1px dashed var(--line-strong, #C9CBE0); padding: 0 7px; }
+  .fx.miss b { font-weight: 500; }
+  .fx i { font-style: normal; font-size: 11px; }
+  .factbl td .misscount { font-size: 12px; color: var(--muted); }
   .xy { font-size: 14px; white-space: nowrap; }
   .facmap { padding: 8px; max-width: 560px; }
   .facmap svg { width: 100%; height: auto; display: block; }
@@ -139,7 +157,6 @@
   .facmap .grid line { stroke: var(--line); stroke-width: 2; }
   .facmap .ax text { fill: var(--muted); font-size: 26px; }
   .facmap circle { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 4; }
-  .facmap circle.open { stroke: var(--flame); stroke-width: 7; }
   .facmap .castle rect { fill: var(--flame-soft); stroke: var(--flame); stroke-width: 4; }
   .facmap .castle text { fill: var(--flame-ink); font-size: 26px; font-weight: 700; text-anchor: middle; }
   .facmap .dot text { fill: var(--accent); font-weight: 700; text-anchor: middle; pointer-events: none; }
@@ -459,8 +476,8 @@ function facMap(list) {
   // ゲームの地図は斜めに見えるので、ここでは座標をそのまま上から見た形で描く（X が右、Y が下）
   const dots = pts.map(x => {
     const r = 14 + x.level * 5;
-    return `<g class="dot" transform="translate(${x.x} ${x.y})"><title>${esc(x.type.ja)} Lv${x.level}・${x.tag ? "[" + esc(x.tag) + "]" : "持ち主なし"}・X:${x.x} Y:${x.y}${x.open ? "・争奪中" : ""}</title>
-      <circle r="${r}" class="${x.open ? "open" : ""}"/><text y="${r * 0.36}" font-size="${r * 1.05}">${esc(x.type.ja.slice(0, 1))}</text></g>`;
+    return `<g class="dot" transform="translate(${x.x} ${x.y})"><title>${esc(x.type.ja)} Lv${x.level}・${x.tag ? "[" + esc(x.tag) + "]" : "持ち主なし"}・X:${x.x} Y:${x.y}</title>
+      <circle r="${r}"/><text y="${r * 0.36}" font-size="${r * 1.05}">${esc(x.type.ja.slice(0, 1))}</text></g>`;
   }).join("");
   return `<details class="faclist"><summary>地図で見る</summary>
     <div class="facmap card"><svg viewBox="-70 -50 ${S + 90} ${S + 70}" role="img" aria-label="工程ステーションの位置">
@@ -470,54 +487,66 @@ function facMap(list) {
       <g class="castle" transform="translate(600 600)"><rect x="-46" y="-46" width="92" height="92" rx="14"/><text y="10">太陽城</text></g>
       ${dots}
     </svg></div>
-    <p class="dim">上から見た形で、右がX・下がYです（ゲームの画面は斜めなので向きが違います）。真ん中の太陽城は目安の位置です。点が大きいほど高いレベル。オレンジの縁は争奪中。点を押す（またはマウスを乗せる）と種類・持ち主・座標が出ます。</p>
+    <p class="dim">上から見た形で、右がX・下がYです（ゲームの画面は斜めなので向きが違います）。真ん中の太陽城は目安の位置です。点が大きいほど高いレベル。点を押す（またはマウスを乗せる）と種類・持ち主・座標が出ます。</p>
     </details>`;
 }
 function facilitiesBlock(fac) {
   const list = (fac?.facilities || []).map(facInfo);
   if (!list.length) return "";
-  // 同盟ごと：数・争奪できる数・種類ごとの一番高い効果（同じ種類の効果は重ならない）
+  const order = k => FAC_TYPES.findIndex(t => t.key === k);
+  // 効果の枠＝王国にある「種類×レベル」の組み合わせ。
+  // 同じ種類でもレベルが違えば重なり、同じ種類・同じレベルは重ならない（whiteoutsurvival.wiki・mone.gg）。
+  const slotKey = x => x.type.key + "|" + x.level;
+  const slots = new Map();
+  for (const x of list) if (!slots.has(slotKey(x))) slots.set(slotKey(x), x);
+  const slotList = [...slots.values()].sort((a, b) => order(a.type.key) - order(b.type.key) || b.level - a.level);
   const by = new Map();
   for (const x of list) {
     const k = x.tag || "";
-    const e = by.get(k) || { tag: k, name: x.aname, n: 0, open: 0, best: new Map() };
-    e.n++; if (x.open) e.open++;
-    const b = e.best.get(x.type.key);
-    if (!b || (x.pct ?? 0) > (b.pct ?? 0)) e.best.set(x.type.key, x);
+    const e = by.get(k) || { tag: k, n: 0, has: new Map() };
+    e.n++; e.has.set(slotKey(x), (e.has.get(slotKey(x)) || 0) + 1);
     by.set(k, e);
   }
   const owners = [...by.values()].filter(e => e.tag).sort((a, b) => b.n - a.n || a.tag.localeCompare(b.tag));
-  const none = by.get("")?.n || 0;
-  const openN = list.filter(x => x.open).length;
+  const none = by.get("");
   const dataAt = Math.max(...list.map(x => Number(x.updated) || 0));
-  const fxChip = x => `<span class="fx">${esc(x.type.ja)}<b class="num">+${esc(x.pct ?? "?")}%</b></span>`;
-  const order = k => FAC_TYPES.findIndex(t => t.key === k);
+  const label = x => `${esc(x.type.ja)}${x.level}`;
+  const chips = e => slotList.map(x => {
+    const c = e.has.get(slotKey(x)) || 0;
+    return c ? `<span class="fx" title="${esc(x.type.fx)} +${esc(x.pct ?? "?")}%">${label(x)}<b class="num">+${esc(x.pct ?? "?")}%</b>${c > 1 ? `<i>×${c}</i>` : ""}</span>`
+             : `<span class="fx miss" title="まだ持っていない：${esc(x.type.fx)} +${esc(x.pct ?? "?")}%">${label(x)}<b class="num">+${esc(x.pct ?? "?")}%</b></span>`;
+  }).join("");
+  const missN = e => slotList.filter(x => !e.has.get(slotKey(x))).length;
   const rows = [...list].sort((a, b) => b.level - a.level || order(a.type.key) - order(b.type.key) || String(a.tag || "~").localeCompare(String(b.tag || "~")));
+  const now = Date.now();
+  const endText = x => { const t = typeof x.end === "number" ? (x.end < 1e12 ? x.end * 1000 : x.end) : Date.parse(x.end); return t && t > now ? fmtTime(x.end) : `<span class="dim">–</span>`; };
+  const typeFirst = new Set(); { let prev = ""; for (const x of slotList) { if (x.type.key !== prev) typeFirst.add(slotKey(x)); prev = x.type.key; } }
+  const cell = (e, x, cls = "") => { const c = e.has.get(slotKey(x)) || 0; return `<td class="${typeFirst.has(slotKey(x)) ? "tg" : ""}" title="${esc(x.type.fx)} +${esc(x.pct ?? "?")}%${c ? (c > 1 ? `・${c}つ（2つ目は重ならない）` : "") : "・まだ持っていない"}">${c ? `<span class="on">${c > 1 ? c : ""}</span>` : (cls === "none" ? "" : `<span class="off"></span>`)}</td>`; };
   return `<h2>工程ステーション <small>占領した同盟のメンバーにバフ・王国内 ${list.length}か所</small></h2>
-    <p class="dim" style="margin:0 0 8px">数字＝その同盟が持っている数。同じ種類の効果は重ならないので、種類ごとに一番高いものを表示。</p>
-    <div class="tablewrap"><table class="factbl"><thead><tr><th>同盟</th><th class="r">数</th><th>効果</th><th class="r hsp">争奪中</th></tr></thead><tbody>
-    ${owners.map(e => `<tr>
-      <td><a href="#/alliance/${encodeURIComponent(e.tag)}"><span class="tag">[${esc(e.tag)}]</span></a></td>
-      <td class="r"><span class="num">${e.n}</span></td>
-      <td class="wrap"><div class="fxs">${[...e.best.values()].sort((a, b) => order(a.type.key) - order(b.type.key)).map(fxChip).join("")}</div></td>
-      <td class="r hsp">${e.open ? `<span class="delta down">${e.open}</span>` : `<span class="dim">–</span>`}</td>
-    </tr>`).join("")}
-    ${none ? `<tr><td class="dim">持ち主なし</td><td class="r"><span class="num">${none}</span></td><td></td><td class="hsp"></td></tr>` : ""}
+    <p class="dim" style="margin:0 0 8px">効果は全${slotList.length}種類（種類とレベル）。<b>点線の丸はまだ持っていない効果</b>、丸の中の数字は同じものを2つ以上持っている数（2つ目は重なりません）。</p>
+    <div class="tablewrap card"><table class="facmx"><thead><tr><th class="al">同盟</th>
+      ${slotList.map(x => `<th class="${typeFirst.has(slotKey(x)) ? "tg" : ""}">${esc(x.type.ja.slice(0, 1))}${x.level}<small>${esc(x.pct ?? "?")}</small></th>`).join("")}
+      <th class="tg mh">あと</th></tr></thead><tbody>
+    ${owners.map(e => { const m = missN(e); return `<tr>
+      <td class="al"><a href="#/alliance/${encodeURIComponent(e.tag)}" class="tag">[${esc(e.tag)}]</a><small>${e.n}か所</small></td>
+      ${slotList.map(x => cell(e, x)).join("")}
+      <td class="tg miss ${m ? "" : "zero"}">${m || "✓"}</td></tr>`; }).join("")}
+    ${none ? `<tr class="none"><td class="al">持ち主なし<small>${none.n}か所</small></td>${slotList.map(x => cell(none, x, "none")).join("")}<td class="tg"></td></tr>` : ""}
     </tbody></table></div>
+    <p class="dim">見出し：武器＝攻撃力、防御＝防御力、遠征＝出征速度、技術＝研究速度。数字はレベル、下は効果の %。<br>同じ種類でもレベルが違えば重なります（例：武器2＋武器4で攻撃力 +13%。whiteoutsurvival.wiki・mone.gg。altema.jp は重ならないとしていて、出典が割れています）。${dataAt ? `データの時点 ${fmtTime(dataAt)}（Whiteout Stats）。` : ""}</p>
     ${facMap(list)}
-    <details class="faclist"><summary>全${list.length}か所の一覧と座標（争奪中 ${openN}か所）</summary>
-    <div class="tablewrap"><table><thead><tr><th>種類</th><th class="r">Lv</th><th>座標</th><th>効果</th><th>持ち主</th><th>状態</th><th class="hsp">保護の終了</th></tr></thead><tbody>
+    <details class="faclist"><summary>全${list.length}か所の一覧と座標</summary>
+    <div class="tablewrap"><table><thead><tr><th>種類</th><th class="r">Lv</th><th>座標</th><th>効果</th><th>持ち主</th><th class="hsp">保護の終了</th></tr></thead><tbody>
     ${rows.map(x => `<tr>
       <td>${esc(x.type.ja)}</td>
       <td class="r"><span class="num">${x.level || "–"}</span></td>
       <td><span class="num xy">${x.x != null ? `X:${x.x} Y:${x.y}` : "–"}</span></td>
       <td>${esc(x.type.fx)} <span class="num">+${esc(x.pct ?? "?")}%</span></td>
       <td>${x.tag ? `<a class="tag" href="#/alliance/${encodeURIComponent(x.tag)}">[${esc(x.tag)}]</a>` : `<span class="dim">なし</span>`}</td>
-      <td>${x.open ? `<span class="delta down">争奪中</span>` : `<span class="dim">保護中</span>`}</td>
-      <td class="hsp">${x.open ? `<span class="dim">–</span>` : fmtTime(x.end)}</td>
+      <td class="hsp">${endText(x)}</td>
     </tr>`).join("")}
     </tbody></table></div>
-    <p class="dim">占領すると3日間の保護、そのあと24時間は争奪できる（altema.jp）。Lv4 の争奪だけは兵が死亡する（公式ヘルプ）。${dataAt ? `データの時点 ${fmtTime(dataAt)}（Whiteout Stats）。` : ""}</p>
+    <p class="dim">占領すると3日間の保護、そのあと24時間は争奪できる（altema.jp）。Lv4 の争奪だけは兵が死亡する（公式ヘルプ）。保護の終了はデータの時点のもので、持ち主が変わると変わります。</p>
     </details>`;
 }
 
