@@ -250,6 +250,11 @@
   .rlegend .mk { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 11px; font-weight: 800; }
   .rlegend .mk.ng { background: #FBE7E4; color: var(--down); }
   .rlegend .mk.ok { background: var(--mint-soft); color: var(--mint-ink); }
+  .rwith { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: center; }
+  .rfig { margin: 0; text-align: center; }
+  .rfig img { width: 100%; max-width: 220px; height: auto; border-radius: var(--r-sm); display: block; margin: 0 auto; }
+  .rfig figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  @media (max-width: 760px) { .rwith { grid-template-columns: 1fr; } }
   .rtodo { padding: 16px; }
   .rtodo h3 { margin: 0 0 8px; font-family: var(--font-round); font-size: 15px; }
   .rtodo .chips { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -850,7 +855,8 @@ async function viewRules() {
     <div class="rules">${done.map(s => `
       <section class="card">
         <div class="rh"><span class="ic">${ruleIcon(s.icon)}</span><h3>${esc(s.title)}</h3>${s.status ? `<span class="status ${s.status === "決定" ? "ok" : ""}">${esc(s.status)}</span>` : ""}</div>
-        ${s.style === "steps" ? ruleSteps(s.items) : `<ul class="rlist">${s.items.map(ruleItem).join("")}</ul>`}
+        ${(() => { const body = s.style === "steps" ? ruleSteps(s.items) : `<ul class="rlist">${s.items.map(ruleItem).join("")}</ul>`;
+          return s.image ? `<div class="rwith"><figure class="rfig"><img src="${esc(s.image)}" alt="${esc(s.image_alt || s.title)}" width="206" height="152" loading="lazy"><figcaption>${esc(s.image_alt || "")}</figcaption></figure>${body}</div>` : body; })()}
       </section>`).join("")}
       ${todo.length ? `<section class="card rtodo"><h3>まだ決まっていないこと</h3><div class="chips">${todo.map(s => `<span>${ruleIcon(s.icon)}${esc(s.title)}</span>`).join("")}</div></section>` : ""}
     </div>`;
