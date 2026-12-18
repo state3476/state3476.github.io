@@ -263,6 +263,8 @@
   .rsheet .btns button { flex: 1; min-width: 140px; border: 0; border-radius: 999px; padding: 10px 12px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
   .rsheet .btns .main { background: var(--accent); color: var(--on-accent); }
   .rsheet .btns .sub { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .rnote { margin: 12px 0 0; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; font-weight: 700; color: var(--down); line-height: 1.5; }
+  .rnote .mk { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: #FBE7E4; color: var(--down); }
   .rtodo { padding: 16px; }
   .rtodo h3 { margin: 0 0 8px; font-family: var(--font-round); font-size: 15px; }
   .rtodo .chips { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -839,12 +841,13 @@ const RULE_ICONS = {
   crown: '<path d="M4 18h16l-1-10-4 4-3-6-3 6-4-4z"/>',
   plane: '<path d="M3 13l18-8-6 16-3-7z"/>',
   note: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
 };
 const ruleIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RULE_ICONS[k] || RULE_ICONS.note}</svg>`;
 // 禁止・OK の見分け（文の中の言葉から）。括弧の中は補足として小さく出す
 function ruleItem(t) {
   const main = t.replace(/（[^）]*）$/, ""), note = (t.match(/（([^）]*)）$/) || [])[1];
-  const ng = /禁止|しない$|使わない|ふさがない|囲い込まない|関わらない/.test(main);
+  const ng = /禁止|しない$|使わない|ふさがない|囲い込まない|関わらない|持てない/.test(main);
   const ok = !ng && /可$|可（|してよい|よい$|受け取ってよい/.test(main);
   const hl = esc(main).replace(/(\d+(?:%|本|時間|分|つ)?(?:・\d+%?)?まで|\d+時間|\d+分|\d+%)/g, '<b class="n">$1</b>');
   return `<li><span class="mk ${ng ? "ng" : ok ? "ok" : "dot"}" aria-label="${ng ? "禁止" : ok ? "してよい" : ""}">${ng ? "✕" : ok ? "○" : "・"}</span><span>${hl}${note ? `<br><small>${esc(note)}</small>` : ""}</span></li>`;
@@ -854,9 +857,10 @@ function ruleSteps(items) {
 }
 // チャットに貼る文（見出しごと）。✕・○・番号を文字で付ける
 function ruleChatText(s, oneLine) {
-  const mark = t => /禁止|しない$|使わない|ふさがない|囲い込まない|関わらない/.test(t.replace(/（[^）]*）$/, "")) ? "×" : /可$|可（|してよい|よい$|受け取ってよい/.test(t.replace(/（[^）]*）$/, "")) ? "○" : "・";
+  const mark = t => /禁止|しない$|使わない|ふさがない|囲い込まない|関わらない|持てない/.test(t.replace(/（[^）]*）$/, "")) ? "×" : /可$|可（|してよい|よい$|受け取ってよい/.test(t.replace(/（[^）]*）$/, "")) ? "○" : "・";
   const nums = "①②③④⑤⑥⑦⑧⑨⑩";
   const lines = (s.items || []).map((t, i) => (s.style === "steps" ? (nums[i] || `${i + 1}.`) : mark(t)) + t);
+  if (s.note) lines.push(`※${s.note}`);
   const head = `【3476ルール】${s.title}`;
   return oneLine ? `${head}：${lines.join(" / ")}` : [head, ...lines].join("\n");
 }
@@ -872,7 +876,9 @@ async function viewRules() {
       <section class="card">
         <div class="rh"><span class="ic">${ruleIcon(s.icon)}</span><h3>${esc(s.title)}</h3>${s.status ? `<span class="status ${s.status === "決定" ? "ok" : ""}">${esc(s.status)}</span>` : ""}<button type="button" class="chatcp" data-t="${esc(s.title)}" aria-label="${esc(s.title)}をチャット用にコピー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg>チャット用</button></div>
         ${(() => { const body = s.style === "steps" ? ruleSteps(s.items) : `<ul class="rlist">${s.items.map(ruleItem).join("")}</ul>`;
-          return s.image ? `<div class="rwith"><figure class="rfig"><img src="${esc(s.image)}" alt="${esc(s.image_alt || s.title)}" width="206" height="152" loading="lazy"><figcaption>${esc(s.image_alt || "")}</figcaption></figure>${body}</div>` : body; })()}
+          const noteHtml = s.note ? `<p class="rnote"><span class="mk ng">✕</span>${esc(s.note)}</p>` : "";
+          const bodyN = body + noteHtml;
+          return s.image ? `<div class="rwith"><figure class="rfig"><img src="${esc(s.image)}" alt="${esc(s.image_alt || s.title)}" width="206" height="152" loading="lazy"><figcaption>${esc(s.image_alt || "")}</figcaption></figure><div>${bodyN}</div></div>` : bodyN; })()}
       </section>`).join("")}
       ${todo.length ? `<section class="card rtodo"><h3>まだ決まっていないこと</h3><div class="chips">${todo.map(s => `<span>${ruleIcon(s.icon)}${esc(s.title)}</span>`).join("")}</div></section>` : ""}
     </div>
