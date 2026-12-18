@@ -316,6 +316,30 @@
     .trio svg { grid-row: span 2; }
     .trio b { margin: 0; }
   }
+
+  /* ===== あしらい（2026-12-18 追加。らぶ64 を参考に。デザインシステム「雪あかり」のあしらいのルール） ===== */
+  :root { --grad-btn: linear-gradient(180deg, #5B6FD0, #4458B8); --grad-now: linear-gradient(180deg, #BA563D, #A2492A); --halo: 0 0 0 4px rgba(91,111,208,.18); }
+  /* ページの頭の帯（最初の見出し＋説明） */
+  main > h1:first-child { position: relative; margin: 0 0 16px; padding: 20px 96px 20px 16px; border-radius: 24px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='72' viewBox='0 0 120 90'%3E%3Cg stroke='%23fff' stroke-width='2.4' stroke-linecap='round' fill='none'%3E%3Cpath d='M30 12v20M20 22h20M23 15l14 14M37 15L23 29'/%3E%3Cpath d='M92 40v14M85 47h14M87 42l10 10M97 42l-10 10'/%3E%3Cpath d='M62 66v10M57 71h10'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='106' cy='16' r='3'/%3E%3Ccircle cx='12' cy='56' r='2.5'/%3E%3Ccircle cx='74' cy='22' r='2'/%3E%3C/g%3E%3C/svg%3E") right 8px top 8px no-repeat, linear-gradient(180deg, #D3DAF7, #E3E7FA); }
+  main > h1:first-child:has(+ .lead) { margin-bottom: 0; padding-bottom: 4px; border-radius: 24px 24px 0 0; }
+  main > h1:first-child + .lead { margin: 0 0 24px; padding: 4px 16px 20px; border-radius: 0 0 24px 24px; color: var(--ink);
+    background: linear-gradient(180deg, #E3E7FA, #F7EEF0); }
+  /* 見出しの前の小さなアイコン（雪の結晶） */
+  main h2::before { content: ""; flex: none; align-self: center; width: 28px; height: 28px; border-radius: 9px;
+    background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234F63C2' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5'/%3E%3C/svg%3E") center / 16px no-repeat; }
+  main h2 { gap: 8px 12px; }
+  /* ボタン（グラデーション＋光の輪） */
+  button.more, .calc button, #nowBtn, .tool .go a {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 0; border-radius: 16px;
+    background: var(--grad-btn); color: #FFFFFF; font-weight: 700; box-shadow: var(--halo); text-decoration: none; cursor: pointer; }
+  button.more:hover, .calc button:hover, #nowBtn:hover, .tool .go a:hover { filter: brightness(1.06); text-decoration: none; }
+  .tool .go a { min-height: 44px; font-size: 14px; }
+  nav.tabs a[aria-current=page], .seg button[aria-selected=true] { background: var(--grad-btn); border-color: transparent; color: #FFFFFF; box-shadow: var(--halo); }
+  /* カード：ごく薄い下の影 */
+  .card { box-shadow: 0 1px 0 var(--line); }
+  /* 大事な言葉のマーカー */
+  .mk { background: linear-gradient(transparent 60%, #FDDCCB 60%); font-weight: 700; }
 </style>
 </head>
 <body>
