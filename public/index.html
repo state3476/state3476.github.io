@@ -140,6 +140,20 @@
   .facmx td.al small { display: block; color: var(--muted); font-size: 11px; }
   .facmx .tg { border-left: 1px solid var(--line); }
   .facmx .on { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; }
+  .facmx button.fxbtn { border: 0; padding: 0; cursor: pointer; font: inherit; }
+  .facmx button.off { background: transparent; border: 1.5px dashed var(--muted); }
+  .facmx button.fxbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .xysheet { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(480px, calc(100% - 32px)); background: var(--surface); border: 2px solid var(--accent); border-radius: var(--r-md, 18px); padding: 16px; z-index: 50; display: grid; gap: 12px; }
+  .xysheet[hidden] { display: none; }
+  .xysheet .hd { display: flex; align-items: flex-start; gap: 8px; font-weight: 700; font-size: 14px; }
+  .xysheet .hd span { flex: 1; }
+  .xysheet .x { border: 0; background: var(--sunk); width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; color: var(--ink); flex: none; }
+  .xysheet ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 40vh; overflow: auto; }
+  .xysheet li { display: flex; align-items: center; gap: 12px; }
+  .xysheet .xy { font-family: var(--font-num, inherit); font-size: 22px; font-weight: 700; flex: 1; }
+  .xysheet .xy small { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 8px; }
+  .xysheet .cp { border: 1px solid var(--accent); color: var(--accent); background: var(--surface); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .xysheet .ft { font-size: 12px; color: var(--muted); }
   .facmx .off { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1.5px dashed var(--muted); opacity: .55; vertical-align: middle; }
   .facmx td.miss, .facmx th.mh { font-weight: 700; padding-right: 8px; padding-left: 4px; }
   @media (max-width: 760px) { .facmx { font-size: 12px; } .facmx .on { width: 18px; height: 18px; } .facmx .off { width: 14px; height: 14px; } .facmx th.al, .facmx td.al { padding-left: 6px; } }
@@ -503,8 +517,9 @@ function facilitiesBlock(fac) {
   const by = new Map();
   for (const x of list) {
     const k = x.tag || "";
-    const e = by.get(k) || { tag: k, n: 0, has: new Map() };
+    const e = by.get(k) || { tag: k, n: 0, has: new Map(), at: new Map() };
     e.n++; e.has.set(slotKey(x), (e.has.get(slotKey(x)) || 0) + 1);
+    e.at.set(slotKey(x), [...(e.at.get(slotKey(x)) || []), x]);
     by.set(k, e);
   }
   const owners = [...by.values()].filter(e => e.tag).sort((a, b) => b.n - a.n || a.tag.localeCompare(b.tag));
@@ -521,9 +536,19 @@ function facilitiesBlock(fac) {
   const now = Date.now();
   const endText = x => { const t = typeof x.end === "number" ? (x.end < 1e12 ? x.end * 1000 : x.end) : Date.parse(x.end); return t && t > now ? fmtTime(x.end) : `<span class="dim">–</span>`; };
   const typeFirst = new Set(); { let prev = ""; for (const x of slotList) { if (x.type.key !== prev) typeFirst.add(slotKey(x)); prev = x.type.key; } }
-  const cell = (e, x, cls = "") => { const c = e.has.get(slotKey(x)) || 0; return `<td class="${typeFirst.has(slotKey(x)) ? "tg" : ""}" title="${esc(x.type.fx)} +${esc(x.pct ?? "?")}%${c ? (c > 1 ? `・${c}つ（2つ目は重ならない）` : "") : "・まだ持っていない"}">${c ? `<span class="on">${c > 1 ? c : ""}</span>` : (cls === "none" ? "" : `<span class="off"></span>`)}</td>`; };
+  // 丸を押すと座標を出す（持っている丸＝その同盟のステーション、点線＝その効果のステーションがどこにあるか）
+  const where = k => list.filter(y => slotKey(y) === k).map(y => `${y.x},${y.y},${y.tag || ""}`).join(";");
+  const cell = (e, x, cls = "") => {
+    const k = slotKey(x), c = e.has.get(k) || 0;
+    const name = `${x.type.ja}${x.level}（${x.type.fx} +${x.pct ?? "?"}%）`;
+    const tip = `${esc(x.type.fx)} +${esc(x.pct ?? "?")}%${c ? (c > 1 ? `・${c}つ（2つ目は重ならない）` : "") : "・まだ持っていない"}`;
+    const btn = c
+      ? `<button type="button" class="on fxbtn" data-t="${esc(e.tag ? `[${e.tag}] ` : "持ち主なし ")}${esc(name)}" data-xy="${esc((e.at.get(k) || []).map(y => `${y.x},${y.y},${y.tag || ""}`).join(";"))}" aria-label="${esc(name)}の座標">${c > 1 ? c : ""}</button>`
+      : (cls === "none" ? "" : `<button type="button" class="off fxbtn" data-miss="1" data-t="${esc(e.tag ? `[${e.tag}] ` : "")}まだ持っていない：${esc(name)}" data-xy="${esc(where(k))}" aria-label="${esc(name)}のある場所"></button>`);
+    return `<td class="${typeFirst.has(k) ? "tg" : ""}" title="${tip}">${btn}</td>`;
+  };
   return `<h2>工程ステーション <small>占領した同盟のメンバーにバフ・王国内 ${list.length}か所</small></h2>
-    <p class="dim" style="margin:0 0 8px">効果は全${slotList.length}種類（種類とレベル）。<b>点線の丸はまだ持っていない効果</b>、丸の中の数字は同じものを2つ以上持っている数（2つ目は重なりません）。</p>
+    <p class="dim" style="margin:0 0 8px"><b>丸を押すと座標が出ます。</b>効果は全${slotList.length}種類（種類とレベル）。<b>点線の丸はまだ持っていない効果</b>、丸の中の数字は同じものを2つ以上持っている数（2つ目は重なりません）。</p>
     <div class="tablewrap card"><table class="facmx"><thead><tr><th class="al">同盟</th>
       ${slotList.map(x => `<th class="${typeFirst.has(slotKey(x)) ? "tg" : ""}">${esc(x.type.ja.slice(0, 1))}${x.level}<small>${esc(x.pct ?? "?")}</small></th>`).join("")}
       <th class="tg mh">あと</th></tr></thead><tbody>
@@ -772,6 +797,30 @@ async function route() {
   }
   if (meta?.updated_at) document.getElementById("updated").textContent = "データ更新 " + ago(meta.updated_at);
   window.addEventListener("hashchange", route);
+  // 工程ステーションの丸を押したときの座標の表示
+  const sheet = document.createElement("div");
+  sheet.className = "xysheet"; sheet.hidden = true; sheet.setAttribute("role", "dialog");
+  document.body.append(sheet);
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest(".fxbtn");
+    if (b) {
+      const rows = (b.dataset.xy || "").split(";").filter(Boolean).map(t => t.split(","));
+      sheet.innerHTML = `<div class="hd"><span>${esc(b.dataset.t)}</span><button type="button" class="x" aria-label="閉じる">×</button></div>
+        <ul>${rows.map(([x, y, tag]) => `<li><span class="xy">X:${esc(x)} Y:${esc(y)}${b.dataset.miss ? `<small>${tag ? `[${esc(tag)}]` : "持ち主なし"}</small>` : ""}</span><button type="button" class="cp" data-c="X:${esc(x)} Y:${esc(y)}">コピー</button></li>`).join("")}</ul>
+        <div class="ft">ゲームの地図で座標を入力して移動してください（ページからゲームを開いて移動することはできません）。</div>`;
+      sheet.hidden = false;
+      return;
+    }
+    if (ev.target.closest(".xysheet .x")) { sheet.hidden = true; return; }
+    const cp = ev.target.closest(".xysheet .cp");
+    if (cp) {
+      const done = () => { cp.textContent = "コピーしました"; setTimeout(() => { cp.textContent = "コピー"; }, 1500); };
+      try { navigator.clipboard.writeText(cp.dataset.c).then(done, () => { cp.textContent = cp.dataset.c; }); } catch { cp.textContent = cp.dataset.c; }
+      return;
+    }
+    if (!sheet.hidden && !ev.target.closest(".xysheet")) sheet.hidden = true;
+  });
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape") sheet.hidden = true; });
   route();
 })();
 </script>
