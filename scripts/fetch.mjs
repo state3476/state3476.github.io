@@ -122,6 +122,31 @@ async function writeJSON(file, data) {
 }
 const safeTag = (tag) => encodeURIComponent(tag).replace(/%/g, "_");
 
+// ---------- 名簿に載った人の記録（history/people.json。リポジトリに残す） ----------
+// uid ごとに、名前・同盟・戦力・炉Lv・初めて載った日（first）・最後に載った日（last）・同盟の移動（mv）を持つ。
+// 記録を始めた日（baseline）より後に初めて載った人を「新しく来た人」とみなす。
+const PEOPLE = path.join(ROOT, "history", "people.json");
+async function updatePeople(members, complete) {
+  let db = null;
+  try { db = JSON.parse(await fs.readFile(PEOPLE, "utf8")); } catch {}
+  if (!db) db = { baseline: today, last_full: null, people: {} };
+  let added = 0, moved = 0;
+  for (const m of members) {
+    if (m.uid == null) continue;
+    const k = String(m.uid), p = db.people[k];
+    if (!p) {
+      db.people[k] = { n: m.nick_name ?? "", a: m.abbr, p: m.power ?? null, f: m.furnace_level ?? null, fp: m.power ?? null, first: today, last: today };
+      if (today !== db.baseline) added++;
+    } else {
+      if (p.a !== m.abbr) { (p.mv ||= []).push([today, p.a, m.abbr]); if (p.mv.length > 5) p.mv.shift(); moved++; }
+      Object.assign(p, { n: m.nick_name ?? p.n, a: m.abbr, p: m.power ?? p.p, f: m.furnace_level ?? p.f, last: today });
+    }
+  }
+  if (complete) db.last_full = today;
+  await writeJSON(PEOPLE, db);
+  log.push(`名簿の記録: ${Object.keys(db.people).length}人（新しく ${added}人、同盟の移動 ${moved}件）`);
+}
+
 // ---------- 本体 ----------
 const log = [];
 try {
@@ -164,7 +189,7 @@ try {
 
   // 2) 上位同盟の名簿
   const tops = rowsOf(boards, "alliance_power").slice(0, config.roster_alliances ?? 12);
-  const index = [];
+  const index = [], allMembers = [];
   for (const a of tops) {
     if (!a.abbr) continue;
     const r = await api(`/alliances/${KID}/${encodeURIComponent(a.abbr)}?include=info,roster`);
@@ -177,9 +202,13 @@ try {
       members,
     });
     index.push({ tag: a.abbr, count: members.length });
+    for (const m of members) allMembers.push({ ...m, abbr: a.abbr });
   }
   await writeJSON(path.join(DATA, "alliances", "index.json"), { updated_at: now, alliances: index });
   log.push(`同盟の名簿: ${index.length} 件`);
+  // 2-a) 名簿に載った人の記録（移民・同盟の移動を見つけるため。失敗しても続ける）
+  try { await updatePeople(allMembers, index.length === tops.filter((a) => a.abbr).length); }
+  catch (e) { console.error(e); log.push(`名簿の記録: 失敗（${e.message}）`); }
 
   // 2-b) 施設（砦・拠点など）の持ち主。失敗しても他のデータは保存する
   try {

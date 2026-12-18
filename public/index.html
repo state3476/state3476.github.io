@@ -216,6 +216,15 @@
     .pod .sc { font-size: 16px; }
   }
   /* ルール・ツール */
+  /* 移民 */
+  .popchart { padding: 12px 16px; }
+  .popchart svg { width: 100%; height: auto; display: block; }
+  .popchart .ln { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+  .popchart .pt { fill: var(--accent); }
+  .popchart text { fill: var(--muted); font-size: 12px; }
+  .popchart { max-width: 560px; }
+  .popchart .gl { stroke: var(--line); stroke-width: 1; }
+  .mvarrow { color: var(--muted); margin: 0 4px; }
   .rules { display: grid; gap: 12px; }
   .rules section { padding: 16px 16px; }
   .rules h3 { margin: 0 0 8px; font-family: var(--font-round); font-size: 16px; display: flex; gap: 8px; align-items: center; }
@@ -258,6 +267,7 @@
       <a href="#/events">日程</a>
       <a href="dragon/">霜竜の覇者</a>
       <a href="officials/">執政官バフ</a>
+      <a href="#/migration">移民</a>
       <a href="#/rules">ルール</a>
       <a href="#/tools">ツール</a>
     </nav>
@@ -748,6 +758,96 @@ async function viewRules() {
       </section>`).join("")}</div>`;
 }
 
+// ---------- 移民 ----------
+async function viewMigration() {
+  const [c, m] = await Promise.all([load("content/migration.json"), load("data/migration.json")]);
+  const secs = c?.sections || [];
+  const daily = (m?.daily || []).filter(x => x.players != null);
+  const last = daily[daily.length - 1];
+  const back = n => { if (!last) return null; const t = Date.parse(last.date) - n * 864e5; const x = [...daily].reverse().find(d => Date.parse(d.date) <= t); return x ? last.players - x.players : null; };
+  const d7 = back(7), d30 = back(30);
+  const since = n => { const t = Date.now() - n * 864e5; return d => Date.parse(d) >= t; };
+  const nc = m?.newcomers || [], lv = m?.leavers || [], mv = m?.moves || [];
+  const sign = v => v == null ? "–" : `${v > 0 ? "+" : ""}${int(v)}`;
+  // 人数の推移（折れ線）
+  const chart = (() => {
+    if (daily.length < 2) return `<p class="dim" style="margin:0">記録が2日分たまると、ここに推移が出ます。</p>`;
+    const W = 360, H = 150, L = 40, R = 8, T = 10, Bm = 22;
+    const ys = daily.map(d => d.players), lo = Math.min(...ys), hi = Math.max(...ys), pad = Math.max(2, Math.round((hi - lo) * 0.2));
+    const y0 = lo - pad, y1 = hi + pad;
+    const X = i => L + (W - L - R) * (daily.length === 1 ? 0.5 : i / (daily.length - 1)), Y = v => T + (H - T - Bm) * (1 - (v - y0) / (y1 - y0));
+    const ticks = [y0, Math.round((y0 + y1) / 2), y1];
+    const lab = [0, Math.floor((daily.length - 1) / 2), daily.length - 1].filter((v, i, a) => a.indexOf(v) === i);
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="王国の人数の推移">
+      ${ticks.map(t => `<line class="gl" x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${int(t)}</text>`).join("")}
+      <polyline class="ln" points="${daily.map((d, i) => `${X(i)},${Y(d.players)}`).join(" ")}"/>
+      ${daily.map((d, i) => `<circle class="pt" cx="${X(i)}" cy="${Y(d.players)}" r="3"><title>${esc(d.date)}　${int(d.players)}人</title></circle>`).join("")}
+      ${lab.map(i => `<text x="${X(i)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === daily.length - 1 ? "end" : "middle"}">${esc(daily[i].date.slice(5).replace("-", "/"))}</text>`).join("")}
+    </svg>`;
+  })();
+  app.innerHTML = `
+    <h1>移民</h1>
+    <p class="lead">${esc(c?.intro || "")}${c?.updated ? `　最終更新 ${esc(c.updated)}` : ""}</p>
+    <div class="rules">${secs.map(s => `
+      <section class="card">
+        <h3>${esc(s.title)}${s.status ? `<span class="status ${s.status === "決定" ? "ok" : ""}">${esc(s.status)}</span>` : ""}</h3>
+        ${(s.items || []).length ? `<ul>${s.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : `<p class="dim" style="margin:0">まだ決まっていません。</p>`}
+      </section>`).join("")}</div>
+    <h2>王国の人数</h2>
+    <dl class="stats">
+      <div><dt>いまの人数</dt><dd class="num">${last ? int(last.players) : "–"}</dd></div>
+      <div><dt>7日の増減</dt><dd class="num">${sign(d7)}</dd></div>
+      <div><dt>30日の増減</dt><dd class="num">${sign(d30)}</dd></div>
+      <div><dt>新しく来た人（30日）</dt><dd class="num">${int(nc.filter(x => since(30)(x.first)).length)}</dd></div>
+    </dl>
+    <div class="card popchart">${chart}</div>
+    <h2>人の出入り <small>上位12同盟の名簿から</small></h2>
+    <div class="seg" role="tablist" id="mseg">
+      <button role="tab" aria-selected="true" data-v="nc">新しく来た人（${int(nc.length)}）</button>
+      <button role="tab" aria-selected="false" data-v="lv">名簿から消えた人（${int(lv.length)}）</button>
+      <button role="tab" aria-selected="false" data-v="mv">同盟の移動（${int(mv.length)}）</button>
+    </div>
+    <div id="mlist"></div>
+    <p class="dim" style="margin-top:12px">${m?.baseline ? `${esc(m.baseline)} から記録しています。` : "記録はまだありません。"}上位12同盟の名簿に<b>初めて載った人</b>を「新しく来た人」にしています。王国の外から来た人のほか、王国内の小さな同盟から上位の同盟に入った人も含まれます。「名簿から消えた人」は、王国を出た人のほか、小さな同盟に移った人・同盟を抜けた人も含まれます。人数は Whiteout Stats の王国の人数です。</p>
+    <details class="more-info"><summary>移民のしくみ（調べたこと）</summary>
+      <div class="note">移民の受け入れは執政官（大統領）が管理し、招待は最大38人、戦力の上限をこえて呼べる特別招待が3枠（whiteoutsurvival.wiki）。移民の時期は決まった日程ではなく、おおむね4〜7週間おきで、SvS の直後が多い（topuplive.com）。一度移民すると、次は25日以上あける必要がある（topuplist.com）。12/13 の調べで、細かい数字はゲーム内の表示を優先してください。</div>
+    </details>`;
+  const tables = {
+    nc: () => sortableTable({ rows: nc, initialSort: { key: "first", dir: "desc" }, columns: [
+      { key: "n", label: "領主", cls: "wrap", cell: r => esc(r.n) },
+      { key: "a", label: "同盟", cell: r => `<a class="tag" href="#/alliance/${encodeURIComponent(r.a)}">[${esc(r.a)}]</a>` },
+      { key: "p", label: "戦力", bar: true, cell: (r, i, mx) => bar(r.p, mx) },
+      { key: "f", label: "炉Lv", r: true, cell: r => `<span class="num">${furnaceLabel(r.f)}</span>` },
+      { key: "first", label: "載った日", cell: r => esc(r.first.slice(5).replace("-", "/")) },
+    ] }),
+    lv: () => sortableTable({ rows: lv, initialSort: { key: "last", dir: "desc" }, columns: [
+      { key: "n", label: "領主", cls: "wrap", cell: r => esc(r.n) },
+      { key: "a", label: "最後の同盟", cell: r => `<span class="tag">[${esc(r.a)}]</span>` },
+      { key: "p", label: "戦力", bar: true, cell: (r, i, mx) => bar(r.p, mx) },
+      { key: "f", label: "炉Lv", r: true, cell: r => `<span class="num">${furnaceLabel(r.f)}</span>` },
+      { key: "last", label: "最後の日", cell: r => esc(r.last.slice(5).replace("-", "/")) },
+    ] }),
+    mv: () => sortableTable({ rows: mv, initialSort: { key: "d", dir: "desc" }, columns: [
+      { key: "n", label: "領主", cls: "wrap", cell: r => esc(r.n) },
+      { key: "from", label: "移動", cell: r => `<span class="tag">[${esc(r.from)}]</span><span class="mvarrow">→</span><a class="tag" href="#/alliance/${encodeURIComponent(r.to)}">[${esc(r.to)}]</a>` },
+      { key: "p", label: "戦力", bar: true, cell: (r, i, mx) => bar(r.p, mx) },
+      { key: "d", label: "日付", cell: r => esc(r.d.slice(5).replace("-", "/")) },
+    ] }),
+  };
+  const empty1 = { nc: "まだいません。記録を始めてから、新しく名簿に載った人はいません。", lv: "まだいません。", mv: "まだありません。" };
+  const show = v => {
+    const box = app.querySelector("#mlist"); box.innerHTML = "";
+    const rows = { nc, lv, mv }[v];
+    if (!rows.length) { box.innerHTML = `<div class="note">${empty1[v]}</div>`; return; }
+    box.append(tables[v]());
+  };
+  app.querySelectorAll("#mseg button").forEach(b => b.onclick = () => {
+    app.querySelectorAll("#mseg button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+    show(b.dataset.v);
+  });
+  show("nc");
+}
+
 // ---------- ツール ----------
 async function viewTools() {
   const t = await load("content/tools.json");
@@ -776,6 +876,7 @@ async function route() {
     if (page === "ranking") await viewRanking(parts[1]);
     else if (page === "alliance" && parts[1]) await viewAlliance(parts[1]);
     else if (page === "events") await viewEvents();
+    else if (page === "migration") await viewMigration();
     else if (page === "rules") await viewRules();
     else if (page === "tools") await viewTools();
     else await viewHome();
