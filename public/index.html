@@ -254,12 +254,26 @@
 
   /* ===== あしらい（2026-12-18 追加。らぶ64 を参考に。デザインシステム「雪あかり」のあしらいのルール） ===== */
   :root { --grad-btn: linear-gradient(180deg, #5B6FD0, #4458B8); --grad-now: linear-gradient(180deg, #BA563D, #A2492A); --halo: 0 0 0 4px rgba(91,111,208,.18); }
-  /* ページの頭の帯（最初の見出し＋説明） */
-  main > h1:first-child { position: relative; margin: 0 0 16px; padding: 20px 96px 20px 16px; border-radius: 24px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='72' viewBox='0 0 120 90'%3E%3Cg stroke='%23fff' stroke-width='2.4' stroke-linecap='round' fill='none'%3E%3Cpath d='M30 12v20M20 22h20M23 15l14 14M37 15L23 29'/%3E%3Cpath d='M92 40v14M85 47h14M87 42l10 10M97 42l-10 10'/%3E%3Cpath d='M62 66v10M57 71h10'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='106' cy='16' r='3'/%3E%3Ccircle cx='12' cy='56' r='2.5'/%3E%3Ccircle cx='74' cy='22' r='2'/%3E%3C/g%3E%3C/svg%3E") right 8px top 8px no-repeat, linear-gradient(180deg, #D3DAF7, #E3E7FA); }
-  main > h1:first-child:has(+ .lead) { margin-bottom: 0; padding-bottom: 4px; border-radius: 24px 24px 0 0; }
-  main > h1:first-child + .lead { margin: 0 0 24px; padding: 4px 16px 20px; border-radius: 0 0 24px 24px; color: var(--ink);
-    background: linear-gradient(180deg, #E3E7FA, #F7EEF0); }
+  /* ページの頭の帯：ホワサバ風（氷の青・雪の縁・氷の惑星。2026-12-18） */
+  main > h1:first-child { position: relative; z-index: 1; margin: 0 0 16px; padding: 20px 120px 28px 16px; min-height: 104px; border-radius: 20px; color: #FFFFFF;
+    border: 2px solid #9ED8FF; box-shadow: inset 0 0 0 2px rgba(255,255,255,.18);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 12 Q15 2 30 9 T60 8 T90 6 T120 11 V20 H0Z' fill='%23fff'/%3E%3C/svg%3E") left bottom / 120px 20px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); text-shadow: 0 2px 0 rgba(8,32,80,.35); }
+  main > h1:first-child::after { content: ""; position: absolute; right: 8px; top: 8px; width: 104px; height: 104px; pointer-events: none;
+    background: var(--band-img, url("/img/planet.webp")) center / contain no-repeat; filter: drop-shadow(0 0 12px rgba(158,216,255,.75)); }
+  main > h1:first-child:has(+ .lead) { margin-bottom: 0; padding-bottom: 4px; min-height: 0; border-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: inset 0 2px 0 rgba(255,255,255,.18), inset 2px 0 0 rgba(255,255,255,.18), inset -2px 0 0 rgba(255,255,255,.18);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); }
+  main > h1:first-child + .lead { position: relative; margin: 0 0 24px; padding: 4px 120px 32px 16px; min-height: 52px; border-radius: 0 0 20px 20px; color: #FFFFFF; font-size: 13px;
+    border: 2px solid #9ED8FF; border-top: 0; box-shadow: inset 2px 0 0 rgba(255,255,255,.18), inset -2px 0 0 rgba(255,255,255,.18);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 12 Q15 2 30 9 T60 8 T90 6 T120 11 V20 H0Z' fill='%23fff'/%3E%3C/svg%3E") left bottom / 120px 20px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); }
+  main > h1:first-child .num { color: #FFFFFF; }
+  @media (max-width: 560px) { main > h1:first-child, main > h1:first-child + .lead { padding-right: 96px; } main > h1:first-child::after { width: 84px; height: 84px; } }
+  /* ページごとの絵：img/band/<ページ名>.webp を置いて下に1行足す（例：body[data-page="ranking"] { --band-img: url("/img/band/ranking.webp"); }） */
+  body[data-page="ranking"] { --band-img: url("/img/band/ranking.webp"); }
+  body[data-page="events"] { --band-img: url("/img/band/events.webp"); }
+  body[data-page="migration"] { --band-img: url("/img/band/migration.webp"); }
+  body[data-page="rules"] { --band-img: url("/img/band/rules.webp"); }
+  body[data-page="tools"] { --band-img: url("/img/band/tools.webp"); }
+  body[data-page="ranking"] main > h1:first-child::after, body[data-page="events"] main > h1:first-child::after, body[data-page="migration"] main > h1:first-child::after, body[data-page="rules"] main > h1:first-child::after, body[data-page="tools"] main > h1:first-child::after { border-radius: 50%; box-shadow: 0 0 0 2px #9ED8FF, 0 0 14px rgba(158,216,255,.75); filter: none; }
   /* 見出しの前の小さなアイコン（雪の結晶） */
   main h2::before { content: ""; flex: none; align-self: center; width: 28px; height: 28px; border-radius: 9px;
     background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234F63C2' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5'/%3E%3C/svg%3E") center / 16px no-repeat; }
@@ -890,6 +904,7 @@ async function viewTools() {
 async function route() {
   const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
   const page = parts[0] || "";
+  document.body.dataset.page = page || "home"; // コンテンツヘッダーの絵をページごとに変える
   const tabKey = page === "alliance" ? "" : page;
   document.querySelectorAll("#tabs a").forEach(a => {
     const k = a.getAttribute("href").replace(/^#\/?/, "");
