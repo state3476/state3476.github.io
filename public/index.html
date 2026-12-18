@@ -226,6 +226,36 @@
   .popchart { max-width: 560px; }
   .popchart .gl { stroke: var(--line); stroke-width: 1; }
   .mvarrow { color: var(--muted); margin: 0 4px; }
+  /* ルールのページ */
+  .rh { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+  .rh .ic { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+  .rh .ic svg { width: 20px; height: 20px; }
+  .rh h3 { margin: 0; flex: 1; }
+  .rlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .rlist li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; line-height: 1.6; }
+  .rlist .mk { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; margin-top: 2px; }
+  .rlist .mk.ng { background: #FBE7E4; color: var(--down); }
+  .rlist .mk.ok { background: var(--mint-soft); color: var(--mint-ink); }
+  .rlist .mk.dot { background: var(--sunk); color: var(--muted); }
+  .rlist small { color: var(--muted); }
+  .rlist b.n { color: var(--accent); }
+  .rsteps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; counter-reset: st; }
+  .rsteps li { counter-increment: st; position: relative; padding: 12px; border-radius: var(--r-sm); background: var(--sunk); display: grid; gap: 4px; line-height: 1.5; }
+  .rsteps li::before { content: counter(st); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-family: var(--font-round); font-weight: 800; font-size: 13px; }
+  .rsteps li:last-child { background: var(--flame-soft); }
+  .rsteps li:last-child::before { background: var(--flame-ink); }
+  .rsteps b.t { font-family: var(--font-round); font-size: 20px; color: var(--flame-ink); }
+  .rlegend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: -8px 0 16px; align-items: center; }
+  .rlegend span { display: inline-flex; gap: 4px; align-items: center; }
+  .rlegend .mk { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 11px; font-weight: 800; }
+  .rlegend .mk.ng { background: #FBE7E4; color: var(--down); }
+  .rlegend .mk.ok { background: var(--mint-soft); color: var(--mint-ink); }
+  .rtodo { padding: 16px; }
+  .rtodo h3 { margin: 0 0 8px; font-family: var(--font-round); font-size: 15px; }
+  .rtodo .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rtodo .chips span { display: inline-flex; gap: 4px; align-items: center; font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px dashed var(--line); color: var(--muted); }
+  .rtodo .chips svg { width: 14px; height: 14px; }
+  @media (max-width: 760px) { .rsteps { grid-template-columns: 1fr; } }
   .rules { display: grid; gap: 12px; }
   .rules section { padding: 16px 16px; }
   .rules h3 { margin: 0 0 8px; font-family: var(--font-round); font-size: 16px; display: flex; gap: 8px; align-items: center; }
@@ -785,17 +815,45 @@ async function viewEvents() {
 }
 
 // ---------- ルール ----------
+// ルールの見出しのアイコン（線の絵）。rules.json の icon で選ぶ
+const RULE_ICONS = {
+  shield: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>',
+  trap: '<circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/><circle cx="12" cy="12" r="2"/>',
+  talk: '<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  swords: '<path d="M5 21V4"/><path d="M5 4h12l-3 4 3 4H5"/>',
+  castle: '<path d="M4 20V9h3V6h3v3h4V6h3v3h3v11z"/><path d="M10 20v-5h4v5"/>',
+  hand: '<path d="M7 12l3 3 7-7"/><circle cx="12" cy="12" r="9"/>',
+  crown: '<path d="M4 18h16l-1-10-4 4-3-6-3 6-4-4z"/>',
+  plane: '<path d="M3 13l18-8-6 16-3-7z"/>',
+  note: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6"/>',
+};
+const ruleIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RULE_ICONS[k] || RULE_ICONS.note}</svg>`;
+// 禁止・OK の見分け（文の中の言葉から）。括弧の中は補足として小さく出す
+function ruleItem(t) {
+  const main = t.replace(/（[^）]*）$/, ""), note = (t.match(/（([^）]*)）$/) || [])[1];
+  const ng = /禁止|しない$|使わない|ふさがない|囲い込まない|関わらない/.test(main);
+  const ok = !ng && /可$|可（|してよい|よい$|受け取ってよい/.test(main);
+  const hl = esc(main).replace(/(\d+(?:%|本|時間|分|つ)?(?:・\d+%?)?まで|\d+時間|\d+分|\d+%)/g, '<b class="n">$1</b>');
+  return `<li><span class="mk ${ng ? "ng" : ok ? "ok" : "dot"}" aria-label="${ng ? "禁止" : ok ? "してよい" : ""}">${ng ? "✕" : ok ? "○" : "・"}</span><span>${hl}${note ? `<br><small>${esc(note)}</small>` : ""}</span></li>`;
+}
+function ruleSteps(items) {
+  return `<ol class="rsteps">${items.map(t => `<li><span>${esc(t).replace(/(\d+(?:分|時間))/g, '<b class="t">$1</b>')}</span></li>`).join("")}</ol>`;
+}
 async function viewRules() {
   const r = await load("content/rules.json");
   const secs = r?.sections || [];
+  const done = secs.filter(s => (s.items || []).length), todo = secs.filter(s => !(s.items || []).length);
   app.innerHTML = `
     <h1>王国のルール</h1>
     <p class="lead">${esc(r?.intro || "")}${r?.updated ? `　最終更新 ${esc(r.updated)}` : ""}</p>
-    <div class="rules">${secs.map(s => `
+    <div class="rlegend"><span><i class="mk ng">✕</i>禁止</span><span><i class="mk ok">○</i>してよい</span><span>番号＝この順に</span></div>
+    <div class="rules">${done.map(s => `
       <section class="card">
-        <h3>${esc(s.title)}${s.status ? `<span class="status ${s.status === "決定" ? "ok" : ""}">${esc(s.status)}</span>` : ""}</h3>
-        ${(s.items || []).length ? `<ul>${s.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : `<p class="dim" style="margin:0">まだ決まっていません。</p>`}
-      </section>`).join("")}</div>`;
+        <div class="rh"><span class="ic">${ruleIcon(s.icon)}</span><h3>${esc(s.title)}</h3>${s.status ? `<span class="status ${s.status === "決定" ? "ok" : ""}">${esc(s.status)}</span>` : ""}</div>
+        ${s.style === "steps" ? ruleSteps(s.items) : `<ul class="rlist">${s.items.map(ruleItem).join("")}</ul>`}
+      </section>`).join("")}
+      ${todo.length ? `<section class="card rtodo"><h3>まだ決まっていないこと</h3><div class="chips">${todo.map(s => `<span>${ruleIcon(s.icon)}${esc(s.title)}</span>`).join("")}</div></section>` : ""}
+    </div>`;
 }
 
 // ---------- 移民 ----------
