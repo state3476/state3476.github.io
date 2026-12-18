@@ -158,8 +158,9 @@
   .facmx td.miss, .facmx th.mh { font-weight: 700; padding-right: 8px; padding-left: 4px; }
   @media (max-width: 760px) { .facmx { font-size: 12px; } .facmx .on { width: 18px; height: 18px; } .facmx .off { width: 14px; height: 14px; } .facmx th.al, .facmx td.al { padding-left: 6px; } }
   .facmx td.miss.zero { color: var(--up); }
-  .facmx tr.none td { color: var(--muted); }
-  .facmx tr.none .on { background: var(--sunk); color: var(--muted); }
+  .facmx tr.none td { background: var(--mint-soft); }
+  .facmx tr.none td.al { color: var(--mint-ink); font-weight: 700; }
+  .facmx tr.none .on { background: var(--surface); color: var(--mint-ink); box-shadow: inset 0 0 0 2px var(--mint-ink); }
   .fx.miss { background: transparent; color: var(--muted); border: 1px dashed var(--line-strong, #C9CBE0); padding: 0 7px; }
   .fx.miss b { font-weight: 500; }
   .fx i { font-style: normal; font-size: 11px; }
@@ -591,20 +592,21 @@ function facilitiesBlock(fac) {
     const name = `${x.type.ja}${x.level}（${x.type.fx} +${x.pct ?? "?"}%）`;
     const tip = `${esc(x.type.fx)} +${esc(x.pct ?? "?")}%${c ? (c > 1 ? `・${c}つ（2つ目は重ならない）` : "") : "・まだ持っていない"}`;
     const btn = c
-      ? `<button type="button" class="on fxbtn" data-t="${esc(e.tag ? `[${e.tag}] ` : "持ち主なし ")}${esc(name)}" data-xy="${esc((e.at.get(k) || []).map(y => `${y.x},${y.y},${y.tag || ""}`).join(";"))}" aria-label="${esc(name)}の座標">${c > 1 ? c : ""}</button>`
+      ? `<button type="button" class="on fxbtn" data-t="${esc(e.tag ? `[${e.tag}] ` : "空き（持ち主なし） ")}${esc(name)}" data-xy="${esc((e.at.get(k) || []).map(y => `${y.x},${y.y},${y.tag || ""}`).join(";"))}" aria-label="${esc(name)}の座標">${c > 1 ? c : ""}</button>`
       : (cls === "none" ? "" : `<button type="button" class="off fxbtn" data-miss="1" data-t="${esc(e.tag ? `[${e.tag}] ` : "")}まだ持っていない：${esc(name)}" data-xy="${esc(where(k))}" aria-label="${esc(name)}のある場所"></button>`);
     return `<td class="${typeFirst.has(k) ? "tg" : ""}" title="${tip}">${btn}</td>`;
   };
   return `<h2>工程ステーション <small>占領した同盟のメンバーにバフ・王国内 ${list.length}か所</small></h2>
-    <p class="dim" style="margin:0 0 8px"><b>丸を押すと座標が出ます。</b>効果は全${slotList.length}種類（種類とレベル）。<b>点線の丸はまだ持っていない効果</b>、丸の中の数字は同じものを2つ以上持っている数（2つ目は重なりません）。</p>
+    <p class="dim" style="margin:0 0 8px"><b>丸を押すと座標が出ます。</b>効果は全${slotList.length}種類（種類とレベル）。<b>点線の丸はまだ持っていない効果</b>、丸の中の数字は同じものを2つ以上持っている数（2つ目は重なりません）。どこも持っていないステーションがあると、いちばん上に緑の「空き」の行が出ます。</p>
     <div class="tablewrap card"><table class="facmx"><thead><tr><th class="al">同盟</th>
       ${slotList.map(x => `<th class="${typeFirst.has(slotKey(x)) ? "tg" : ""}">${esc(x.type.ja.slice(0, 1))}${x.level}<small>${esc(x.pct ?? "?")}</small></th>`).join("")}
       <th class="tg mh">あと</th></tr></thead><tbody>
+    ${none ? `<tr class="none"><td class="al">空き<small>${none.n}か所</small></td>${slotList.map(x => cell(none, x, "none")).join("")}<td class="tg"></td></tr>` : ""}
     ${owners.map(e => { const m = missN(e); return `<tr>
       <td class="al"><a href="#/alliance/${encodeURIComponent(e.tag)}" class="tag">[${esc(e.tag)}]</a><small>${e.n}か所</small></td>
       ${slotList.map(x => cell(e, x)).join("")}
       <td class="tg miss ${m ? "" : "zero"}">${m || "✓"}</td></tr>`; }).join("")}
-    ${none ? `<tr class="none"><td class="al">持ち主なし<small>${none.n}か所</small></td>${slotList.map(x => cell(none, x, "none")).join("")}<td class="tg"></td></tr>` : ""}
+
     </tbody></table></div>
     <p class="dim">見出し：武器＝攻撃力、防御＝防御力、遠征＝出征速度、技術＝研究速度。数字はレベル、下は効果の %。<br>同じ種類でもレベルが違えば重なります（例：武器2＋武器4で攻撃力 +13%。whiteoutsurvival.wiki・mone.gg。altema.jp は重ならないとしていて、出典が割れています）。${dataAt ? `データの時点 ${fmtTime(dataAt)}（Whiteout Stats）。` : ""}</p>
     ${facMap(list)}
@@ -946,7 +948,7 @@ async function route() {
     if (b) {
       const rows = (b.dataset.xy || "").split(";").filter(Boolean).map(t => t.split(","));
       sheet.innerHTML = `<div class="hd"><span>${esc(b.dataset.t)}</span><button type="button" class="x" aria-label="閉じる">×</button></div>
-        <ul>${rows.map(([x, y, tag]) => `<li><span class="xy">X:${esc(x)} Y:${esc(y)}${b.dataset.miss ? `<small>${tag ? `[${esc(tag)}]` : "持ち主なし"}</small>` : ""}</span><button type="button" class="cp" data-c="X:${esc(x)} Y:${esc(y)}">コピー</button></li>`).join("")}</ul>
+        <ul>${rows.map(([x, y, tag]) => `<li><span class="xy">X:${esc(x)} Y:${esc(y)}${b.dataset.miss ? `<small>${tag ? `[${esc(tag)}]` : "空き"}</small>` : ""}</span><button type="button" class="cp" data-c="X:${esc(x)} Y:${esc(y)}">コピー</button></li>`).join("")}</ul>
         <div class="ft">ゲームの地図で座標を入力して移動してください（ページからゲームを開いて移動することはできません）。</div>`;
       sheet.hidden = false;
       return;
