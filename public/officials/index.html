@@ -297,6 +297,24 @@
   .card { box-shadow: 0 1px 0 var(--line); }
   /* 大事な言葉のマーカー */
   .mk { background: linear-gradient(transparent 60%, #FDDCCB 60%); font-weight: 700; }
+
+  /* ===== ふわっと動く（さりげなく。2026-12-19） ===== */
+  @keyframes fuwa-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fuwa-down { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  @keyframes fuwa-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fuwa-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  main > h1:first-child, main > h1:first-child + .lead { animation: fuwa-in .4s ease-out both; }
+  main > h1:first-child::after { animation: fuwa-float 6s ease-in-out infinite; }
+  main > h1:first-child ~ * { animation: fuwa-fade .45s ease-out .08s both; }
+  .menu { animation: fuwa-down .22s ease-out; }
+  .menu-dim { animation: fuwa-fade .22s ease-out; }
+  nav.tabs a { animation: fuwa-in .26s ease-out both; }
+  nav.tabs a:nth-child(2) { animation-delay: .02s; } nav.tabs a:nth-child(3) { animation-delay: .04s; } nav.tabs a:nth-child(4) { animation-delay: .06s; }
+  nav.tabs a:nth-child(5) { animation-delay: .08s; } nav.tabs a:nth-child(6) { animation-delay: .1s; } nav.tabs a:nth-child(n+7) { animation-delay: .12s; }
+  .menubtn, button.more, .calc button, #nowBtn, .tool .go a, nav.tabs a, .card { transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+  .menubtn:active, button.more:active, .calc button:active, #nowBtn:active, .tool .go a:active, nav.tabs a:active { transform: scale(.97); }
+  a.card:hover { transform: translateY(-2px); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body data-page="officials">
