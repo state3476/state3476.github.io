@@ -386,6 +386,21 @@
   .menubtn, button.more, .calc button, #nowBtn, .tool .go a, nav.tabs a, .card { transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease, filter .25s ease, background-color .25s ease; }
   .menubtn:active, button.more:active, .calc button:active, #nowBtn:active, .tool .go a:active, nav.tabs a:active { transform: scale(.97); }
   a.card:hover { transform: translateY(-2px); }
+
+  /* ===== PC（幅1024px以上）：メニューを最初から文字で並べる（2026-12-19） ===== */
+  @media (min-width: 1024px) {
+    .menubtn, .menu-dim { display: none !important; }
+    header.band .in { background-position: left 300px top -2px; }
+    .menu, .menu[hidden] { display: flex !important; align-items: center; position: absolute; top: 0; bottom: 0; left: auto; right: max(16px, calc((100% - 1100px) / 2 + 16px));
+      padding: 0; background: none; box-shadow: none; animation: none !important; }
+    .menu::after, .menu .updated { display: none; }
+    nav.tabs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: none; margin: 0; }
+    nav.tabs a { flex-direction: row; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--ink);
+      font-size: 14px; font-weight: 700; animation: none !important; }
+    nav.tabs a svg { display: none; }
+    nav.tabs a:hover { background: #ECEEF8; box-shadow: none; }
+    nav.tabs a[aria-current=page] { background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; box-shadow: 0 0 0 4px rgba(91,111,208,.18); }
+  }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
