@@ -48,23 +48,32 @@
   .num { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; }
 
   /* ヘッダー */
-  header.band { background: var(--band); color: var(--band-ink); padding-top: env(safe-area-inset-top, 0px); border-bottom: 1px solid var(--line); }
-  header.band .in { max-width: 1100px; margin: 0 auto; padding: 12px 24px 0; }
-  .brandrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .piyo { width: 30px; height: 30px; flex: none; }
-  .brand { font-family: var(--font-round); font-weight: 800; font-size: 18px; color: var(--band-ink); }
+  /* ヘッダー：氷のライン・淡い氷色・雪の結晶・雪のふち／メニューボタンで開くメニュー（2026-12-19） */
+  header.band { position: relative; z-index: 20; color: var(--ink); padding-top: env(safe-area-inset-top, 0px); border-top: 4px solid #9ED8FF;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='56' viewBox='0 0 70 56'%3E%3Cg stroke='%23CFE6FA' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M20 6v20M10 16h20M13 9l14 14M27 9L13 23'/%3E%3Cpath d='M54 26v12M48 32h12M50 28l8 8M58 28l-8 8'/%3E%3C/g%3E%3Ccircle cx='40' cy='10' r='2' fill='%23CFE6FA'/%3E%3C/svg%3E") right 80px top 2px / 70px 56px no-repeat, linear-gradient(180deg, #E6F2FD 0%, #FFFFFF 46%); }
+  header.band::after { content: ""; position: absolute; left: 0; right: 0; bottom: -11px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 0H120V5Q112 11 104 5.5T88 6T72 5T56 6.5T40 5.5T24 6.5T8 5T0 6Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 120px 12px repeat-x; pointer-events: none; }
+  header.band .in { max-width: 1100px; margin: 0 auto; padding: 12px 16px; }
+  .brandrow { display: flex; align-items: center; gap: 8px; }
+  .piyo { width: 34px; height: 34px; flex: none; }
+  .brandbox { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; flex: 1 1 auto; }
+  .brand { font-family: var(--font-round); font-weight: 800; font-size: 18px; color: #1B3F8F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .brand:hover { text-decoration: none; }
-  .brand .num { font-size: 22px; font-weight: 800; margin-right: 8px; letter-spacing: .02em; font-family: var(--font-round); }
-  .updated { margin-left: auto; font-size: 12px; color: var(--band-muted); }
-  nav.tabs { display: flex; gap: 8px; margin-top: 12px; padding-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
-  nav.tabs::-webkit-scrollbar { display: none; }
-  nav.tabs a {
-    color: var(--band-muted); padding: 8px 16px; font-size: 14px; white-space: nowrap;
-    border-radius: 999px; background: var(--sunk); font-weight: 500;
-  }
-  nav.tabs a:hover { color: var(--band-ink); text-decoration: none; }
-  nav.tabs a[aria-current=page] { color: var(--on-accent); background: var(--accent); font-weight: 700; }
-
+  .brand .num { font-size: 18px; font-weight: 800; margin-right: 6px; font-family: var(--font-round); }
+  .brandsub { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #3F74B5; }
+  .menubtn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 14px;
+    background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; box-shadow: 0 0 0 4px rgba(91,111,208,.18); cursor: pointer; }
+  .menubtn svg { width: 20px; height: 20px; }
+  .menubtn[aria-expanded=true] { background: #ECEEF8; color: var(--ink); box-shadow: none; }
+  .menu { position: absolute; left: 0; right: 0; top: 100%; padding: 12px 16px 16px; background: #F3F4FB; border-radius: 0 0 28px 28px; box-shadow: 0 16px 32px rgba(14,58,134,.25); }
+  .menu[hidden], .menu-dim[hidden] { display: none !important; }
+  .menu-dim { position: fixed; inset: 0; z-index: 10; background: rgba(14,58,134,.35); }
+  nav.tabs { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  nav.tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 84px; padding: 8px; border-radius: 18px;
+    background: #FFFFFF; color: var(--ink); font-size: 13px; font-weight: 700; text-align: center; box-shadow: 0 1px 0 var(--line); }
+  nav.tabs a:hover { text-decoration: none; box-shadow: 0 0 0 2px var(--accent-soft); }
+  nav.tabs a svg { width: 26px; height: 26px; }
+  nav.tabs a[aria-current=page] { background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; box-shadow: 0 0 0 4px rgba(91,111,208,.18); }
+  .menu .updated { display: block; max-width: 1100px; margin: 12px auto 0; font-size: 12px; color: var(--muted); }
   main { max-width: 1100px; margin: 0 auto; padding: 24px 24px 64px; }
   h1 { font-family: var(--font-round); font-weight: 800; font-size: 24px; margin: 0 0 4px; line-height: 1.35; }
   h2 { font-family: var(--font-round); font-weight: 800; font-size: 19px; margin: 32px 0 8px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
@@ -289,7 +298,7 @@
   footer { max-width: 1100px; margin: 0 auto; padding: 0 24px 40px; font-size: 12px; color: var(--muted); }
   @media (max-width: 560px) {
     main { padding: 16px 16px 56px; }
-    header.band .in { padding: 12px 16px 0; }
+    header.band .in { padding: 12px 16px; }
     .ev { grid-template-columns: 1fr; gap: 4px; }
     .ev .when b { display: inline; margin-right: 8px; }
     th, td { padding: 8px 8px; }
@@ -342,21 +351,51 @@
   <div class="in">
     <div class="brandrow">
       <svg class="piyo" viewBox="20 10 160 170" aria-hidden="true"><path d="M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z" fill="#F08A3C"/><ellipse cx="40" cy="124" rx="14" ry="23" transform="rotate(-22 40 124)" fill="#FFC93A"/><ellipse cx="160" cy="124" rx="14" ry="23" transform="rotate(22 160 124)" fill="#FFC93A"/><ellipse cx="100" cy="112" rx="66" ry="64" fill="#FFD95A"/><ellipse cx="100" cy="134" rx="42" ry="34" fill="#FFE68C"/><path d="M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z" fill="#8FD3C7"/><ellipse cx="64" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="136" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="78" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><ellipse cx="122" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><circle cx="80" cy="101" r="2.3" fill="#FFF"/><circle cx="124" cy="101" r="2.3" fill="#FFF"/><path d="M91 116 L109 116 L100 127 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/></svg>
-      <a class="brand" href="#/" id="brand">王国ポータル</a>
-      <span class="updated" id="updated"></span>
+      <span class="brandbox"><a class="brand" href="#/" id="brand">王国ポータル</a><span class="brandsub">WHITEOUT STATE 3476</span></span>
+      <button type="button" class="menubtn" id="menubtn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>メニュー</button>
     </div>
+  </div>
+  <div class="menu" id="menu" hidden>
     <nav class="tabs" id="tabs">
-      <a href="#/">勢力図</a>
-      <a href="#/ranking">ランキング</a>
-      <a href="#/events">日程</a>
-      <a href="dragon/">霜竜の覇者</a>
-      <a href="officials/">執政官バフ</a>
-      <a href="#/migration">移民</a>
-      <a href="#/rules">ルール</a>
-      <a href="#/tools">ツール</a>
-    </nav>
+        <a href="#/">勢力図</a>
+        <a href="#/ranking">ランキング</a>
+        <a href="#/events">日程</a>
+        <a href="dragon/">霜竜の覇者</a>
+        <a href="officials/">執政官バフ</a>
+        <a href="#/migration">移民</a>
+        <a href="#/rules">ルール</a>
+        <a href="#/tools">ツール</a>
+      </nav>
+    <span class="updated" id="updated"></span>
   </div>
 </header>
+<div class="menu-dim" id="menudim" hidden></div>
+<script>
+// メニュー：ボタンで開閉、項目に絵を付ける（2026-12-19）
+(() => {
+  const P = { map: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>', crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>', flame: '<path d="M12 3c1 4 6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
+    shield: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>', move: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>', tool: '<path d="M14.5 6.5a4 4 0 0 0 5 5L13 18l-3 3-4-4 3-3 6.5-6.5a4 4 0 0 0-1-1z"/>',
+    home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3.3-6 6.5-6s6 2 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.3 1.6 4.6 4.5"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+    link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>' };
+  const KEY = [["勢力図", "map"], ["ランキング", "crown"], ["日程", "cal"], ["霜竜", "flame"], ["執政官", "shield"], ["移民", "move"], ["ルール", "book"], ["ツール", "tool"],
+    ["ホーム", "home"], ["名簿", "people"], ["編成", "flag"], ["攻略", "star"]];
+  const nav = document.getElementById("tabs"), menu = document.getElementById("menu"), btn = document.getElementById("menubtn"), dim = document.getElementById("menudim");
+  const deco = () => nav.querySelectorAll("a").forEach(a => {
+    if (a.querySelector("svg")) return;
+    const k = (KEY.find(([w]) => a.textContent.includes(w)) || [, "link"])[1];
+    a.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`);
+  });
+  deco(); new MutationObserver(deco).observe(nav, { childList: true });
+  const set = open => { menu.hidden = !open; dim.hidden = !open; btn.setAttribute("aria-expanded", open); };
+  btn.addEventListener("click", () => set(menu.hidden));
+  dim.addEventListener("click", () => set(false));
+  nav.addEventListener("click", e => { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { set(false); btn.focus(); } });
+})();
+</script>
 <main id="app"><p class="dim">読み込み中…</p></main>
 <footer id="foot">非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。ランキングのデータは Whiteout Stats API から毎日取得しています。</footer>
 
