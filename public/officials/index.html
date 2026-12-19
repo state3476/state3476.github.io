@@ -50,11 +50,13 @@
 
   /* ヘッダー */
   /* ヘッダー：氷のライン・淡い氷色・雪の結晶・雪のふち／メニューボタンで開くメニュー（2026-12-19） */
+  :root { --snow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 0H120V6Q110 11 100 6T80 6T60 6T40 6T20 6T0 6Z' fill='%23fff'/%3E%3C/svg%3E"); }
   header.band { position: relative; z-index: 20; color: var(--ink); padding-top: env(safe-area-inset-top, 0px); border-top: 4px solid #9ED8FF;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='56' viewBox='0 0 70 56'%3E%3Cg stroke='%23CFE6FA' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M20 6v20M10 16h20M13 9l14 14M27 9L13 23'/%3E%3Cpath d='M54 26v12M48 32h12M50 28l8 8M58 28l-8 8'/%3E%3C/g%3E%3Ccircle cx='40' cy='10' r='2' fill='%23CFE6FA'/%3E%3C/svg%3E") right 80px top 2px / 70px 56px no-repeat, linear-gradient(180deg, #E6F2FD 0%, #FFFFFF 46%); }
-  header.band::after { content: ""; position: absolute; left: 0; right: 0; bottom: -11px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 0H120V5Q112 11 104 5.5T88 6T72 5T56 6.5T40 5.5T24 6.5T8 5T0 6Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 120px 12px repeat-x; pointer-events: none; }
-  header.band .in { max-width: 1100px; margin: 0 auto; padding: 12px 16px; }
+    background: #FFFFFF; }
+  header.band::after { content: ""; position: absolute; left: 0; right: 0; bottom: -11px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 0H120V6Q110 11 100 6T80 6T60 6T40 6T20 6T0 6Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 120px 12px repeat-x; pointer-events: none; }
+  header.band .in { max-width: 1100px; margin: 0 auto; padding: 12px 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='56' viewBox='0 0 70 56'%3E%3Cg stroke='%23CFE6FA' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M20 6v20M10 16h20M13 9l14 14M27 9L13 23'/%3E%3Cpath d='M54 26v12M48 32h12M50 28l8 8M58 28l-8 8'/%3E%3C/g%3E%3Ccircle cx='40' cy='10' r='2' fill='%23CFE6FA'/%3E%3C/svg%3E") right 148px top -2px / 70px 56px no-repeat; }
   .brandrow { display: flex; align-items: center; gap: 8px; }
+  @media (max-width: 480px) { header.band .in { background: none; } } /* スマホは雪の結晶を出さない（文字と重なるため） */
   .piyo { width: 34px; height: 34px; flex: none; }
   .brandbox { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; flex: 1 1 auto; }
   .brand { font-family: var(--font-round); font-weight: 800; font-size: 18px; color: #1B3F8F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -64,13 +66,15 @@
   .menubtn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 14px;
     background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; box-shadow: 0 0 0 4px rgba(91,111,208,.18); cursor: pointer; }
   .menubtn svg { width: 20px; height: 20px; }
-  .menubtn[aria-expanded=true] { background: #ECEEF8; color: var(--ink); box-shadow: none; }
-  .menu { position: absolute; left: 0; right: 0; top: 100%; padding: 12px 16px 16px; background: #F3F4FB; border-radius: 0 0 28px 28px; box-shadow: 0 16px 32px rgba(14,58,134,.25); }
+  .menu { position: absolute; left: 0; right: 0; top: 100%; padding: 4px 16px 20px; background: #FFFFFF; box-shadow: 0 22px 24px -14px rgba(14,58,134,.28); }
+  .menu::after { content: ""; position: absolute; left: 0; right: 0; bottom: -11px; height: 12px; background: inherit; pointer-events: none;
+    -webkit-mask: var(--snow-mask) 0 0 / 120px 12px repeat-x; mask: var(--snow-mask) 0 0 / 120px 12px repeat-x; }
+  header.band.is-open::after { opacity: 0; }
   .menu[hidden], .menu-dim[hidden] { display: none !important; }
   .menu-dim { position: fixed; inset: 0; z-index: 10; background: rgba(14,58,134,.35); }
   nav.tabs { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
   nav.tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 84px; padding: 8px; border-radius: 18px;
-    background: #FFFFFF; color: var(--ink); font-size: 13px; font-weight: 700; text-align: center; box-shadow: 0 1px 0 var(--line); }
+    background: #F4F6FC; color: var(--ink); font-size: 13px; font-weight: 700; text-align: center; border: 1px solid #E6EAF6; }
   nav.tabs a:hover { text-decoration: none; box-shadow: 0 0 0 2px var(--accent-soft); }
   nav.tabs a svg { width: 26px; height: 26px; }
   nav.tabs a[aria-current=page] { background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; box-shadow: 0 0 0 4px rgba(91,111,208,.18); }
@@ -269,14 +273,14 @@
   /* ページの頭の帯：ホワサバ風（氷の青・雪の縁・氷の惑星。2026-12-18） */
   main > h1:first-child { position: relative; z-index: 1; margin: 0 0 16px; padding: 20px 120px 28px 16px; min-height: 104px; border-radius: 20px; color: #FFFFFF;
     border: 2px solid #9ED8FF; box-shadow: inset 0 0 0 2px rgba(255,255,255,.18);
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 12 Q15 2 30 9 T60 8 T90 6 T120 11 V20 H0Z' fill='%23fff'/%3E%3C/svg%3E") left bottom / 120px 20px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); text-shadow: 0 2px 0 rgba(8,32,80,.35); }
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 10 Q15 3 30 10 T60 10 T90 10 T120 10 V20 H0Z' fill='%23fff'/%3E%3C/svg%3E") left bottom / 120px 20px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); text-shadow: 0 2px 0 rgba(8,32,80,.35); }
   main > h1:first-child::after { content: ""; position: absolute; right: 8px; top: 8px; width: 104px; height: 104px; pointer-events: none;
     background: var(--band-img, url("/img/planet.webp")) center / contain no-repeat; filter: drop-shadow(0 0 12px rgba(158,216,255,.75)); }
   main > h1:first-child:has(+ .lead) { margin-bottom: 0; padding-bottom: 4px; min-height: 0; border-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: inset 0 2px 0 rgba(255,255,255,.18), inset 2px 0 0 rgba(255,255,255,.18), inset -2px 0 0 rgba(255,255,255,.18);
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); }
   main > h1:first-child + .lead { position: relative; margin: 0 0 24px; padding: 4px 120px 32px 16px; min-height: 52px; border-radius: 0 0 20px 20px; color: #FFFFFF; font-size: 13px;
     border: 2px solid #9ED8FF; border-top: 0; box-shadow: inset 2px 0 0 rgba(255,255,255,.18), inset -2px 0 0 rgba(255,255,255,.18);
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 12 Q15 2 30 9 T60 8 T90 6 T120 11 V20 H0Z' fill='%23fff'/%3E%3C/svg%3E") left bottom / 120px 20px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); }
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 10 Q15 3 30 10 T60 10 T90 10 T120 10 V20 H0Z' fill='%23fff'/%3E%3C/svg%3E") left bottom / 120px 20px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); }
   main > h1:first-child .num { color: #FFFFFF; }
   @media (max-width: 560px) { main > h1:first-child, main > h1:first-child + .lead { padding-right: 96px; } main > h1:first-child::after { width: 84px; height: 84px; } }
   /* ページごとの絵：img/band/<ページ名>.webp を置いて下に1行足す（例：body[data-page="ranking"] { --band-img: url("/img/band/ranking.webp"); }） */
@@ -298,20 +302,26 @@
   /* 大事な言葉のマーカー */
   .mk { background: linear-gradient(transparent 60%, #FDDCCB 60%); font-weight: 700; }
 
-  /* ===== ふわっと動く（さりげなく。2026-12-19） ===== */
-  @keyframes fuwa-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  @keyframes fuwa-down { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  /* ===== ふわっと動く（さりげなく。2026-12-19 調整：ゆっくり・やわらかく、閉じるときも） ===== */
+  @keyframes fuwa-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes fuwa-down { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+  @keyframes fuwa-up-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-8px); } }
   @keyframes fuwa-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fuwa-fade-out { from { opacity: 1; } to { opacity: 0; } }
   @keyframes fuwa-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-  main > h1:first-child, main > h1:first-child + .lead { animation: fuwa-in .4s ease-out both; }
-  main > h1:first-child::after { animation: fuwa-float 6s ease-in-out infinite; }
-  main > h1:first-child ~ * { animation: fuwa-fade .45s ease-out .08s both; }
-  .menu { animation: fuwa-down .22s ease-out; }
-  .menu-dim { animation: fuwa-fade .22s ease-out; }
-  nav.tabs a { animation: fuwa-in .26s ease-out both; }
-  nav.tabs a:nth-child(2) { animation-delay: .02s; } nav.tabs a:nth-child(3) { animation-delay: .04s; } nav.tabs a:nth-child(4) { animation-delay: .06s; }
-  nav.tabs a:nth-child(5) { animation-delay: .08s; } nav.tabs a:nth-child(6) { animation-delay: .1s; } nav.tabs a:nth-child(n+7) { animation-delay: .12s; }
-  .menubtn, button.more, .calc button, #nowBtn, .tool .go a, nav.tabs a, .card { transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+  main > h1:first-child, main > h1:first-child + .lead { animation: fuwa-in .7s cubic-bezier(.22, 1, .36, 1) both; }
+  main > h1:first-child::after { animation: fuwa-float 7s ease-in-out infinite; }
+  main > h1:first-child ~ * { animation: fuwa-fade .7s ease-out .15s both; }
+  .menu { animation: fuwa-down .45s cubic-bezier(.22, 1, .36, 1); }
+  .menu-dim { animation: fuwa-fade .45s ease-out; }
+  .menu.closing { animation: fuwa-up-out .3s ease-in forwards; }
+  .menu-dim.closing { animation: fuwa-fade-out .3s ease-in forwards; }
+  nav.tabs a { animation: fuwa-in .55s cubic-bezier(.22, 1, .36, 1) both; }
+  nav.tabs a:nth-child(2) { animation-delay: .03s; } nav.tabs a:nth-child(3) { animation-delay: .06s; } nav.tabs a:nth-child(4) { animation-delay: .09s; }
+  nav.tabs a:nth-child(5) { animation-delay: .12s; } nav.tabs a:nth-child(6) { animation-delay: .15s; } nav.tabs a:nth-child(n+7) { animation-delay: .18s; }
+  .menu.closing nav.tabs a { animation: none; }
+  header.band::after { transition: opacity .3s ease; }
+  .menubtn, button.more, .calc button, #nowBtn, .tool .go a, nav.tabs a, .card { transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease, filter .25s ease, background-color .25s ease; }
   .menubtn:active, button.more:active, .calc button:active, #nowBtn:active, .tool .go a:active, nav.tabs a:active { transform: scale(.97); }
   a.card:hover { transform: translateY(-2px); }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -360,11 +370,27 @@
     a.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`);
   });
   deco(); new MutationObserver(deco).observe(nav, { childList: true });
-  const set = open => { menu.hidden = !open; dim.hidden = !open; btn.setAttribute("aria-expanded", open); };
-  btn.addEventListener("click", () => set(menu.hidden));
+  const head = btn.closest("header");
+  const label = open => btn.innerHTML = open
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>とじる'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>メニュー';
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let timer = 0;
+  const set = open => {
+    clearTimeout(timer);
+    btn.setAttribute("aria-expanded", open); label(open);
+    if (open) {
+      menu.classList.remove("closing"); dim.classList.remove("closing");
+      menu.hidden = false; dim.hidden = false; head.classList.add("is-open");
+    } else if (!menu.hidden) {
+      menu.classList.add("closing"); dim.classList.add("closing"); head.classList.remove("is-open");
+      timer = setTimeout(() => { menu.hidden = true; dim.hidden = true; menu.classList.remove("closing"); dim.classList.remove("closing"); }, calm.matches ? 0 : 300);
+    }
+  };
+  btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
   dim.addEventListener("click", () => set(false));
   nav.addEventListener("click", e => { if (e.target.closest("a")) set(false); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { set(false); btn.focus(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") { set(false); btn.focus(); } });
 })();
 </script>
 
