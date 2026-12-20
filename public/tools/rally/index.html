@@ -437,6 +437,13 @@
   .rt-step input:focus { outline: none; border-bottom-color: var(--accent); }
   .rt-formula { font-size: 12px; color: var(--muted); margin: 0; }
   @media (max-width: 380px) { .rt-big { font-size: 48px; } }
+  @media (min-width: 860px) {
+    .rt { max-width: none; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+    .rt-res { align-content: center; padding: 24px; gap: 12px; }
+    .rt-big { font-size: 80px; }
+    .rt-in { padding: 24px; align-content: center; }
+    .rt-step { grid-template-columns: 48px 1fr 48px; }
+  }
 </style>
 <main>
   <h1>集結の着弾時刻</h1>
