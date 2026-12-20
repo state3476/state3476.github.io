@@ -430,6 +430,21 @@
   .rt-in .rt-hd small { font-size: 12px; color: var(--muted); }
   .rt-in { background: var(--sunk); border-style: dashed; }
   .rt-in .rt-chips button, .rt-in .rt-step button { background: var(--surface); }
+  .rt-fig { margin: 8px 0 0; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .rt-fig svg { width: 100%; height: auto; display: block; }
+  .rt-fig .lane { fill: var(--sunk); }
+  .rt-fig .rally { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+  .rt-fig .march { fill: var(--flame-soft); stroke: var(--flame); stroke-width: 1.5; }
+  .rt-fig .tline { stroke: var(--flame-ink); stroke-width: 2.5; stroke-dasharray: 5 4; }
+  .rt-fig .now { stroke: var(--muted); stroke-width: 1.5; }
+  .rt-fig text { font-size: 11px; fill: var(--muted); font-family: inherit; }
+  .rt-fig .lb { font-size: 11px; fill: var(--ink); font-weight: 700; }
+  .rt-fig .tl { font-size: 12px; fill: var(--flame-ink); font-weight: 800; }
+  .rt-fig .rl { fill: var(--accent); font-weight: 700; }
+  .rt-fig .ml { fill: var(--flame-ink); font-weight: 700; }
+  .rt-fig .hit { fill: var(--flame-ink); }
+  .rt-key { display: flex; gap: 12px; justify-content: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .rt-key i { display: inline-block; width: 12px; height: 8px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
   .rt-calc { font-size: 12px; color: var(--muted); }
   .rt-calc b { color: var(--ink); }
   .rt-done { font-size: 12px; color: var(--muted); }
@@ -451,7 +466,7 @@
     .rt { max-width: none; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
     .rt-res { align-content: center; padding: 24px; gap: 12px; }
     .rt-big { font-size: 80px; }
-    .rt-in { padding: 24px; align-content: center; }
+    .rt-in { padding: 24px; align-content: start; }
     .rt-step { grid-template-columns: 48px 1fr 48px; }
   }
 </style>
@@ -470,6 +485,7 @@
       <div class="rt-calc" id="calc"></div>
       <button type="button" class="rt-cp" id="cp">着弾時刻をコピー</button>
       <div class="rt-done" id="done">押した瞬間の時刻がコピーされます。集結主は、この時刻に着弾するように集結を出します。</div>
+      <figure class="rt-fig" id="fig" aria-label="集結の着弾をそろえるイメージ"></figure>
     </section>
     <section class="card rt-in">
       <div class="rt-hd"><span class="tag">設定</span><small>最初に1回合わせれば、次からはそのまま使えます</small></div>
@@ -503,10 +519,31 @@
   const other = () => (st.tz === "UTC" ? "Asia/Tokyo" : "UTC");
   const arrival = () => new Date(Date.now() + (st.march + num("buffer") + num("latest")) * 1000);
   const marchLabel = () => `${st.march / 60}分集結`;
+  // 図：集結主ごとに「集結の待ち時間」＋「行軍」の帯を描き、右端（着弾時刻）でそろえる。長さは目安（実際の比率ではない）
+  function drawFig() {
+    const W = 340, X0 = 62, X1 = 300, lanes = [["遠い人", 1], ["中くらい", .6], ["近い人", .3]];
+    const rallyW = 150, marchMax = 70, y0 = 22, h = 18, gap = 10;
+    const t = fmt(arrival(), st.tz);
+    let g = `<line class="now" x1="${X0}" x2="${X0}" y1="${y0 - 8}" y2="${y0 + lanes.length * (h + gap) - gap + 6}"/><text x="${X0}" y="12" text-anchor="middle">いま</text>`;
+    lanes.forEach(([name, k], i) => {
+      const y = y0 + i * (h + gap), mw = Math.round(marchMax * k), mx = X1 - mw, rx = mx - rallyW;
+      g += `<rect class="lane" x="${X0}" y="${y}" width="${X1 - X0}" height="${h}" rx="6"/>
+        <text class="lb" x="${X0 - 6}" y="${y + 13}" text-anchor="end">${name}</text>
+        <rect class="rally" x="${rx}" y="${y}" width="${rallyW}" height="${h}" rx="6"/>
+        <rect class="march" x="${mx}" y="${y}" width="${mw}" height="${h}" rx="6"/>
+        <circle class="hit" cx="${X1}" cy="${y + h / 2}" r="4"/>`;
+      if (i === 0) g += `<text class="rl" x="${rx + rallyW / 2}" y="${y + 13}" text-anchor="middle">${marchLabel()}</text><text class="ml" x="${mx + mw / 2}" y="${y + 13}" text-anchor="middle">行軍</text>`;
+    });
+    const yb = y0 + lanes.length * (h + gap) - gap;
+    g += `<line class="tline" x1="${X1}" x2="${X1}" y1="${y0 - 10}" y2="${yb + 8}"/><text class="tl" x="${X1}" y="${yb + 22}" text-anchor="middle">${t} 着弾</text>`;
+    $("fig").innerHTML = `<svg viewBox="0 0 ${W} ${yb + 30}" role="img" aria-label="集結主ごとに集結と行軍の長さは違っても、着弾は同じ時刻にそろう図">${g}</svg>
+      <div class="rt-key"><span><i style="background:var(--accent-soft);border:1px solid var(--accent)"></i>集結の待ち</span><span><i style="background:var(--flame-soft);border:1px solid var(--flame)"></i>行軍</span><span>長さはイメージ</span></div>`;
+  }
   function tick() {
     const a = arrival(), now = new Date();
     $("arr").textContent = fmt(a, st.tz);
     $("sub").textContent = `${NAME[other()]} ${fmt(a, other())}　／　いま ${fmt(now, st.tz)}`;
+    drawFig();
     $("calc").innerHTML = `下の設定で計算：<b>${marchLabel()}</b>＋バッファ<b>${num("buffer")}秒</b>＋最遅<b>${num("latest")}秒</b>`;
   }
   function paint() {
