@@ -422,6 +422,16 @@
   .rt-cp { border: 0; border-radius: 999px; padding: 14px 16px; font: inherit; font-size: 16px; font-weight: 700; color: #fff; background: var(--grad-btn, var(--accent)); cursor: pointer; }
   .rt-cp.ok { background: var(--ok); }
   .rt-cp.ng { background: var(--down); }
+  .rt-hd { display: flex; align-items: center; gap: 8px; justify-content: center; }
+  .rt-hd .tag { font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: var(--accent); color: #fff; }
+  .rt-hd b { font-size: 15px; }
+  .rt-in .rt-hd { justify-content: flex-start; }
+  .rt-in .rt-hd .tag { background: var(--muted); }
+  .rt-in .rt-hd small { font-size: 12px; color: var(--muted); }
+  .rt-in { background: var(--sunk); border-style: dashed; }
+  .rt-in .rt-chips button, .rt-in .rt-step button { background: var(--surface); }
+  .rt-calc { font-size: 12px; color: var(--muted); }
+  .rt-calc b { color: var(--ink); }
   .rt-done { font-size: 12px; color: var(--muted); }
   .rt-in { padding: 16px; display: grid; gap: 16px; }
   .rt-row { display: grid; gap: 8px; }
@@ -447,32 +457,34 @@
 </style>
 <main>
   <h1>集結の着弾時刻</h1>
-  <p class="lead">着弾の時刻を出して、チャット用にコピーします。</p>
+  <p class="lead">複数の集結主が同時に着弾する時刻を出して、チャット用にコピーします。</p>
   <div class="rt">
     <section class="card rt-res" aria-live="off">
+      <div class="rt-hd"><span class="tag">結果</span><b>そろえる着弾時刻</b></div>
       <div class="rt-tz" role="group" aria-label="時刻の表示">
         <button type="button" data-tz="UTC" aria-pressed="true">UTC（ゲーム内）</button>
         <button type="button" data-tz="Asia/Tokyo" aria-pressed="false">日本時間</button>
       </div>
-      <div class="rt-lab">いま集結を出すと、着弾は</div>
       <div class="rt-big" id="arr">--:--:--</div>
       <div class="rt-sub" id="sub"></div>
-      <button type="button" class="rt-cp" id="cp">時刻をコピー</button>
-      <div class="rt-done" id="done">集結を出したら、すぐに押してください。押した瞬間の時刻がコピーされます。</div>
+      <div class="rt-calc" id="calc"></div>
+      <button type="button" class="rt-cp" id="cp">着弾時刻をコピー</button>
+      <div class="rt-done" id="done">押した瞬間の時刻がコピーされます。集結主は、この時刻に着弾するように集結を出します。</div>
     </section>
     <section class="card rt-in">
+      <div class="rt-hd"><span class="tag">設定</span><small>最初に1回合わせれば、次からはそのまま使えます</small></div>
       <div class="rt-row"><b>集結時間</b>
         <div class="rt-chips" id="march" role="group" aria-label="集結時間">
           <button type="button" data-s="60">1分</button><button type="button" data-s="120">2分</button><button type="button" data-s="180">3分</button><button type="button" data-s="300">5分</button><button type="button" data-s="900">15分</button>
         </div>
       </div>
-      <div class="rt-row"><b>バッファ<small>余裕を見る秒数</small></b>
+      <div class="rt-row"><b>バッファ<small>集結を出すまでの余裕</small></b>
         <div class="rt-step"><button type="button" data-t="buffer" data-d="-10" aria-label="10秒へらす">−</button><label><input id="buffer" type="number" inputmode="numeric" min="0" value="60">秒</label><button type="button" data-t="buffer" data-d="10" aria-label="10秒ふやす">＋</button></div>
       </div>
-      <div class="rt-row"><b>最遅行軍時間<small>いちばん遅い部隊が着くまでの秒数</small></b>
+      <div class="rt-row"><b>最遅行軍時間<small>集結主のうち、いちばん遠い人の行軍時間</small></b>
         <div class="rt-step"><button type="button" data-t="latest" data-d="-1" aria-label="1秒へらす">−</button><label><input id="latest" type="number" inputmode="numeric" min="0" value="42">秒</label><button type="button" data-t="latest" data-d="1" aria-label="1秒ふやす">＋</button></div>
       </div>
-      <p class="rt-formula">着弾＝いまの時刻＋集結時間＋バッファ＋最遅行軍時間。設定はこの端末に保存されます。</p>
+      <p class="rt-formula">着弾時刻＝いま＋集結時間＋バッファ＋最遅行軍時間。いちばん遠い人に合わせるので、全員が間に合う時刻になります。設定はこの端末に保存されます。</p>
     </section>
   </div>
 </main>
@@ -495,6 +507,7 @@
     const a = arrival(), now = new Date();
     $("arr").textContent = fmt(a, st.tz);
     $("sub").textContent = `${NAME[other()]} ${fmt(a, other())}　／　いま ${fmt(now, st.tz)}`;
+    $("calc").innerHTML = `下の設定で計算：<b>${marchLabel()}</b>＋バッファ<b>${num("buffer")}秒</b>＋最遅<b>${num("latest")}秒</b>`;
   }
   function paint() {
     document.querySelectorAll(".rt-tz button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tz === st.tz));
@@ -515,10 +528,11 @@
     b.classList.remove("ok", "ng"); b.classList.add(ok ? "ok" : "ng");
     b.textContent = ok ? "✓ コピーしました" : "コピーできませんでした";
     $("done").textContent = ok ? `コピーした内容：${text.replace("\n", "　")}（${NAME[st.tz]}）` : "うまくいかないときは、上の時刻を長押ししてコピーしてください。";
-    timer = setTimeout(() => { b.classList.remove("ok", "ng"); b.textContent = "時刻をコピー"; }, 1500);
+    timer = setTimeout(() => { b.classList.remove("ok", "ng"); b.textContent = "着弾時刻をコピー"; }, 1500);
   }
   $("cp").onclick = () => {
-    const text = `${marchLabel()}\n${fmt(arrival(), st.tz)}`;
+    const at = arrival();
+    const text = `${marchLabel()}\n${fmt(at, st.tz)}`;
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => show(true, text), () => show(fallbackCopy(text), text));
     else show(fallbackCopy(text), text);
   };
