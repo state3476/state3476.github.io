@@ -445,6 +445,9 @@
   .rt-fig .hit { fill: var(--flame-ink); }
   .rt-key { display: flex; gap: 12px; justify-content: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
   .rt-key i { display: inline-block; width: 12px; height: 8px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+  .rt-pip { border: 1px solid var(--accent); background: var(--surface); color: var(--accent); border-radius: 999px; padding: 10px 16px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; justify-content: center; }
+  .rt-pip svg { width: 18px; height: 18px; }
+  .rt-pipnote { font-size: 12px; color: var(--muted); }
   .rt-calc { font-size: 12px; color: var(--muted); }
   .rt-calc b { color: var(--ink); }
   .rt-done { font-size: 12px; color: var(--muted); }
@@ -485,6 +488,8 @@
       <div class="rt-calc" id="calc"></div>
       <button type="button" class="rt-cp" id="cp">着弾時刻をコピー</button>
       <div class="rt-done" id="done">押した瞬間の時刻がコピーされます。集結主は、この時刻に着弾するように集結を出します。</div>
+      <button type="button" class="rt-pip" id="pip" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="15" rx="2"/><rect x="12" y="11" width="8" height="6" rx="1" fill="currentColor"/></svg>小窓で出す（ゲームの上に浮かべる）</button>
+      <div class="rt-pipnote" id="pipnote" hidden></div>
       <figure class="rt-fig" id="fig" aria-label="集結の着弾をそろえるイメージ"></figure>
     </section>
     <section class="card rt-in">
@@ -573,8 +578,84 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => show(true, text), () => show(fallbackCopy(text), text));
     else show(fallbackCopy(text), text);
   };
+
+  // ---- 小窓（ピクチャー・イン・ピクチャー） ----
+  // PC の Chrome・Edge：Document PiP で、時刻とコピーのボタンを小窓に出す。
+  // Android の Chrome など：canvas に時刻を描いて動画にし、video の PiP で出す（ボタンは押せない）。
+  // iPhone・iPad：canvas から作った動画が映らない不具合があるので出さない。
+  const isiOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const canDocPip = "documentPictureInPicture" in window;
+  const canVideoPip = !isiOS && document.pictureInPictureEnabled && "captureStream" in HTMLCanvasElement.prototype;
+  let pipWin = null, pipEls = null, cvs = null, vid = null;
+  function paintPip() {
+    const at = arrival();
+    if (pipWin && pipEls) {
+      pipEls.time.textContent = fmt(at, st.tz);
+      pipEls.sub.textContent = `${marchLabel()}　${NAME[other()]} ${fmt(at, other())}`;
+      pipEls.tz.textContent = NAME[st.tz];
+    }
+    if (cvs) {
+      const c = cvs.getContext("2d"), W = cvs.width, H = cvs.height;
+      c.fillStyle = "#F3F4FB"; c.fillRect(0, 0, W, H);
+      c.fillStyle = "#4F63C2"; c.fillRect(0, 0, W, 8);
+      c.fillStyle = "#62668A"; c.font = "bold 26px sans-serif"; c.textAlign = "center";
+      c.fillText(`そろえる着弾時刻（${NAME[st.tz]}）`, W / 2, 58);
+      c.fillStyle = "#2A2D4A"; c.font = "bold 112px sans-serif";
+      c.fillText(fmt(at, st.tz), W / 2, 180);
+      c.fillStyle = "#A2492A"; c.font = "bold 28px sans-serif";
+      c.fillText(`${marchLabel()}　${NAME[other()]} ${fmt(at, other())}`, W / 2, 232);
+    }
+  }
+  async function openDocPip() {
+    if (pipWin) { pipWin.focus(); return; }
+    pipWin = await documentPictureInPicture.requestWindow({ width: 300, height: 210 });
+    const d = pipWin.document;
+    document.querySelectorAll('style, link[rel="stylesheet"]').forEach(n => d.head.append(n.cloneNode(true)));
+    const ex = d.createElement("style");
+    ex.textContent = `body{margin:0;background:var(--bg);font-family:"M PLUS 1p",sans-serif;display:grid;place-items:center;height:100vh}
+      .pw{display:grid;gap:6px;text-align:center;padding:12px;width:100%;box-sizing:border-box}
+      .pl{font-size:12px;color:var(--muted)} .pt{font-family:"Barlow Condensed",sans-serif;font-size:56px;font-weight:700;line-height:1;color:var(--ink)}
+      .ps{font-size:12px;color:var(--flame-ink);font-weight:700}
+      .pb{border:0;border-radius:999px;padding:10px;font:inherit;font-weight:700;color:#fff;background:var(--accent);cursor:pointer}
+      .pb.ok{background:var(--ok)} .pb.ng{background:var(--down)}`;
+    d.head.append(ex);
+    d.body.innerHTML = `<div class="pw"><div class="pl">そろえる着弾時刻（<span id="tz"></span>）</div><div class="pt" id="t">--:--:--</div><div class="ps" id="s"></div><button class="pb" id="c">着弾時刻をコピー</button></div>`;
+    pipEls = { time: d.getElementById("t"), sub: d.getElementById("s"), tz: d.getElementById("tz") };
+    const btn = d.getElementById("c");
+    btn.onclick = () => {
+      const text = `${marchLabel()}\n${fmt(arrival(), st.tz)}`;
+      const done = ok => { btn.classList.add(ok ? "ok" : "ng"); btn.textContent = ok ? "✓ コピーしました" : "コピーできませんでした"; setTimeout(() => { btn.classList.remove("ok", "ng"); btn.textContent = "着弾時刻をコピー"; }, 1500); show(ok, text); };
+      pipWin.navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
+    };
+    pipWin.addEventListener("pagehide", () => { pipWin = null; pipEls = null; });
+    paintPip();
+  }
+  async function openVideoPip() {
+    if (!cvs) {
+      cvs = document.createElement("canvas"); cvs.width = 640; cvs.height = 260; paintPip();
+      vid = document.createElement("video"); vid.muted = true; vid.playsInline = true;
+      vid.srcObject = cvs.captureStream(2);
+      vid.style.cssText = "position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0";
+      document.body.append(vid);
+      await vid.play();
+      if (vid.readyState < 1) await new Promise(r => vid.addEventListener("loadedmetadata", r, { once: true }));
+    }
+    if (document.pictureInPictureElement) { await document.exitPictureInPicture(); return; }
+    await vid.requestPictureInPicture();
+  }
+  if (canDocPip || canVideoPip) {
+    $("pip").hidden = false;
+    $("pipnote").hidden = false;
+    $("pipnote").textContent = canDocPip
+      ? "小窓はほかのアプリの上に浮かびます。小窓の中でもコピーできます。"
+      : "小窓には時刻だけが出ます（小窓の中のボタンは押せません）。";
+    $("pip").onclick = async () => {
+      try { canDocPip ? await openDocPip() : await openVideoPip(); }
+      catch (e) { console.error(e); $("pipnote").textContent = "この端末・ブラウザでは小窓を開けませんでした。"; }
+    };
+  }
   paint();
-  setInterval(tick, 1000);
+  setInterval(() => { tick(); paintPip(); }, 1000);
 })();
 </script>
 <footer>非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。</footer>
