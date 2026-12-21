@@ -356,7 +356,7 @@
         <a href="../#/">勢力図</a>
         <a href="../#/ranking">ランキング</a>
         <a href="../#/events">日程</a>
-        <a href="../dragon/">霜竜の覇者</a>
+        <a href="../wars/">王国間の戦い</a>
         <a href="./" aria-current="page">執政官バフ</a>
         <a href="../#/migration">移民</a>
         <a href="../#/rules">ルール</a>
@@ -369,14 +369,14 @@
 <script>
 // メニュー：ボタンで開閉、項目に絵を付ける（2026-12-19）
 (() => {
-  const P = { map: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>', crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  const P = { vs: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', map: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>', crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
     cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>', flame: '<path d="M12 3c1 4 6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
     shield: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>', move: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
     book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>', tool: '<path d="M14.5 6.5a4 4 0 0 0 5 5L13 18l-3 3-4-4 3-3 6.5-6.5a4 4 0 0 0-1-1z"/>',
     home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3.3-6 6.5-6s6 2 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.3 1.6 4.6 4.5"/>',
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
     link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>' };
-  const KEY = [["勢力図", "map"], ["ランキング", "crown"], ["日程", "cal"], ["霜竜", "flame"], ["執政官", "shield"], ["移民", "move"], ["ルール", "book"], ["ツール", "tool"],
+  const KEY = [["王国間", "vs"], ["勢力図", "map"], ["ランキング", "crown"], ["日程", "cal"], ["霜竜", "flame"], ["執政官", "shield"], ["移民", "move"], ["ルール", "book"], ["ツール", "tool"],
     ["ホーム", "home"], ["名簿", "people"], ["編成", "flag"], ["攻略", "star"]];
   const nav = document.getElementById("tabs"), menu = document.getElementById("menu"), btn = document.getElementById("menubtn"), dim = document.getElementById("menudim");
   const deco = () => nav.querySelectorAll("a").forEach(a => {
@@ -731,6 +731,6 @@ document.querySelectorAll("#wkTabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".wk").forEach(w => w.hidden = w.dataset.w !== b.dataset.w);
 });
 </script>
-<footer>非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。</footer>
+<footer>非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。　<a href="../#/sitemap">サイトマップ</a></footer>
 </body>
 </html>
