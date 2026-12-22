@@ -391,6 +391,8 @@ function renderSite() {
         <div><label>同盟のタグ</label><input type="text" data-path="president.alliance" value="${esc(doc.president?.alliance || "")}"></div>
       </div>
       <div><label>確かめた日（例 2026-12-22）</label><input type="text" data-path="president.checked" value="${esc(doc.president?.checked || "")}"></div>
+      <div><label>執政官からのひとこと（ホームに吹き出しで出ます。空なら出ません。執政官本人の言葉だけを入れてください）</label><textarea data-path="president.comment">${esc(doc.president?.comment || "")}</textarea></div>
+      <div><label>ひとことの日付（例 2026-12-22）</label><input type="text" data-path="president.comment_date" value="${esc(doc.president?.comment_date || "")}"></div>
     </section>
     <h2>メニューのリンク <span class="dim">URL が空のものは表示されません</span></h2>
     <div class="items">${links.map((l, i) => `

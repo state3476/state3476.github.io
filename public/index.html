@@ -543,13 +543,22 @@
   .words dt { font-weight: 800; font-size: 14px; }
   .words dd { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
   /* 執政官 */
-  a.pres { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; margin: 0 0 24px; color: var(--ink); text-decoration: none; border: 1px solid #F1D58A; background: linear-gradient(180deg, #FFF8E3, var(--surface)); }
-  a.pres:hover { text-decoration: none; box-shadow: 0 0 0 2px #F1D58A; }
-  .pres .pi { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #FFF0C2; color: #B9851C; }
-  .pres .pi svg { width: 24px; height: 24px; }
+  .pres { padding: 16px; margin: 0 0 24px; border: 1px solid #F1D58A; background: linear-gradient(180deg, #FFF8E3, var(--surface) 80%); }
+  .pres .ph { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; }
+  .pres .pav { position: relative; width: 64px; height: 64px; }
+  .pres .pav .av { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; position: relative; overflow: hidden; font-family: var(--font-round); font-weight: 800; font-size: 26px; color: var(--ink); box-shadow: 0 0 0 3px #F1D58A; }
+  .pres .pav .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pres .pcr { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 28px; height: 22px; display: grid; place-items: center; color: #B9851C; }
+  .pres .pcr svg { width: 26px; height: 26px; fill: #E7B43F; stroke: #B9851C; }
   .pres small { display: block; font-size: 12px; color: var(--muted); }
   .pres b { font-size: 18px; font-family: var(--font-round); overflow-wrap: anywhere; }
-  .pres .pm { font-size: 12px; text-align: right; line-height: 1.6; }
+  .pres .pm { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .pres .pl { font-size: 13px; font-weight: 700; white-space: nowrap; align-self: start; }
+  .pres .pc { position: relative; margin: 14px 0 0; padding: 12px 16px; background: var(--surface); border: 1px solid #F1D58A; border-radius: 14px; }
+  .pres .pc::before { content: ""; position: absolute; top: -8px; left: 26px; width: 14px; height: 14px; background: var(--surface); border-left: 1px solid #F1D58A; border-top: 1px solid #F1D58A; transform: rotate(45deg); }
+  .pres .pc p { margin: 0; font-size: 15px; line-height: 1.8; }
+  .pres .pc cite { display: block; margin-top: 4px; font-size: 12px; font-style: normal; color: var(--muted); text-align: right; }
+  @media (max-width: 560px) { .pres .ph { grid-template-columns: 56px 1fr; } .pres .pav, .pres .pav .av { width: 56px; height: 56px; } .pres .pl { grid-column: 1 / -1; justify-self: end; } }
   .pres-dd { font-size: 16px !important; font-weight: 700; overflow-wrap: anywhere; }
   /* SvS 対戦（相手との比較） */
   .vshead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 16px 20px; margin-bottom: 16px; text-align: center; }
@@ -792,7 +801,7 @@ async function viewPower() {
       ${stat("総戦力", jp(s.power))}
       ${stat("7日の戦力増", jp(s.power_gain_7d))}
       ${stat("全王国中の戦力順位", s.power_rank ? int(s.power_rank) + "位" : "–")}
-      ${(p => p ? `<div><dt>執政官</dt><dd class="pres-dd">${esc(p.name)}${p.tag ? ` <a class="tag" href="#/alliance/${encodeURIComponent(p.tag)}">[${esc(p.tag)}]</a>` : ""}</dd></div>` : "")(presidentOf(site, d))}
+      ${(p => p ? `<div><dt>執政官</dt><dd class="pres-dd">${esc(p.name)}${p.tag ? ` <a class="tag" href="#/alliance/${encodeURIComponent(p.tag)}">[${esc(p.tag)}]</a>` : ""}</dd></div>` : "")(presidentOf(site, d, await load("data/president.json")))}
     </dl>`;
 
   // 箱主の目安：同盟ごとに地底探検の最上位の人
@@ -1313,16 +1322,26 @@ function setNav(page) {
 }
 
 // ---------- 執政官（自動で取れたもの → サイト設定の手入力） ----------
-function presidentOf(site, d) {
+function presidentOf(site, d, pj) {
   const a = d?.state?.president, m = site?.president;
-  if (a?.name) return { name: a.name, tag: a.alliance || "", when: d.updated_at ? ago(d.updated_at) : "", src: "Whiteout Stats" };
-  if (m?.name) return { name: m.name, tag: m.alliance || "", when: m.checked ? md(m.checked).text : "", src: "手入力" };
-  return null;
+  let p = null;
+  if (a?.name) p = { name: a.name, tag: a.alliance || "", when: d.updated_at ? ago(d.updated_at) : "", src: "Whiteout Stats" };
+  else if (m?.name) p = { name: m.name, tag: m.alliance || "", when: m.checked ? md(m.checked).text : "", src: "手入力" };
+  if (!p) return null;
+  if (pj?.name === p.name) Object.assign(p, { avatar: pj.avatar, uid: pj.uid, power: pj.power, fl: pj.furnace_level, tag: p.tag || pj.alliance || "" });
+  if (m?.comment && (!m.name || m.name === p.name)) Object.assign(p, { comment: m.comment, cdate: m.comment_date || "" });
+  return p;
 }
 const CROWN_I = '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>';
 function presidentHtml(p) {
   if (!p) return "";
-  return `<a class="pres card" href="officials/"><span class="pi">${SVG(CROWN_I)}</span><span class="pw"><small>王国 3476 の執政官</small><b>${esc(p.name)}</b>${p.tag ? ` <span class="tag">[${esc(p.tag)}]</span>` : ""}</span><span class="pm dim">${p.when ? esc(p.when) + " 時点" : ""}<br>官職とバフ →</span></a>`;
+  const meta = [p.power ? `戦力 ${jp(p.power)}` : "", p.fl ? `溶鉱炉 ${furnaceLabel(p.fl)}` : "", p.when ? `${p.when} 時点` : ""].filter(Boolean).join("・");
+  return `<section class="pres card">
+    <div class="ph"><span class="pav">${avatar(p.name, p.uid ?? p.name, p.avatar)}<span class="pcr">${SVG(CROWN_I)}</span></span>
+      <div class="pw"><small>王国 3476 の執政官</small><b>${esc(p.name)}</b>${p.tag ? ` <a class="tag" href="#/alliance/${encodeURIComponent(p.tag)}">[${esc(p.tag)}]</a>` : ""}${meta ? `<span class="pm">${esc(meta)}</span>` : ""}</div>
+      <a class="pl" href="officials/">官職とバフ →</a></div>
+    ${p.comment ? `<blockquote class="pc"><p>${esc(p.comment).replace(/\n/g, "<br>")}</p>${p.cdate ? `<cite>${esc(md(p.cdate).text)}</cite>` : ""}</blockquote>` : ""}
+  </section>`;
 }
 
 // ---------- 日付の小さな関数 ----------
@@ -1413,7 +1432,7 @@ const tagHtml = t => t ? `<a class="tag" href="#/alliance/${encodeURIComponent(t
 // ---------- ホーム（今週） ----------
 const BIG = ["svs", "dragon", "castle", "fortress", "foundry", "canyon"];
 async function viewHome() {
-  const [ev, hist, mig, site, d] = await Promise.all([load("content/events.json"), load("data/history.json"), load("data/migration.json"), load("content/site.json"), load("data/state.json")]);
+  const [ev, hist, mig, site, d, pj] = await Promise.all([load("content/events.json"), load("data/history.json"), load("data/migration.json"), load("content/site.json"), load("data/state.json"), load("data/president.json")]);
   const t = todayJst(), now = Date.now(), td = md(t);
   const kinds = ev?.kinds || {};
   const plan = svsPlan(ev);
@@ -1473,7 +1492,7 @@ async function viewHome() {
   app.innerHTML = `
     <h1>今週の <span class="num">${esc(site?.kid ?? 3476)}</span></h1>
     <p class="lead">${td.text}（${td.wd}）。次の大きな予定と、今日やることをまとめています。</p>
-    ${presidentHtml(presidentOf(site, d))}
+    ${presidentHtml(presidentOf(site, d, pj))}
     <div class="wk">
       <div>${nb || `<div class="note">大きな予定はまだ日程に入っていません。</div>`}
         ${soon.length ? `<h3 class="soonh">この先の予定</h3><ul class="soon">${soon.map(e => `<li><span class="num">${md(e.start).text}</span><span class="dim">（${md(e.start).wd}）</span><span class="kind ${esc(e.kind)}">${esc(kinds[e.kind] || e.kind)}</span><span>${esc(e.title)}</span></li>`).join("")}</ul><a class="more-l" href="#/events">日程をすべて見る →</a>` : ""}</div>

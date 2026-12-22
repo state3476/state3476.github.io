@@ -314,6 +314,23 @@ try {
   await writeJSON(path.join(DATA, "alliances", "index.json"), { updated_at: now, alliances: index });
   log.push(`同盟の名簿: ${index.length} 件`);
   // 2-a) 名簿に載った人の記録（移民・同盟の移動を見つけるため。失敗しても続ける）
+  // 2-c) 執政官のアイコン・戦力（2026-12-22 追加。1回）。名前は自動で取れたもの → サイト設定の手入力。名簿から同じ名前の人を探す
+  try {
+    let site = null;
+    try { site = JSON.parse(await fs.readFile(path.join(ROOT, "public", "content", "site.json"), "utf8")); } catch {}
+    const name = state.president?.name || site?.president?.name;
+    if (name) {
+      const m = allMembers.find((x) => x.nick_name === name);
+      const uid = state.president?.uid ?? m?.uid ?? null;
+      const r = uid != null ? await api(`/players/${encodeURIComponent(uid)}?id_type=uid&include=base`) : null;
+      const pl = r?.player ?? null;
+      await writeJSON(path.join(DATA, "president.json"), {
+        updated_at: now, name, uid, alliance: pl?.alliance?.abbr ?? m?.abbr ?? null,
+        avatar: pl?.avatar_url ?? findAvatar(pl) ?? null, power: pl?.power ?? m?.power ?? null, furnace_level: pl?.furnace_level ?? m?.furnace_level ?? null,
+      });
+      log.push(`執政官: ${name}（${uid != null ? "名簿で見つかった" : "名簿に見つからない"}）`);
+    }
+  } catch (e) { if (e instanceof BudgetExhausted) throw e; console.error(e); log.push(`執政官: 取得に失敗（${e.message}）`); }
   try { await updatePeople(allMembers, index.length === tops.filter((a) => a.abbr).length); }
   catch (e) { console.error(e); log.push(`名簿の記録: 失敗（${e.message}）`); }
 
