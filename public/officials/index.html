@@ -737,5 +737,71 @@ document.querySelectorAll("#wkTabs button").forEach(b => b.onclick = () => {
 });
 </script>
 <footer>非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。　<a href="../#/tools">ツール</a>　<a href="../#/sitemap">サイトマップ</a></footer>
+<style>
+  /* ===== ぴよ：場面に合わせて出す（2026-12-22。1画面に2回まで：場面の1回＋ページの下） ===== */
+  .piyo-pop { position: absolute; z-index: 2; display: flex; align-items: flex-end; gap: 2px; pointer-events: none; }
+  .piyo-pop svg { width: 44px; height: 44px; flex: none; transform-origin: 50% 90%; animation: piyo-sway 3.6s ease-in-out infinite; }
+  .piyo-pop b { order: -1; margin-bottom: 30px; padding: 2px 8px; border-radius: 10px 10px 2px 10px; background: #FFFFFF; border: 1px solid #F7C9B5; color: #A2492A; font-size: 11px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px rgba(14,58,134,.12); }
+  .piyo-pop.at-tr { top: -22px; right: 6px; }
+  .piyo-pop.at-side { top: 4px; right: -44px; }
+  .piyo-foot { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 8px; font-family: var(--font-round); font-weight: 700; font-size: 13px; color: #3F74B5; }
+  .piyo-foot svg { width: 36px; height: 36px; animation: piyo-sway 4s ease-in-out infinite; transform-origin: 50% 90%; }
+  @keyframes piyo-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  @media (prefers-reduced-motion: reduce) { .piyo-pop svg, .piyo-foot svg { animation: none; } }
+</style>
+<script>
+// ぴよ：場面（TPO）に合わせて出す。表情・季節の小物つき（2026-12-22）
+(() => {
+  const BODY = '<path d="M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z" fill="#F08A3C"/><ellipse cx="40" cy="124" rx="14" ry="23" transform="rotate(-22 40 124)" fill="#FFC93A"/><ellipse cx="160" cy="124" rx="14" ry="23" transform="rotate(22 160 124)" fill="#FFC93A"/><ellipse cx="100" cy="112" rx="66" ry="64" fill="#FFD95A"/><ellipse cx="100" cy="134" rx="42" ry="34" fill="#FFE68C"/><path d="M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z" fill="#8FD3C7"/><ellipse cx="64" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="136" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/>';
+  const FACE = {
+    normal: '<ellipse cx="78" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><ellipse cx="122" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><circle cx="80" cy="101" r="2.3" fill="#FFF"/><circle cx="124" cy="101" r="2.3" fill="#FFF"/><path d="M91 116 L109 116 L100 127 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/>',
+    smile: '<path d="M70 106 q8 -10 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M114 106 q8 -10 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M90 115 L110 115 L100 124 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/><path d="M93 125 L107 125 L100 131 Z" fill="#E07F22"/>',
+    surprised: '<circle cx="78" cy="104" r="9" fill="#3A2A22"/><circle cx="122" cy="104" r="9" fill="#3A2A22"/><circle cx="81" cy="100" r="3" fill="#FFF"/><circle cx="125" cy="100" r="3" fill="#FFF"/><ellipse cx="100" cy="123" rx="8" ry="9" fill="#F2A03D"/><ellipse cx="100" cy="124" rx="4" ry="5" fill="#C8641E"/>',
+    sleepy: '<path d="M70 104 q8 6 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M114 104 q8 6 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M92 117 L108 117 L100 126 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/><path d="M146 54 L158 54 L146 66 L158 66" stroke="#7F96AC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+  };
+  // 季節の小物（日本時間の日付で切り替え）
+  const jst = new Date(Date.now() + 9 * 3600e3), md = (jst.getUTCMonth() + 1) * 100 + jst.getUTCDate(), hour = jst.getUTCHours();
+  const SEASON = md >= 1220 && md <= 1225
+    ? '<path d="M112 58 L150 66 L156 24 Z" fill="#D2463A"/><ellipse cx="131" cy="62" rx="22" ry="7" transform="rotate(12 131 62)" fill="#FFFFFF" stroke="#E6E9EE" stroke-width="2"/><circle cx="156" cy="23" r="7" fill="#FFFFFF" stroke="#E6E9EE" stroke-width="2"/>'
+    : md >= 101 && md <= 107
+    ? '<path d="M100 158 C84 144 70 150 76 162 C80 170 92 166 100 158 Z" fill="#D2463A"/><path d="M100 158 C116 144 130 150 124 162 C120 170 108 166 100 158 Z" fill="#FFFFFF" stroke="#E6C9C5" stroke-width="2"/><circle cx="100" cy="158" r="6" fill="#E5B92E"/>'
+    : '';
+  const piyo = face => `<svg viewBox="20 10 160 170" aria-hidden="true">${BODY}${FACE[face] || FACE.normal}${SEASON}</svg>`;
+  // ロゴの横のぴよにも季節の小物
+  if (SEASON) document.querySelectorAll("svg.piyo").forEach(s => s.insertAdjacentHTML("beforeend", SEASON));
+  // ページのいちばん下
+  const foot = document.querySelector("footer");
+  if (foot && !foot.querySelector(".piyo-foot")) foot.insertAdjacentHTML("afterbegin", `<span class="piyo-foot">${piyo(hour < 6 ? "sleepy" : "normal")}${hour < 6 ? "おやすみなさい。また来てね" : "また来てね"}</span>`);
+  // 場面の1回（上から順に、最初に見つかった1か所だけ）
+  const SCENES = [
+    [".pod.p1 .who", "smile", "おめでとう！", "at-side"],
+    [".guide section.conclusion", "normal", "迷ったらこれ", "at-tr"],
+    [".ev.now", "surprised", "開催中！", "at-tr"],
+    ["#nowCd", "surprised", "もうすぐ！", "at-tr"],
+    ["main .cd", "surprised", "もうすぐ！", "at-tr"]
+  ];
+  const main = document.querySelector("main");
+  const place = () => {
+    if (!main || main.querySelector(".piyo-pop")) return;
+    for (let [sel, face, say, at] of SCENES) {
+      let el = main.querySelector(sel);
+      if (!el) continue;
+      if (sel === "#nowCd" || sel === "main .cd") {
+        // カウントダウンは中身で言い分ける。戦後・終了後は出さない
+        const t = el.textContent + (el.parentElement.textContent || "");
+        if (/回復|終了|おわり/.test(el.parentElement.textContent)) continue;
+        if (/開催中/.test(el.textContent)) say = "開催中！";
+        else if (/\d+日/.test(el.textContent)) say = "準備しよう！";
+        el = el.parentElement;
+      }
+      if (getComputedStyle(el).position === "static") el.style.position = "relative";
+      el.insertAdjacentHTML("beforeend", `<span class="piyo-pop ${at}">${piyo(face)}<b>${say}</b></span>`);
+      return;
+    }
+  };
+  place();
+  if (main) new MutationObserver(place).observe(main, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
