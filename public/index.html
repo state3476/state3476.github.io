@@ -401,6 +401,123 @@
     nav.tabs a[aria-current=page] { background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; box-shadow: 0 0 0 4px rgba(91,111,208,.18); }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  /* ---------- 2026-12-22 グロナビ5つ・上のタブ・今週・SvS の準備・戦績・はじめての人へ ---------- */
+  .subnav { max-width: 1100px; margin: 0 auto; padding: 16px 24px 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .subnav::-webkit-scrollbar { display: none; }
+  .subnav[hidden] { display: none; }
+  .subnav a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .subnav a:hover { border-color: var(--accent); text-decoration: none; }
+  .subnav a[aria-current=page] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .subnav:not([hidden]) + main { padding-top: 12px; }
+  @media (max-width: 560px) { .subnav { padding: 12px 16px 0; } }
+  body[data-page="prep"] { --band-img: url("/img/band/events.webp"); }
+  body[data-page="record"] { --band-img: url("/img/band/ranking.webp"); }
+  body[data-page="start"] { --band-img: url("/img/band/migration.webp"); }
+  body[data-page="prep"] main > h1:first-child::after, body[data-page="record"] main > h1:first-child::after, body[data-page="start"] main > h1:first-child::after { border-radius: 50%; box-shadow: 0 0 0 2px #9ED8FF, 0 0 14px rgba(158,216,255,.75); filter: none; }
+  a.gob { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 14px; background: var(--grad-btn); color: #FFFFFF; font-weight: 700; font-size: 14px; box-shadow: var(--halo); text-decoration: none; }
+  a.gob:hover { filter: brightness(1.06); text-decoration: none; }
+  a.more-l { display: inline-block; margin-top: 4px; font-size: 13px; font-weight: 700; }
+  main section > h2:first-child { margin-top: 0; }
+  /* 今週 */
+  .wk { display: grid; gap: 24px; }
+  @media (min-width: 860px) { .wk { grid-template-columns: 1fr 1.25fr; align-items: start; } }
+  .nextbig { padding: 20px; border: 2px solid var(--flame); border-radius: var(--r-lg); background: linear-gradient(180deg, var(--flame-soft), var(--surface) 70%); display: grid; gap: 4px; justify-items: start; }
+  .nextbig p { margin: 0; }
+  .nextbig .lbl { font-family: var(--font-round); font-weight: 800; font-size: 16px; margin-top: 8px; }
+  .nextbig .cd { font-family: "Barlow Condensed", var(--font-round), sans-serif; font-size: 48px; font-weight: 700; line-height: 1.05; color: var(--flame-ink); }
+  .nextbig .sub { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .todo li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+  .todo li.hot { border: 2px solid var(--accent); }
+  .todo .ti, .sday .ti { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+  .todo .ti svg, .sday .ti svg { width: 22px; height: 22px; }
+  .todo b { display: block; font-size: 15px; line-height: 1.5; }
+  .todo p { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .uses { display: inline-flex; flex-wrap: wrap; gap: 4px 6px; }
+  .uses span { font-size: 12px; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: var(--mint-soft); color: var(--mint-ink); white-space: nowrap; }
+  .gtop { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .gtop li { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .gtop .gn { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--accent-soft); color: var(--accent); }
+  .gtop li:first-child .gn { background: #FFF4D6; color: #9A6B00; }
+  .gtop .gw { min-width: 0; overflow-wrap: anywhere; }
+  .gtop .gw small { display: block; font-size: 12px; color: var(--muted); }
+  .gtop .gd { font-weight: 800; font-size: 17px; color: var(--ok); white-space: nowrap; }
+  .stats div > .dim { display: block; margin-top: 2px; }
+  .soonh { margin: 20px 0 8px; font-family: var(--font-round); font-size: 15px; }
+  .soon { list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 6px; }
+  .soon li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 13px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .soon li > .num { font-weight: 700; font-size: 15px; }
+  .soon .kind { margin-right: 2px; }
+  .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 24px; }
+  .quick a { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .quick a:hover { border-color: var(--accent); text-decoration: none; }
+  .quick svg { width: 20px; height: 20px; color: var(--accent); flex: none; }
+  /* SvS の準備 */
+  .svshead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding: 16px 20px; margin-bottom: 16px; }
+  .svshead > div { display: grid; gap: 2px; }
+  .svshead b { font-size: 16px; }
+  .svshead .cdb b { font-family: "Barlow Condensed", var(--font-round), sans-serif; font-size: 34px; line-height: 1; color: var(--flame-ink); }
+  .flowline { display: flex; align-items: center; gap: 4px; margin: 0 0 16px; overflow-x: auto; }
+  .flowline span { flex: 1 0 auto; text-align: center; padding: 6px 10px; border-radius: 999px; background: var(--sunk); font-size: 13px; font-weight: 700; color: var(--muted); position: relative; }
+  .flowline span + span::before { content: "›"; position: absolute; left: -7px; top: 50%; transform: translateY(-52%); color: var(--muted); font-weight: 400; }
+  .flowline .st { background: var(--mint-soft); color: var(--mint-ink); }
+  .flowline .bt { background: var(--flame-soft); color: var(--flame-ink); }
+  .flowline .now { background: var(--grad-btn); color: #FFFFFF; }
+  .flowline .done { opacity: .5; }
+  .svsdays { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .sday { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .sday.now { border: 2px solid var(--flame); box-shadow: 0 0 0 4px var(--flame-soft); }
+  .sday.done { opacity: .55; }
+  .sday .sh { display: flex; gap: 10px; align-items: center; }
+  .sday .sh > div { flex: 1; min-width: 0; }
+  .sday { position: relative; }
+  .sday .live { position: absolute; top: -11px; right: 12px; margin: 0; }
+  .sday .dn { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .sday h3 { margin: 0; font-family: var(--font-round); font-size: 16px; line-height: 1.4; }
+  .sday p { margin: 0; font-size: 13px; line-height: 1.7; }
+  .sday .pts { color: var(--muted); font-size: 12px; }
+  .sday .tip { background: var(--sunk); border-radius: 10px; padding: 8px 10px; }
+  .sday .eve b, .sday .bf b { display: block; font-size: 12px; color: var(--muted); }
+  .sday .bf { margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .stock { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .stock label { display: flex; gap: 10px; align-items: center; padding: 10px 14px; cursor: pointer; }
+  .stock input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+  .stock b { display: block; font-size: 14px; }
+  .stock small { font-size: 12px; color: var(--muted); }
+  .stock label:has(input:checked) { border-color: var(--mint); background: var(--mint-soft); }
+  details.srcbox { margin: 32px 0 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+  details.srcbox summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-round); font-weight: 700; font-size: 15px; color: var(--accent); }
+  details.srcbox summary::-webkit-details-marker { display: none; }
+  details.srcbox summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+  details.srcbox[open] summary::before { transform: rotate(45deg); }
+  details.srcbox ul { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+  /* 戦績・伸びた人 */
+  .rec { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .rec li { display: grid; grid-template-columns: 4em 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; }
+  .rec .when { font-family: "Barlow Condensed", sans-serif; font-size: 22px; font-weight: 700; }
+  .rec p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .rec .res { font-weight: 800; padding: 4px 14px; border-radius: 999px; background: var(--sunk); white-space: nowrap; }
+  .rec .res.ok { background: var(--mint-soft); color: var(--mint-ink); }
+  .rec .res.ng { background: #FBE7E4; color: var(--down); }
+  .grid2 { display: grid; gap: 12px; }
+  @media (min-width: 860px) { .grid2 { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .gcol { padding: 16px; }
+  .gcol h3 { margin: 0 0 8px; font-family: var(--font-round); font-size: 15px; }
+  .gcol h3:not(:first-child) { margin-top: 16px; }
+  .fresh { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+  .fresh span { padding: 4px 10px; border-radius: 10px; background: var(--sunk); font-size: 13px; }
+  .fresh small { color: var(--muted); }
+  /* はじめての人へ */
+  .startsteps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .startsteps > li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; padding: 16px; align-items: start; }
+  .startsteps .no { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--grad-btn); color: #FFFFFF; font-weight: 800; font-size: 18px; }
+  .startsteps b { font-size: 16px; font-family: var(--font-round); }
+  .startsteps p { margin: 4px 0 8px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .rlist.mini { margin: 0 0 8px; gap: 4px; font-size: 13px; }
+  .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin: 0; }
+  .words div { padding: 12px 16px; }
+  .words dt { font-weight: 800; font-size: 14px; }
+  .words dd { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
 </style>
 </head>
 <body>
@@ -414,14 +531,11 @@
   </div>
   <div class="menu" id="menu" hidden>
     <nav class="tabs" id="tabs">
-        <a href="#/">勢力図</a>
-        <a href="#/ranking">ランキング</a>
-        <a href="#/events">日程</a>
-        <a href="wars/">王国間の戦い</a>
-        <a href="officials/">執政官バフ</a>
-        <a href="#/migration">移民</a>
-        <a href="#/rules">ルール</a>
-        <a href="#/tools">ツール</a>
+        <a href="#/">ホーム</a>
+        <a href="#/prep">備える</a>
+        <a href="wars/">戦う</a>
+        <a href="#/power">王国</a>
+        <a href="#/start">はじめての人へ</a>
       </nav>
     <span class="updated" id="updated"></span>
   </div>
@@ -430,14 +544,14 @@
 <script>
 // メニュー：ボタンで開閉、項目に絵を付ける（2026-12-19）
 (() => {
-  const P = { vs: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', map: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>', crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  const P = { pack: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', sprout: '<path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 10c0-4 3-6 8-6 0 4-3 6-8 6z"/>', vs: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', map: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>', crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
     cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>', flame: '<path d="M12 3c1 4 6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
     shield: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>', move: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
     book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>', tool: '<path d="M14.5 6.5a4 4 0 0 0 5 5L13 18l-3 3-4-4 3-3 6.5-6.5a4 4 0 0 0-1-1z"/>',
     home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3.3-6 6.5-6s6 2 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.3 1.6 4.6 4.5"/>',
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
     link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>' };
-  const KEY = [["王国間", "vs"], ["勢力図", "map"], ["ランキング", "crown"], ["日程", "cal"], ["霜竜", "flame"], ["執政官", "shield"], ["移民", "move"], ["ルール", "book"], ["ツール", "tool"],
+  const KEY = [["ホーム", "home"], ["備える", "pack"], ["戦う", "vs"], ["王国", "map"], ["はじめて", "sprout"], ["王国間", "vs"], ["勢力図", "map"], ["ランキング", "crown"], ["日程", "cal"], ["霜竜", "flame"], ["執政官", "shield"], ["移民", "move"], ["ルール", "book"], ["ツール", "tool"],
     ["ホーム", "home"], ["名簿", "people"], ["編成", "flag"], ["攻略", "star"]];
   const nav = document.getElementById("tabs"), menu = document.getElementById("menu"), btn = document.getElementById("menubtn"), dim = document.getElementById("menudim");
   const deco = () => nav.querySelectorAll("a").forEach(a => {
@@ -469,8 +583,9 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") { set(false); btn.focus(); } });
 })();
 </script>
+<nav class="subnav" id="subnav" aria-label="このまとまりのページ" hidden></nav>
 <main id="app"><p class="dim">読み込み中…</p></main>
-<footer id="foot">非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。ランキングのデータは Whiteout Stats API から毎日取得しています。　<a href="#/sitemap">サイトマップ</a></footer>
+<footer id="foot">非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。ランキングのデータは Whiteout Stats API から毎日取得しています。　<a href="#/tools">ツール</a>　<a href="#/sitemap">サイトマップ</a></footer>
 
 <script>
 "use strict";
@@ -588,8 +703,8 @@ function snapshotBefore(history, days) {
   return best || list[0];
 }
 
-// ---------- 勢力図（ホーム） ----------
-async function viewHome() {
+// ---------- 勢力図 ----------
+async function viewPower() {
   const [d, hist, ev, fac] = await Promise.all([load("data/state.json"), load("data/history.json"), load("content/events.json"), load("data/facilities.json")]);
   const s = d?.state || {};
   const al = boardRows(d?.boards, "alliance_power");
@@ -876,7 +991,7 @@ async function viewAlliance(tag) {
   const [d, sd] = await Promise.all([load(`data/alliances/${safeTag(tag)}.json`), load("data/state.json")]);
   const alRow = boardRows(sd?.boards, "alliance_power").find(r => r.abbr === tag);
   const lab = new Map(boardRows(sd?.boards, "labyrinth").map((r, i) => [String(r.uid), { score: r.score, rank: r.rank ?? i + 1 }]));
-  const head = `<p class="dim"><a href="#/">勢力図に戻る</a></p><h1><span class="tag">[${esc(tag)}]</span> ${esc(d?.alliance?.name || alRow?.name || "")}</h1>`;
+  const head = `<p class="dim"><a href="#/power">勢力図に戻る</a></p><h1><span class="tag">[${esc(tag)}]</span> ${esc(d?.alliance?.name || alRow?.name || "")}</h1>`;
   if (!d) {
     app.innerHTML = head + empty("この同盟の名簿はまだありません", "名簿は戦力上位の同盟だけ載せています。");
     return;
@@ -1108,28 +1223,370 @@ async function viewMigration() {
   show("nc");
 }
 
+// ---------- まとまり（グロナビ）とページの上のタブ（2026-12-22） ----------
+// グロナビは ホーム／備える／戦う／王国／はじめての人へ の5つ。各まとまりの中のページは上のタブで切り替える。
+const GROUPS = {
+  prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["ツール", "#/tools"]] },
+  war:     { root: "wars/",   items: [["まとめ", "wars/"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"], ["着弾時刻", "tools/rally/"]] },
+  kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["ランキング", "#/ranking"], ["戦績", "#/record"], ["ルール", "#/rules"]] },
+  start:   { root: "#/start", items: [["はじめての人へ", "#/start"], ["移民", "#/migration"]] },
+};
+const PAGE_GROUP = { prep: "prep", tools: "prep", events: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
+function setNav(page) {
+  const g = PAGE_GROUP[page] || "";
+  document.querySelectorAll("#tabs a").forEach(a => {
+    const h = a.getAttribute("href");
+    if (g ? h === GROUPS[g].root : h === "#/") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  const sn = document.getElementById("subnav");
+  if (!sn) return;
+  if (!g) { sn.hidden = true; sn.innerHTML = ""; return; }
+  const cur = page === "alliance" ? "#/power" : "#/" + page;
+  sn.innerHTML = GROUPS[g].items.map(([t, h]) => `<a href="${h}"${h === cur ? ' aria-current="page"' : ""}>${esc(t)}</a>`).join("");
+  sn.hidden = false;
+}
+
+// ---------- 日付の小さな関数 ----------
+const jstAt = (iso, hm = "09:00") => new Date(`${iso}T${hm}:00+09:00`);
+const addDays = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dayDiff = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
+function leftText(ms) {
+  if (ms <= 0) return "まもなく";
+  const m = Math.floor(ms / 6e4), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
+  return d ? `${d}日${h ? h + "時間" : ""}` : h ? `${h}時間${m % 60}分` : `${m % 60}分`;
+}
+const hm = d => new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+const SVG = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+
+// ---------- SvS 準備の日ごとのテーマ ----------
+// テーマと点数: altema.jp「SvS(最強王国)とは」・outof.games・bluestacks.com・mone.gg・appmatch.jp・buffget.com（2026-12-22 確認）。
+// 執政官バフは officials のページの「SvS の準備週の例」（確度 低）。
+const SVS_DAYS = [
+  { name: "都市建設", icon: '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>',
+    use: ["建築加速", "火晶", "火晶の建築"], pts: "加速1分＝30点・火晶1個＝2,000点",
+    tip: "いちばん長い建築を前の日に用意しておき、9:00 を過ぎたら加速で終わらせる。", buff: "商業主義（建築）＋副執政官",
+    eve: "長い建築を始められるようにしておく（資源と火晶をそろえる）" },
+  { name: "基本スキルアップ", icon: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',
+    use: ["研究加速", "英雄の欠片", "ラッキールーレット", "専門家"], pts: "加速1分＝30点",
+    tip: "英雄の欠片とルーレットはこの日まで使わない。", buff: "研究補助＋副執政官",
+    eve: "長い研究を用意しておく" },
+  { name: "獣の狩り", icon: '<path d="M12 3c1 4 6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
+    use: ["領主体力", "氷原の巨獣", "野獣", "ペット洗練"], pts: "討伐1体ごとに点",
+    tip: "体力が続くかぎり狩る。巨獣の集結に入る。", buff: "出番少なめ",
+    eve: "体力を使わずにためておく" },
+  { name: "英雄育成・兵士訓練", icon: '<path d="M5 21V4"/><path d="M5 4h12l-3 4 3 4H5"/>',
+    use: ["訓練加速", "兵士の訓練・昇格", "ミスリル", "英雄装備のエナジー石"], pts: "ミスリル1個＝144,000点・Lv11 の兵1人＝75点",
+    tip: "高いレベルの兵ほど点が高い。前の日に始めた長い訓練を、この日に終わらせる。", buff: "戦闘動員＋教育部長",
+    eve: "長い訓練を始めておき、木曜に終わるようにする" },
+  { name: "力の底上げ", icon: '<path d="M12 20V6M6 12l6-6 6 6"/>',
+    use: ["領主装備", "ペットの突破", "火晶", "残った加速"], pts: "火晶や加速でも点になる",
+    tip: "最後の日。残ったものを使いきる。土曜の戦闘の前まで。", buff: "副執政官",
+    eve: "領主装備の素材をそろえておく" },
+];
+// ためておくもの（どの日に使うか）
+const SVS_STOCK = [
+  ["建築加速", 0], ["火晶・火晶の欠片", 0], ["研究加速", 1], ["英雄の欠片", 1], ["領主体力", 2], ["ペット洗練の素材", 2],
+  ["訓練加速", 3], ["ミスリル・エナジー石", 3], ["領主装備の素材", 4],
+];
+const WDJ = ["月", "火", "水", "木", "金"];
+function svsPlan(ev) {
+  const list = (ev?.events || []).filter(e => e.kind === "svs" && /^\d{4}-\d{2}-\d{2}$/.test(e.start || ""));
+  const t = todayJst();
+  const prep = list.filter(e => /準備/.test(e.title || "")).sort((a, b) => a.start.localeCompare(b.start)).find(e => (e.end || e.start) >= t);
+  if (!prep) return null;
+  const battle = list.find(e => /戦闘/.test(e.title || "") && e.start >= prep.start);
+  const bt = (battle?.time || "").match(/(\d{1,2}):(\d{2})/);
+  const battleAt = jstAt(battle?.start || addDays(prep.start, 5), bt ? `${bt[1].padStart(2, "0")}:${bt[2]}` : "19:00");
+  const startAt = jstAt(prep.start, "09:00");
+  const days = SVS_DAYS.map((d, i) => ({ ...d, i, wd: WDJ[i], date: addDays(prep.start, i),
+    from: new Date(startAt.getTime() + i * 864e5), to: i < 4 ? new Date(startAt.getTime() + (i + 1) * 864e5) : battleAt }));
+  const now = Date.now();
+  const match = list.find(e => /組み合わせ/.test(e.title || "") && e.start <= prep.start && e.start >= addDays(prep.start, -3));
+  return { prep, battle, match, startAt, battleAt, days, cur: days.find(d => now >= d.from && now < d.to) || null,
+    before: now < startAt, fighting: now >= battleAt && now < battleAt.getTime() + 12 * 3600e3, over: now >= battleAt.getTime() + 12 * 3600e3 };
+}
+const usesHtml = u => `<span class="uses">${u.map(x => `<span>${esc(x)}</span>`).join("")}</span>`;
+
+// ---------- 伸びた人（毎日の記録から。上がった人だけを出す） ----------
+function growth(hist, key, days = 7) {
+  const list = hist?.snapshots || [];
+  if (list.length < 2) return null;
+  const now = list[list.length - 1], prev = snapshotBefore(hist, days);
+  if (!prev || !now[key]) return null;
+  const pm = new Map((prev[key] || []).map((r, i) => [r[0], { v: Number(r[3]), rank: i + 1 }]));
+  const rows = now[key].map((r, i) => { const p = pm.get(r[0]); return { uid: r[0], name: r[1], tag: r[2], v: Number(r[3]), rank: i + 1, d: p ? Number(r[3]) - p.v : null, prank: p?.rank ?? null }; });
+  return { from: prev.date, to: now.date, size: now[key].length, rows,
+    up: rows.filter(r => r.d > 0).sort((a, b) => b.d - a.d),
+    jump: rows.filter(r => r.prank && r.prank - r.rank > 0).sort((a, b) => (b.prank - b.rank) - (a.prank - a.rank)),
+    fresh: rows.filter(r => r.prank == null) };
+}
+function allianceGrowth(hist, days = 7) {
+  const list = hist?.snapshots || [];
+  if (list.length < 2) return null;
+  const now = list[list.length - 1], prev = snapshotBefore(hist, days);
+  const pm = new Map((prev?.alliances || []).map(a => [a[0], a]));
+  return { from: prev?.date, rows: (now.alliances || []).map(a => ({ tag: a[0], name: a[1], v: a[2], n: a[3], d: pm.has(a[0]) ? a[2] - pm.get(a[0])[2] : null, dn: pm.has(a[0]) ? a[3] - pm.get(a[0])[3] : null }))
+    .filter(a => a.d > 0).sort((a, b) => b.d - a.d) };
+}
+const growFmt = (key, v) => key === "power" ? jp(v) : int(v);
+const tagHtml = t => t ? `<a class="tag" href="#/alliance/${encodeURIComponent(t)}">[${esc(t)}]</a>` : `<span class="dim">–</span>`;
+
+// ---------- ホーム（今週） ----------
+const BIG = ["svs", "dragon", "castle", "fortress", "foundry", "canyon"];
+async function viewHome() {
+  const [ev, hist, mig, site, d] = await Promise.all([load("content/events.json"), load("data/history.json"), load("data/migration.json"), load("content/site.json"), load("data/state.json")]);
+  const t = todayJst(), now = Date.now(), td = md(t);
+  const kinds = ev?.kinds || {};
+  const plan = svsPlan(ev);
+  const all = (ev?.events || []).filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e.start || ""));
+  // 次の大きな予定
+  const big = all.filter(e => BIG.includes(e.kind) && (e.end || e.start) >= t).sort((a, b) => a.start.localeCompare(b.start));
+  let nb = "";
+  if (plan && !plan.over && (plan.before ? plan.prep.start <= (big[0]?.start || "9999") || dayDiff(t, plan.prep.start) <= 7 : true)) {
+    const tgt = plan.before ? plan.startAt : plan.cur ? plan.cur.to : plan.battleAt;
+    const label = plan.before ? "SvS の準備が始まるまで" : plan.cur ? `SvS 準備 ${plan.cur.i + 1}日目「${plan.cur.name}」の終わりまで` : plan.fighting ? "SvS 戦闘日" : "SvS の戦闘まで";
+    nb = `<section class="nextbig"><span class="kind svs">SvS</span>
+      <p class="lbl">${esc(label)}</p>
+      <p class="cd num" data-to="${tgt.getTime()}">${plan.fighting ? "開催中" : leftText(tgt - now)}</p>
+      <p class="sub">準備 ${md(plan.prep.start).text}（${md(plan.prep.start).wd}）9:00 〜 戦闘 ${md(plan.battle?.start || addDays(plan.prep.start, 5)).text}（土）${hm(plan.battleAt)}</p>
+      <a class="gob" href="#/prep">SvS の準備カレンダー</a></section>`;
+  } else if (big[0]) {
+    const e = big[0], on = e.start <= t;
+    const href = e.kind === "dragon" ? "dragon/" : e.kind === "svs" ? "#/prep" : "#/events";
+    nb = `<section class="nextbig"><span class="kind ${esc(e.kind)}">${esc(kinds[e.kind] || e.kind)}</span>
+      <p class="lbl">${esc(e.title)}</p>
+      <p class="cd num">${on ? "開催中" : `あと${dayDiff(t, e.start)}日`}</p>
+      <p class="sub">${md(e.start).text}（${md(e.start).wd}）${e.time ? "　" + esc(e.time) : ""}</p>
+      <a class="gob" href="${href}">くわしく</a></section>`;
+  }
+  const soon = all.filter(e => e.start > t).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 4);
+  // 今日やること
+  const todo = [];
+  const ico = { svs: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', box: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+    moon: '<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>', star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>' };
+  if (plan?.cur) {
+    const c = plan.cur, nx = plan.days[c.i + 1];
+    todo.push({ ic: c.icon, hot: true, t: `SvS 準備 ${c.i + 1}日目「${c.name}」`, p: `${usesHtml(c.use)}<br>${esc(c.tip)}`, a: ["#/prep", "準備カレンダー"] });
+    if (nx) todo.push({ ic: ico.moon, t: `今夜のうちに：あしたは「${nx.name}」`, p: esc(nx.eve) });
+  } else if (plan?.fighting || (plan && !plan.before && !plan.cur && !plan.over)) {
+    todo.push({ ic: ico.svs, hot: true, t: `SvS 戦闘日（${hm(plan.battleAt)}〜）`, p: "集結の着弾時刻をそろえる道具があります。", a: ["tools/rally/", "集結の着弾時刻"] });
+  } else if (plan?.before) {
+    const n = dayDiff(t, plan.prep.start);
+    if (n <= 21) todo.push({ ic: ico.box, hot: n <= 7, t: `SvS の準備まであと${n}日：ためておく`, p: `${usesHtml(["加速", "火晶", "英雄の欠片", "ミスリル", "領主体力"])}<br>使う日が決まっています。ふだんの日に使わずに、準備の日まで取っておきましょう。`, a: ["#/prep", "何をいつ使う？"] });
+    if (n === 1) todo.push({ ic: ico.moon, t: "今夜のうちに：あしたは「都市建設」", p: esc(SVS_DAYS[0].eve) });
+  }
+  for (const e of all.filter(e => e.start <= t && (e.end || e.start) >= t && !(e.kind === "svs" && plan))) {
+    todo.push({ ic: ico.cal, t: `${kinds[e.kind] || ""}　${e.title}`, p: esc(e.time || ""), a: e.kind === "dragon" ? ["dragon/", "くわしく"] : null });
+  }
+  const tm = addDays(t, 1);
+  for (const e of all.filter(e => e.start === tm && !(e.kind === "svs" && plan))) todo.push({ ic: ico.cal, t: `あした：${e.title}`, p: esc(e.time || "") });
+  if (!todo.length) todo.push({ ic: ico.star, t: "大きな予定はありません", p: "地底探検や英雄の育成を進めるチャンスです。伸びた人は「王国」のページに出ます。" });
+
+  // 伸びた人（地底探検）
+  const g = growth(hist, "labyrinth");
+  const ups = g?.up.slice(0, 3) || [];
+  // 王国の動き
+  const daily = mig?.daily || [];
+  const last = daily[daily.length - 1], wk = daily.find(x => x.date >= addDays(last?.date || t, -7));
+  const fresh7 = (mig?.newcomers || []).filter(p => p.first >= addDays(t, -7)).length;
+  const s = d?.state || {};
+
+  app.innerHTML = `
+    <h1>今週の <span class="num">${esc(site?.kid ?? 3476)}</span></h1>
+    <p class="lead">${td.text}（${td.wd}）。次の大きな予定と、今日やることをまとめています。</p>
+    <div class="wk">
+      <div>${nb || `<div class="note">大きな予定はまだ日程に入っていません。</div>`}
+        ${soon.length ? `<h3 class="soonh">この先の予定</h3><ul class="soon">${soon.map(e => `<li><span class="num">${md(e.start).text}</span><span class="dim">（${md(e.start).wd}）</span><span class="kind ${esc(e.kind)}">${esc(kinds[e.kind] || e.kind)}</span><span>${esc(e.title)}</span></li>`).join("")}</ul><a class="more-l" href="#/events">日程をすべて見る →</a>` : ""}</div>
+      <section><h2>今日やること</h2>
+        <ul class="todo">${todo.map(x => `<li class="${x.hot ? "hot" : ""}"><span class="ti">${SVG(x.ic)}</span><div><b>${esc(x.t)}</b>${x.p ? `<p>${x.p}</p>` : ""}${x.a ? `<a class="more-l" href="${x.a[0]}">${esc(x.a[1])} →</a>` : ""}</div></li>`).join("")}</ul>
+      </section>
+    </div>
+    <h2>今週伸びた人 <small>地底探検の点数${g ? `・${md(g.from).text}〜${md(g.to).text}` : ""}</small></h2>
+    ${ups.length ? `<ol class="gtop">${ups.map((r, i) => `<li><span class="gn">${i + 1}</span><span class="gw"><b>${esc(r.name)}</b> ${tagHtml(r.tag)}</span><span class="gd num">+${int(r.d)}</span></li>`).join("")}</ol>
+      <p><a class="more-l" href="#/record">伸びた人・戦績をもっと見る →</a></p>` : `<div class="note">記録が2日分以上たまると出ます。</div>`}
+    <h2>王国の動き</h2>
+    <dl class="stats">
+      <div><dt>人数</dt><dd class="num">${int(last?.players ?? s.player_count)}</dd>${last && wk ? `<span class="dim">1週間で ${delta(last.players, wk.players, int)}</span>` : ""}</div>
+      <div><dt>総戦力</dt><dd class="num">${jp(last?.power ?? s.power)}</dd>${last && wk ? `<span class="dim">1週間で ${delta(last.power, wk.power)}</span>` : ""}</div>
+      <div><dt>この1週間に来た人</dt><dd class="num">${int(fresh7)}<span class="dim">人</span></dd><a class="dim" href="#/migration">移民のページ</a></div>
+    </dl>
+    <div class="quick">
+      <a href="#/power">${SVG('<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>')}勢力図</a>
+      <a href="#/rules">${SVG('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>')}ルール</a>
+      <a href="officials/">${SVG('<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>')}執政官バフ</a>
+      <a href="tools/rally/">${SVG('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')}集結の着弾時刻</a>
+    </div>`;
+  const cd = app.querySelector(".cd[data-to]");
+  if (cd) { const tick = () => { if (!document.body.contains(cd)) return clearInterval(iv); cd.textContent = leftText(Number(cd.dataset.to) - Date.now()); }; const iv = setInterval(tick, 30000); }
+}
+
+// ---------- 備える：SvS の準備カレンダー ----------
+async function viewPrep() {
+  const ev = await load("content/events.json");
+  const plan = svsPlan(ev), now = Date.now();
+  let stock = {};
+  try { stock = JSON.parse(localStorage.getItem("svs-stock") || "{}") || {}; } catch {}
+  const days = plan ? plan.days : SVS_DAYS.map((d, i) => ({ ...d, i, wd: WDJ[i] }));
+  const state = x => !plan ? "" : now >= x.to ? "done" : now >= x.from ? "now" : "";
+  let head = "";
+  if (plan) {
+    const p0 = md(plan.prep.start), b = md(plan.battle?.start || addDays(plan.prep.start, 5));
+    head = `<div class="svshead card">
+      <div><span class="dim">次の SvS</span><b>準備 ${p0.text}（${p0.wd}）9:00 〜 戦闘 ${b.text}（${b.wd}）${hm(plan.battleAt)}</b>
+      ${plan.match?.note ? `<span class="dim">${esc(plan.match.note)}</span>` : ""}</div>
+      <div class="cdb"><span class="dim">${plan.before ? "準備が始まるまで" : plan.cur ? `${plan.cur.i + 1}日目の終わりまで` : plan.fighting ? "" : "戦闘まで"}</span>
+      <b class="num">${plan.before ? leftText(plan.startAt - now) : plan.cur ? leftText(plan.cur.to - now) : plan.fighting ? "戦闘中" : leftText(plan.battleAt - now)}</b></div></div>`;
+  } else head = `<div class="note">次の SvS はまだ日程に入っていません。曜日ごとのテーマは毎回同じです。</div>`;
+  app.innerHTML = `
+    <h1>SvS の準備</h1>
+    <p class="lead">準備の5日間は、日ごとに点になる行動が決まっています。使う日まで<b>ためておく</b>のがいちばんのコツです。</p>
+    ${head}
+    <div class="flowline" aria-hidden="true"><span class="st">ためる</span>${days.map(x => `<span class="${state(x)}">${x.wd}</span>`).join("")}<span class="bt">土 戦闘</span></div>
+    <div class="svsdays">${days.map(x => `
+      <article class="card sday ${state(x)}">
+        <div class="sh"><span class="ti">${SVG(x.icon)}</span><div><span class="dn">${x.i + 1}日目・${x.wd}曜${x.date ? `　<span class="num">${md(x.date).text}</span>` : ""}</span><h3>${esc(x.name)}</h3></div>${state(x) === "now" ? `<span class="live">今日</span>` : ""}</div>
+        ${usesHtml(x.use)}
+        <p class="pts">${esc(x.pts)}</p>
+        <p class="tip">${esc(x.tip)}</p>
+        <p class="eve"><b>前の日の夜に</b>${esc(x.eve)}</p>
+        <p class="bf"><b>執政官バフの例</b>${esc(x.buff)}</p>
+      </article>`).join("")}</div>
+    <p class="dim">日の切り替わりは毎日 9:00（日本時間）。5日目は土曜の戦闘の前まで続きます（appmatch.jp）。執政官バフは「例」で、実際に使うものは執政官が決めます（<a href="officials/">執政官バフ</a>）。</p>
+
+    <h2>ためておくもの <small>手元にあるか確かめて印を付ける（このブラウザに保存）</small></h2>
+    <div class="stock">${SVS_STOCK.map(([n, i], k) => `<label class="card"><input type="checkbox" data-k="${k}"${stock[k] ? " checked" : ""}><span><b>${esc(n)}</b><small>${SVS_DAYS[i].name}（${WDJ[i]}）に使う</small></span></label>`).join("")}</div>
+    <div class="note"><b>いつからためる？</b>　準備が始まる2週間前くらいから、加速は SvS 以外で使わないのが目安です（buffget.com）。長い訓練は水曜のうちに始めておくと、木曜に終わって点になります（mone.gg）。</div>
+
+    <h2>点数の目安</h2>
+    <div class="tablewrap card"><table><thead><tr><th>行動</th><th class="r">点</th><th>日</th></tr></thead><tbody>
+      <tr><td>加速を1分使う</td><td class="r num">30</td><td>月・火・木・金</td></tr>
+      <tr><td>火晶を1個使う</td><td class="r num">2,000</td><td>月・金</td></tr>
+      <tr><td>英雄専用装備のパーツを1個使う</td><td class="r num">8,000</td><td>木</td></tr>
+      <tr><td>英雄装備のエナジー石を1個使う</td><td class="r num">4,000</td><td>木</td></tr>
+      <tr><td>ミスリルを1個使う</td><td class="r num">144,000</td><td>木</td></tr>
+      <tr><td>兵を1人訓練（Lv10 ／ Lv11）</td><td class="r num">60 ／ 75</td><td>木</td></tr>
+    </tbody></table></div>
+    <p class="dim">点数は altema.jp・outof.games・buffget.com の表から。ゲームの更新で変わることがあるので、最後はゲーム内の表示で確かめてください。</p>
+    <details class="srcbox"><summary>出典</summary><ul>
+      <li>altema.jp「SvS(最強王国)とは｜準備フェーズのポイント獲得早見表」</li>
+      <li>outof.games「State of Power (State vs State) in Whiteout Survival」</li>
+      <li>bluestacks.com「wos svs guide」（日ごとのテーマ）</li>
+      <li>mone.gg「Whiteout Survival SvS Guide」（長い訓練は前の日に始める）</li>
+      <li>games.appmatch.jp「SvS(最強王国)とは」（準備の時間・5日目は土曜まで）</li>
+      <li>buffget.com「SvS準備ガイド」（加速1分30点・火晶2,000点・2週間前からためる）</li>
+    </ul></details>`;
+  app.querySelectorAll(".stock input").forEach(c => c.onchange = () => {
+    stock[c.dataset.k] = c.checked;
+    try { localStorage.setItem("svs-stock", JSON.stringify(stock)); } catch {}
+  });
+}
+
+// ---------- 王国：戦績・伸びた人 ----------
+const RESULT = { win: ["勝ち", "ok"], lose: ["負け", "ng"], draw: ["引き分け", ""], other: ["結果", ""] };
+async function viewRecord() {
+  const [hist, rec, ev] = await Promise.all([load("data/history.json"), load("content/record.json"), load("content/events.json")]);
+  const kinds = ev?.kinds || {};
+  const gl = growth(hist, "labyrinth"), gp = growth(hist, "power"), ga = allianceGrowth(hist);
+  const res = (rec?.results || []).filter(r => r.date).sort((a, b) => b.date.localeCompare(a.date));
+  app.innerHTML = `
+    <h1>戦績・伸びた人</h1>
+    <p class="lead">王国の勝ち負けと、この1週間で伸びた人です。伸びた人は、上がった人だけを出しています。</p>
+    <h2>戦績</h2>
+    ${res.length ? `<ul class="rec">${res.map(r => { const k = RESULT[r.result] || RESULT.other; return `<li class="card"><span class="when num">${md(r.date).text}</span>
+      <div><span class="kind ${esc(r.kind || "")}">${esc(kinds[r.kind] || r.kind || "")}</span> <b>${esc(r.title || "")}</b>${r.note ? `<p>${esc(r.note)}</p>` : ""}</div>
+      <span class="res ${k[1]}">${esc(r.label || k[0])}</span></li>`; }).join("")}</ul>`
+      : `<div class="note">まだ記録がありません。王城戦・SvS・霜竜の覇者の結果が出たら、ここに入ります。</div>`}
+    <h2>伸びた人 <small>${gl ? `${md(gl.from).text} → ${md(gl.to).text} の記録の差・上位${gl.size}人の中で` : ""}</small></h2>
+    <div class="seg" id="gseg"><button type="button" data-k="labyrinth" aria-selected="true">地底探検</button><button type="button" data-k="power" aria-selected="false">戦力</button></div>
+    <div id="gbox"></div>
+    <h2>伸びた同盟 <small>同盟の戦力の差${ga?.from ? `・${md(ga.from).text}から` : ""}</small></h2>
+    ${ga?.rows.length ? `<ol class="gtop">${ga.rows.slice(0, 5).map((a, i) => `<li><span class="gn">${i + 1}</span><span class="gw">${allianceLink(a.tag, a.name)}${a.dn ? ` <span class="dim">人数 ${a.dn > 0 ? "+" : "−"}${Math.abs(a.dn)}</span>` : ""}</span><span class="gd num">+${jp(a.d)}</span></li>`).join("")}</ol>` : `<div class="note">記録が2日分以上たまると出ます。</div>`}
+    <p class="dim">記録は1日1回。地底探検と戦力は、王国の上位100人の記録です（Whiteout Stats）。100人の外から入った人は「新しく100位に入った人」に出ます。戦力は兵の数で上下するので、地底探検のほうが育ち具合の目安になります。</p>`;
+  const show = key => {
+    const g = key === "power" ? gp : gl, box = app.querySelector("#gbox");
+    if (!g) { box.innerHTML = `<div class="note">記録が2日分以上たまると出ます。</div>`; return; }
+    box.innerHTML = `<div class="grid2">
+      <section class="card gcol"><h3>点数が増えた人</h3><ol class="gtop">${g.up.slice(0, 10).map((r, i) => `<li><span class="gn">${i + 1}</span><span class="gw"><b>${esc(r.name)}</b> ${tagHtml(r.tag)}<small>いま ${growFmt(key, r.v)}・${r.rank}位</small></span><span class="gd num">+${growFmt(key, r.d)}</span></li>`).join("") || `<li class="dim">まだいません</li>`}</ol></section>
+      <section class="card gcol"><h3>順位が上がった人</h3><ol class="gtop">${g.jump.slice(0, 10).map((r, i) => `<li><span class="gn">${i + 1}</span><span class="gw"><b>${esc(r.name)}</b> ${tagHtml(r.tag)}<small>${r.prank}位 → ${r.rank}位</small></span><span class="gd num">↑${r.prank - r.rank}</span></li>`).join("") || `<li class="dim">まだいません</li>`}</ol>
+      ${g.fresh.length ? `<h3>新しく100位に入った人</h3><p class="fresh">${g.fresh.map(r => `<span><b>${esc(r.name)}</b> ${tagHtml(r.tag)} <small>${r.rank}位</small></span>`).join("")}</p>` : ""}</section></div>`;
+  };
+  app.querySelectorAll("#gseg button").forEach(b => b.onclick = () => {
+    app.querySelectorAll("#gseg button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+    show(b.dataset.k);
+  });
+  show("labyrinth");
+}
+
+// ---------- はじめての人へ ----------
+async function viewStart() {
+  const [d, r, mig, site] = await Promise.all([load("data/state.json"), load("content/rules.json"), load("data/migration.json"), load("content/site.json")]);
+  const s = d?.state || {}, al = boardRows(d?.boards, "alliance_power").slice(0, 8);
+  const firstRules = (r?.sections || [])[0];
+  const steps = [
+    ["同盟に入る", "まずは同盟に入りましょう。同盟に入っている人は、ほかの人から都市を攻撃されないルールです。", "#/power", "同盟を見る"],
+    ["ルールを読む", "3476 には、採集や熊の罠のまわりのルールがあります。", "#/rules", "ルールを見る"],
+    ["日程を見る", "王城戦・SvS・霜竜の覇者など、王国みんなで戦う日があります。", "#/events", "日程を見る"],
+    ["SvS に備える", "SvS の準備の日まで、加速や火晶をためておくと王国の点になります。", "#/prep", "準備のしかた"],
+  ];
+  const words = [
+    ["SvS（最強王国）", "2つの王国が準備のポイントと戦闘で競うイベント。4週ごと。"],
+    ["王城・執政官", "王城を取った同盟から執政官が決まり、王国全体にバフをかけられる。"],
+    ["砦・要塞", "占領すると同盟にバフや報酬が入る建物。王国のルールで持てる数が決まっている。"],
+    ["工程ステーション", "占領した同盟のメンバーに攻撃力や速度のバフが入る施設。"],
+    ["熊の罠", "同盟で熊を狩る場所。まわりで採集をしないルールがある。"],
+    ["タイルキル", "採集している部隊を攻撃して追い出すこと。"],
+    ["集結・駐屯", "集結は何人かで一緒に攻めること、駐屯は味方の建物に兵を置いて守ること。"],
+    ["R4・R5", "同盟の役職。R5 が盟主、R4 が幹部。"],
+  ];
+  const fresh7 = (mig?.newcomers || []).filter(p => p.first >= addDays(todayJst(), -7)).length;
+  app.innerHTML = `
+    <h1>はじめての人へ</h1>
+    <p class="lead">3476 に来た人・これから来る人のためのページです。最初に見るところをまとめました。</p>
+    <dl class="stats">
+      <div><dt>開設から</dt><dd class="num">${s.age_days ? int(s.age_days) + `<span class="dim">日目</span>` : "–"}</dd></div>
+      <div><dt>人数</dt><dd class="num">${int(s.player_count)}</dd></div>
+      <div><dt>同盟数</dt><dd class="num">${int(s.alliance_count)}</dd></div>
+      <div><dt>この1週間に来た人</dt><dd class="num">${int(fresh7)}<span class="dim">人</span></dd></div>
+    </dl>
+    <h2>最初にやること</h2>
+    <ol class="startsteps">${steps.map((x, i) => `<li class="card"><span class="no num">${i + 1}</span><div><b>${esc(x[0])}</b><p>${esc(x[1])}</p>${i === 1 && firstRules ? `<ul class="rlist mini">${(firstRules.items || []).slice(0, 3).map(t => ruleItem(t.replace(/（[^）]*）$/, ""))).join("")}</ul>` : ""}<a class="more-l" href="${x[2]}">${esc(x[3])} →</a></div></li>`).join("")}</ol>
+    <h2>同盟を選ぶとき</h2>
+    <div class="note">見るところ：<b>活動する時間帯</b>が合うか、<b>チャットの言葉</b>、集結を出せる<b>強い人（箱主）</b>がいるか、イベントに出ているか。気になる同盟には、入る前に声をかけてみましょう。</div>
+    ${al.length ? `<div class="tablewrap card"><table><thead><tr><th>同盟</th><th class="r">人数</th><th>戦力</th><th class="hsp">盟主</th></tr></thead><tbody>
+      ${al.map(a => `<tr><td class="wrap">${allianceLink(a.abbr, a.name)}</td><td class="r num">${int(a.member_count)}</td><td class="num">${jp(a.score)}</td><td class="hsp">${esc(a.leader_name || "–")}</td></tr>`).join("")}</tbody></table></div>
+      <p class="dim">戦力の上位8同盟です（ほかの同盟は <a href="#/power">勢力図</a>）。このサイトは特定の同盟をすすめていません。</p>` : ""}
+    <h2>よく出てくる言葉</h2>
+    <dl class="words">${words.map(([w, x]) => `<div class="card"><dt>${esc(w)}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl>
+    <h2>移民で来る人へ</h2>
+    <p>移民の受け入れの方針、王国の人数の移り変わり、移民のしくみ（招待・授権書）は <a href="#/migration">移民のページ</a> にあります。${site?.contact ? `問い合わせ：${esc(site.contact)}` : ""}</p>`;
+}
+
 // ---------- サイトマップ ----------
 const SITEMAP = [
-  { title: "王国のいま", icon: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>', items: [
-    { name: "勢力図", href: "#/", text: "王国の概要、各同盟のトップ、工程ステーション、同盟ランキング" },
-    { name: "同盟のページ", href: "#/", text: "勢力図の同盟名から開く。名簿と戦力", sub: true },
-    { name: "ランキング", href: "#/ranking", text: "地底探検・戦力などの個人ランキング" },
-    { name: "日程", href: "#/events", text: "王城戦・SvS・霜竜などの予定" },
+  { title: "ホーム", icon: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>', items: [
+    { name: "今週の 3476", href: "#/", text: "次の大きな予定、今日やること、今週伸びた人、王国の動き" },
   ] },
-  { title: "王国間の戦い", icon: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', items: [
-    { name: "王国間の戦い（まとめ）", href: "wars/", text: "SvS・霜竜の覇者・雪原兵器工場リーグ戦と次の予定" },
-    { name: "SvS", text: "くわしいページは準備中", sub: true },
-    { name: "霜竜の覇者", href: "dragon/", text: "流れ・参戦資格・同盟を移るとき・負傷兵・戦場のルール", sub: true },
-    { name: "雪原兵器工場リーグ戦", text: "くわしいページは準備中", sub: true },
-  ] },
-  { title: "王国の運営", icon: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>', items: [
+  { title: "備える", icon: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', items: [
+    { name: "SvS の準備", href: "#/prep", text: "日ごとのテーマ、ためておくもの、点数の目安" },
     { name: "執政官バフ", href: "officials/", text: "執政官スキル・官職の回し方とクールタイム" },
-    { name: "移民", href: "#/migration", text: "移民の方針、王国の人数、人の出入り" },
+    { name: "ツール", href: "#/tools", text: "王国の誰でも使えるツール" },
+  ] },
+  { title: "戦う", icon: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', items: [
+    { name: "王国間の戦い（まとめ）", href: "wars/", text: "SvS・霜竜の覇者・雪原兵器工場リーグ戦と次の予定" },
+    { name: "日程", href: "#/events", text: "王城戦・SvS・霜竜などの予定" },
+    { name: "霜竜の覇者", href: "dragon/", text: "流れ・参戦資格・同盟を移るとき・負傷兵・戦場のルール" },
+    { name: "集結の着弾時刻", href: "tools/rally/", text: "複数の集結主が同時に着弾する時刻を出す" },
+  ] },
+  { title: "王国", icon: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>', items: [
+    { name: "勢力図", href: "#/power", text: "王国の概要、各同盟のトップ、工程ステーション、同盟ランキング" },
+    { name: "同盟のページ", href: "#/power", text: "勢力図の同盟名から開く。名簿と戦力", sub: true },
+    { name: "ランキング", href: "#/ranking", text: "地底探検・戦力などの個人ランキング" },
+    { name: "戦績・伸びた人", href: "#/record", text: "王国の勝ち負け、この1週間で伸びた人と同盟" },
     { name: "ルール", href: "#/rules", text: "王国のルール。チャット用にコピーできる" },
   ] },
-  { title: "ツール", icon: '<path d="M14.5 6.5a4 4 0 0 0 5 5L13 18l-3 3-4-4 3-3 6.5-6.5a4 4 0 0 0-1-1z"/>', items: [
-    { name: "ツール一覧", href: "#/tools", text: "王国の誰でも使えるツール" },
-    { name: "集結の着弾時刻", href: "tools/rally/", text: "複数の集結主が同時に着弾する時刻を出す", sub: true },
+  { title: "はじめての人へ", icon: '<path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 10c0-4 3-6 8-6 0 4-3 6-8 6z"/>', items: [
+    { name: "はじめての人へ", href: "#/start", text: "最初にやること、同盟の選び方、よく出てくる言葉" },
+    { name: "移民", href: "#/migration", text: "移民の方針、王国の人数、人の出入り" },
   ] },
   { title: "同盟サイト", icon: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3.3-6 6.5-6s6 2 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.3 1.6 4.6 4.5"/>', items: [
     { name: "同盟サイト", href: "alliance-site/", text: "名簿・編成・攻略（同盟が決まったら使う）" },
@@ -1166,11 +1623,7 @@ async function route() {
   const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
   const page = parts[0] || "";
   document.body.dataset.page = page || "home"; // コンテンツヘッダーの絵をページごとに変える
-  const tabKey = page === "alliance" ? "" : page;
-  document.querySelectorAll("#tabs a").forEach(a => {
-    const k = a.getAttribute("href").replace(/^#\/?/, "");
-    if (k === tabKey) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-  });
+  setNav(page);
   app.innerHTML = `<p class="dim">読み込み中…</p>`;
   try {
     if (page === "ranking") await viewRanking(parts[1]);
@@ -1180,6 +1633,10 @@ async function route() {
     else if (page === "rules") await viewRules();
     else if (page === "tools") await viewTools();
     else if (page === "sitemap") await viewSitemap();
+    else if (page === "power") await viewPower();
+    else if (page === "prep") await viewPrep();
+    else if (page === "record") await viewRecord();
+    else if (page === "start") await viewStart();
     else await viewHome();
   } catch (e) {
     console.error(e);

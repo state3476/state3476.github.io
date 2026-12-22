@@ -340,6 +340,15 @@
     nav.tabs a[aria-current=page] { background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; box-shadow: 0 0 0 4px rgba(91,111,208,.18); }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  /* ---------- 2026-12-22 グロナビ5つ・上のタブ・今週・SvS の準備・戦績・はじめての人へ ---------- */
+  .subnav { max-width: 1100px; margin: 0 auto; padding: 16px 24px 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .subnav::-webkit-scrollbar { display: none; }
+  .subnav[hidden] { display: none; }
+  .subnav a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .subnav a:hover { border-color: var(--accent); text-decoration: none; }
+  .subnav a[aria-current=page] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .subnav:not([hidden]) + main { padding-top: 12px; }
+  @media (max-width: 560px) { .subnav { padding: 12px 16px 0; } }
 </style>
 </head>
 <body data-page="officials">
@@ -353,14 +362,11 @@
   </div>
   <div class="menu" id="menu" hidden>
     <nav class="tabs" id="tabs">
-        <a href="../#/">勢力図</a>
-        <a href="../#/ranking">ランキング</a>
-        <a href="../#/events">日程</a>
-        <a href="../wars/">王国間の戦い</a>
-        <a href="./" aria-current="page">執政官バフ</a>
-        <a href="../#/migration">移民</a>
-        <a href="../#/rules">ルール</a>
-        <a href="../#/tools">ツール</a>
+        <a href="../#/">ホーム</a>
+        <a href="../#/prep" aria-current="page">備える</a>
+        <a href="../wars/">戦う</a>
+        <a href="../#/power">王国</a>
+        <a href="../#/start">はじめての人へ</a>
       </nav>
     
   </div>
@@ -369,14 +375,14 @@
 <script>
 // メニュー：ボタンで開閉、項目に絵を付ける（2026-12-19）
 (() => {
-  const P = { vs: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', map: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>', crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  const P = { pack: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', sprout: '<path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 10c0-4 3-6 8-6 0 4-3 6-8 6z"/>', vs: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', map: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>', crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
     cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>', flame: '<path d="M12 3c1 4 6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
     shield: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>', move: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
     book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>', tool: '<path d="M14.5 6.5a4 4 0 0 0 5 5L13 18l-3 3-4-4 3-3 6.5-6.5a4 4 0 0 0-1-1z"/>',
     home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3.3-6 6.5-6s6 2 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.3 1.6 4.6 4.5"/>',
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
     link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>' };
-  const KEY = [["王国間", "vs"], ["勢力図", "map"], ["ランキング", "crown"], ["日程", "cal"], ["霜竜", "flame"], ["執政官", "shield"], ["移民", "move"], ["ルール", "book"], ["ツール", "tool"],
+  const KEY = [["ホーム", "home"], ["備える", "pack"], ["戦う", "vs"], ["王国", "map"], ["はじめて", "sprout"], ["王国間", "vs"], ["勢力図", "map"], ["ランキング", "crown"], ["日程", "cal"], ["霜竜", "flame"], ["執政官", "shield"], ["移民", "move"], ["ルール", "book"], ["ツール", "tool"],
     ["ホーム", "home"], ["名簿", "people"], ["編成", "flag"], ["攻略", "star"]];
   const nav = document.getElementById("tabs"), menu = document.getElementById("menu"), btn = document.getElementById("menubtn"), dim = document.getElementById("menudim");
   const deco = () => nav.querySelectorAll("a").forEach(a => {
@@ -409,6 +415,7 @@
 })();
 </script>
 
+<nav class="subnav" aria-label="このまとまりのページ"><a href="../#/prep">SvS の準備</a><a href="../officials/" aria-current="page">執政官バフ</a><a href="../#/tools">ツール</a></nav>
 <main>
   <h1>執政官と官職のバフ</h1>
   <p class="lead">執政官（英語版の President）のスキルと官職の、回し方・待ち時間。説明はページの下にあります。</p>
@@ -731,6 +738,6 @@ document.querySelectorAll("#wkTabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".wk").forEach(w => w.hidden = w.dataset.w !== b.dataset.w);
 });
 </script>
-<footer>非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。　<a href="../#/sitemap">サイトマップ</a></footer>
+<footer>非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。　<a href="../#/tools">ツール</a>　<a href="../#/sitemap">サイトマップ</a></footer>
 </body>
 </html>
