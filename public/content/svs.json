@@ -1,0 +1,4 @@
+{
+  "note": "SvS の対戦相手が決まったら opponent に王国の番号を入れてください（例: 3481）。Frosty のキーのとき、または準備期間が始まって Whiteout Stats に記録が出たあとは、自動で分かるので空（null）のままでかまいません。次の SvS が終わったら null に戻してください。",
+  "opponent": null
+}

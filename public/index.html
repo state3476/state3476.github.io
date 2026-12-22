@@ -410,10 +410,11 @@
   .subnav a[aria-current=page] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
   .subnav:not([hidden]) + main { padding-top: 12px; }
   @media (max-width: 560px) { .subnav { padding: 12px 16px 0; } }
+  body[data-page="svs"] { --band-img: url("/img/band/events.webp"); }
   body[data-page="prep"] { --band-img: url("/img/band/events.webp"); }
   body[data-page="record"] { --band-img: url("/img/band/ranking.webp"); }
   body[data-page="start"] { --band-img: url("/img/band/migration.webp"); }
-  body[data-page="prep"] main > h1:first-child::after, body[data-page="record"] main > h1:first-child::after, body[data-page="start"] main > h1:first-child::after { border-radius: 50%; box-shadow: 0 0 0 2px #9ED8FF, 0 0 14px rgba(158,216,255,.75); filter: none; }
+  body[data-page="svs"] main > h1:first-child::after, body[data-page="prep"] main > h1:first-child::after, body[data-page="record"] main > h1:first-child::after, body[data-page="start"] main > h1:first-child::after { border-radius: 50%; box-shadow: 0 0 0 2px #9ED8FF, 0 0 14px rgba(158,216,255,.75); filter: none; }
   a.gob { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 14px; background: var(--grad-btn); color: #FFFFFF; font-weight: 700; font-size: 14px; box-shadow: var(--halo); text-decoration: none; }
   a.gob:hover { filter: brightness(1.06); text-decoration: none; }
   a.more-l { display: inline-block; margin-top: 4px; font-size: 13px; font-weight: 700; }
@@ -543,6 +544,38 @@
   .words div { padding: 12px 16px; }
   .words dt { font-weight: 800; font-size: 14px; }
   .words dd { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  /* SvS 対戦（相手との比較） */
+  .vshead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 16px 20px; margin-bottom: 16px; text-align: center; }
+  .vshead .side { display: grid; gap: 2px; }
+  .vshead small { font-size: 12px; color: var(--muted); }
+  .vshead b { font-family: "Barlow Condensed", var(--font-round), sans-serif; font-size: 40px; line-height: 1; }
+  .vshead .us b { color: var(--accent); }
+  .vshead i { font-style: normal; font-weight: 800; color: var(--flame-ink); background: var(--flame-soft); border-radius: 999px; padding: 4px 12px; }
+  .cmphead { display: grid; grid-template-columns: minmax(0, 1.3fr) 5.5em minmax(60px, 1fr) 5.5em 6.5em; gap: 8px; padding: 0 12px 4px; font-size: 13px; }
+  .cmphead b:nth-of-type(1) { text-align: right; color: var(--accent); }
+  .cmplist { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+  .cmp { display: grid; grid-template-columns: minmax(0, 1.3fr) 5.5em minmax(60px, 1fr) 5.5em 6.5em; gap: 8px; align-items: center; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .cmplist.sm .cmp { border: 0; padding: 4px 0; background: none; }
+  .cmp .cl b { display: block; font-size: 14px; }
+  .cmp .cl small { font-size: 11px; color: var(--muted); }
+  .cmp .ca { text-align: right; font-weight: 700; }
+  .cmp .cz { font-weight: 700; }
+  .cmp.us .ca { color: var(--accent); }
+  .cmp.them .cz { color: var(--flame-ink); }
+  .cmp .cb { height: 10px; border-radius: 999px; background: var(--flame-soft); overflow: hidden; display: block; }
+  .cmp .cb i { display: block; height: 100%; background: var(--grad-btn); border-radius: 999px 0 0 999px; }
+  .cmp .cr { font-size: 12px; color: var(--muted); }
+  .cmp.us .cr { color: var(--accent); font-weight: 700; }
+  .cmp.them .cr { color: var(--flame-ink); font-weight: 700; }
+  .rec .rr { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+  @media (max-width: 560px) {
+    .cmphead { display: none; }
+    .cmp { grid-template-columns: 1fr auto; grid-template-areas: "l r" "a z" "b b"; row-gap: 2px; padding: 8px 12px; }
+    .cmp .cl b { display: inline; } .cmp .cl small { margin-left: 6px; } .cmp .cr { text-align: right; }
+    .cmp .cl { grid-area: l; } .cmp .ca { grid-area: a; text-align: left; } .cmp .cz { grid-area: z; text-align: right; } .cmp .cb { grid-area: b; height: 8px; } .cmp .cr { grid-area: r; }
+    .cmp .ca::before { content: "3476 "; font-size: 11px; font-weight: 400; color: var(--muted); }
+    .cmp .cz::after { content: " 相手"; font-size: 11px; font-weight: 400; color: var(--muted); }
+  }
 </style>
 </head>
 <body>
@@ -1252,11 +1285,11 @@ async function viewMigration() {
 // グロナビは ホーム／備える／戦う／王国／はじめての人へ の5つ。各まとまりの中のページは上のタブで切り替える。
 const GROUPS = {
   prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["ツール", "#/tools"]] },
-  war:     { root: "wars/",   items: [["まとめ", "wars/"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"], ["着弾時刻", "tools/rally/"]] },
+  war:     { root: "wars/",   items: [["まとめ", "wars/"], ["SvS 対戦", "#/svs"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"], ["着弾時刻", "tools/rally/"]] },
   kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["ランキング", "#/ranking"], ["戦績", "#/record"], ["ルール", "#/rules"]] },
   start:   { root: "#/start", items: [["はじめての人へ", "#/start"], ["移民", "#/migration"]] },
 };
-const PAGE_GROUP = { prep: "prep", tools: "prep", events: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
+const PAGE_GROUP = { prep: "prep", tools: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
 function setNav(page) {
   const g = PAGE_GROUP[page] || "";
   document.querySelectorAll("#tabs a").forEach(a => {
@@ -1505,6 +1538,95 @@ function svsRanksBind(svs) {
   bind("srt", d => t = d.t); bind("srp", d => p = d.p); show();
 }
 
+// ---------- 戦う：SvS 対戦（相手との比較、2026-12-22） ----------
+// 相手の王国のデータは data/svs.json の opp（fetch.mjs が無料キーで取る）。相手は content/svs.json の手入力でも決められる。
+const CMP_ROWS = [
+  ["power", "王国の総戦力", "王国全体"],
+  ["player_count", "人数", "王国全体"],
+  ["active_30d", "30日で動いている人", "伸びた人"],
+  ["active_7d", "7日で動いている人", "伸びた人"],
+  ["power_gain_7d", "7日の戦力の増え", "王国全体"],
+  ["gov_power", "領主の戦力", "上位100人の合計"],
+  ["troop_power", "兵士の戦力", "上位100人の合計"],
+  ["kills", "撃破数", "上位100人の合計"],
+  ["hero_total", "英雄（装備こみ）", "上位100人の合計"],
+  ["chief_gear_power", "領主装備", "上位100人の合計"],
+  ["chief_charm_power", "領主宝石", "上位100人の合計"],
+  ["pet_power", "ペット", "上位100人の合計"],
+  ["research_power", "研究", "上位100人の合計"],
+  ["labyrinth", "地底探検", "上位100人の合計"],
+];
+function cmpRow(label, sub, a, b, fmt = jp) {
+  if (a == null || b == null || isNaN(a) || isNaN(b)) return "";
+  a = Number(a); b = Number(b);
+  const t = a + b, pa = t > 0 ? a / t * 100 : 50, win = a > b ? "us" : a < b ? "them" : "";
+  const ratio = a && b ? (a >= b ? a / b : b / a) : null;
+  return `<li class="cmp ${win}"><div class="cl"><b>${esc(label)}</b><small>${esc(sub)}</small></div>
+    <span class="ca num">${fmt(a)}</span>
+    <span class="cb" role="img" aria-label="#3476 ${Math.round(pa)}%"><i style="width:${pa}%"></i></span>
+    <span class="cz num">${fmt(b)}</span>
+    <span class="cr">${ratio && ratio >= 1.05 ? `${win === "us" ? "3476" : "相手"}が ${ratio.toFixed(ratio >= 10 ? 0 : 1)}倍` : "ほぼ同じ"}</span></li>`;
+}
+function svsHistList(list, me) {
+  if (!list?.length) return `<div class="note">記録がありません。</div>`;
+  return `<ul class="rec">${list.map(r => `<li class="card"><span class="when num">${md(svsDate(r)).text}<small>${svsDate(r).slice(0, 4)}年</small></span>
+    <div><b>対 #${esc(r.opponent ?? "?")}</b>${r.opponent == me ? ` <span class="kind svs">3476 との対戦</span>` : ""}
+      <p>${r.prep_score != null ? `準備 ${jp(r.prep_score)} 対 ${jp(r.opponent_prep_score)}` : "準備の点は記録なし"}</p></div>
+    <span class="rr">${r.pending ? `<span class="res">王城はこれから</span>` : svsRes(r) || `<span class="res">–</span>`}</span></li>`).join("")}</ul>`;
+}
+async function viewSvs() {
+  const [ev, svs, d, man] = await Promise.all([load("content/events.json"), load("data/svs.json"), load("data/state.json"), load("content/svs.json")]);
+  const plan = svsPlan(ev), sc = svsNow(svs, plan), KIDN = 3476;
+  const opp = svs?.opp || null;
+  const oppKid = sc.now?.opponent || opp?.kid || man?.opponent || null;
+  const match = plan?.match ? `${md(plan.match.start).text}（${md(plan.match.start).wd}）〜${md(plan.match.end || plan.match.start).text}（${md(plan.match.end || plan.match.start).wd}）` : "準備期間の前の週末";
+  let html = `
+    <h1>SvS 対戦</h1>
+    <p class="lead">相手の王国との比べっこです。準備の点は日ごとに、戦力はいまの数字で比べます。</p>`;
+  html += oppKid
+    ? `<div class="vshead card"><div class="side us"><small>わたしたち</small><b class="num">#${KIDN}</b></div><i>VS</i><div class="side"><small>相手</small><b class="num">#${esc(oppKid)}</b></div></div>`
+    : `<div class="note"><b>対戦相手はまだ決まっていません。</b>組み合わせは ${esc(match)}。決まったら、ここに相手との比較が出ます。</div>`;
+  // 今回の準備の点
+  if (sc.now && (sc.now.us != null || sc.now.days?.length)) html += svsScoreHtml(sc.now, "今回の準備の点", "日ごとの点と差", svs?.live?.at || svs?.updated_at);
+  else if (oppKid) html += `<div class="note">準備期間（${plan ? `${md(plan.prep.start).text} 9:00 から` : "月曜 9:00 から"}）が始まると、日ごとの準備の点がここに出ます。</div>`;
+  // 戦力の比較
+  if (oppKid && opp?.kid === Number(oppKid)) {
+    const us = d?.state || {}, them = opp.state || {};
+    const rows = CMP_ROWS.map(([k, l, s]) => cmpRow(l, s, us[k], them[k], k === "player_count" || k.startsWith("active") ? int : jp)).join("");
+    const ourTop = boardRows(d?.boards, "personal_power").map(r => r.score), ourLab = boardRows(d?.boards, "labyrinth").map(r => r.score);
+    const pos = [1, 5, 10, 20, 50];
+    const topRows = (a, b, f) => pos.filter(n => a[n - 1] != null && b[n - 1] != null).map(n => cmpRow(`${n}位の人`, "", a[n - 1], b[n - 1], f)).join("");
+    html += `<h2>戦力の比較 <small>Whiteout Stats の ${esc(ago(opp.at))} の数字</small></h2>
+      <div class="cmphead"><span></span><b class="num">#${KIDN}</b><span></span><b class="num">#${esc(oppKid)}</b><span></span></div>
+      ${rows ? `<ul class="cmplist">${rows}</ul>` : `<div class="note">数字がそろうと出ます。</div>`}
+      <h2>トップ層の厚み <small>個人の戦力・地底探検の順位ごと</small></h2>
+      <div class="grid2"><section class="card gcol"><h3>個人の戦力</h3><ul class="cmplist sm">${topRows(ourTop, opp.power || [], jp) || `<li class="dim">数字がそろうと出ます。</li>`}</ul></section>
+      <section class="card gcol"><h3>地底探検</h3><ul class="cmplist sm">${topRows(ourLab, opp.labyrinth || [], int) || `<li class="dim">数字がそろうと出ます。</li>`}</ul></section></div>
+      <h2>上位の同盟</h2>
+      <div class="grid2">${[["#" + KIDN, boardRows(d?.boards, "alliance_power")], ["#" + oppKid, opp.alliances || []]].map(([t, list]) => `<section class="card gcol"><h3>${esc(t)}</h3>
+        <ol class="gtop">${list.slice(0, 5).map((a, i) => `<li><span class="gn">${i + 1}</span><span class="gw"><b>[${esc(a.abbr)}]</b> ${esc(a.name || "")}${a.member_count ? `<small>${int(a.member_count)}人</small>` : ""}</span><span class="gd num" style="color:var(--ink)">${jp(a.score)}</span></li>`).join("")}</ol></section>`).join("")}</div>`;
+    // 相手のこれまで
+    const past = (opp.history || []).filter(r => !r.pending);
+    const scored = past.filter(r => r.prep_score != null).slice(0, 3), avg = scored.length ? scored.reduce((s, r) => s + Number(r.prep_score), 0) / scored.length : null;
+    const ourPast = (svs?.history || []).filter(r => !r.pending && r.prep_score != null).slice(0, 3), ourAvg = ourPast.length ? ourPast.reduce((s, r) => s + Number(r.prep_score), 0) / ourPast.length : null;
+    const last = past.find(r => r.days?.length);
+    html += `<h2>相手のこれまでの SvS</h2>
+      ${avg != null || ourAvg != null ? `<ul class="cmplist">${cmpRow("準備の点の平均", `点が分かる最近${Math.max(scored.length, ourPast.length)}回`, ourAvg, avg)}</ul>` : ""}
+      ${opp.totals?.prep_won != null ? `<p class="dim">記録のある回で 準備 ${int(opp.totals.prep_won)}勝 ${int(opp.totals.prep_lost)}敗・王城 勝ち ${int(opp.totals.castle_won)}／負け ${int(opp.totals.castle_lost)}／守った ${int(opp.totals.castle_held)}</p>` : ""}
+      ${last ? `<section class="card svsc"><div class="hd"><h2>相手の前回の準備（日ごと）</h2><span class="dim">${md(svsDate(last)).text}・対 #${esc(last.opponent)}</span></div>
+        <div class="tablewrap"><table><thead><tr><th>日</th><th class="r">#${esc(oppKid)}</th><th class="r">#${esc(last.opponent)}</th></tr></thead><tbody>
+        ${last.days.map(x => `<tr><td>${WDJ[Number(x.day) - 1] ?? esc(x.name)}・${esc(SVS_DAYS[Number(x.day) - 1]?.name || "")}</td><td class="r num">${jp(x.state_score)}</td><td class="r num">${jp(x.opponent_score)}</td></tr>`).join("")}
+        </tbody></table></div><p class="dim">日ごとの点が大きい日が、相手の得意な日です。</p></section>` : ""}
+      ${svsHistList(past.slice(0, 6), KIDN)}`;
+  } else if (oppKid) {
+    html += `<div class="note">相手の王国 #${esc(oppKid)} のデータは、次のデータ取得（1日3回）で入ります。</div>`;
+  }
+  // わたしたちの前回
+  if (sc.prev) html += svsScoreHtml(sc.prev, "3476 の前回の準備", `${md(svsDate(sc.prev)).text}・対 #${esc(sc.prev.opponent ?? "?")}`, null);
+  html += `<p class="dim">準備の点と SvS の記録は Whiteout Stats（10分ごとに更新）、戦力の数字は Whiteout Stats の王国の集計（上位100人の合計を含む）です。最新の点はゲーム内で確かめてください。準備で点を取るコツは <a href="#/prep">SvS の準備</a> へ。</p>`;
+  app.innerHTML = html;
+}
+
 // ---------- 備える：SvS の準備カレンダー ----------
 async function viewPrep() {
   const [ev, svs] = await Promise.all([load("content/events.json"), load("data/svs.json")]);
@@ -1669,6 +1791,7 @@ const SITEMAP = [
   ] },
   { title: "戦う", icon: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', items: [
     { name: "王国間の戦い（まとめ）", href: "wars/", text: "SvS・霜竜の覇者・雪原兵器工場リーグ戦と次の予定" },
+    { name: "SvS 対戦", href: "#/svs", text: "相手の王国との比較、準備の点（日ごと）、相手のこれまでの SvS" },
     { name: "日程", href: "#/events", text: "王城戦・SvS・霜竜などの予定" },
     { name: "霜竜の覇者", href: "dragon/", text: "流れ・参戦資格・同盟を移るとき・負傷兵・戦場のルール" },
     { name: "集結の着弾時刻", href: "tools/rally/", text: "複数の集結主が同時に着弾する時刻を出す" },
@@ -1727,6 +1850,7 @@ async function route() {
     else if (page === "sitemap") await viewSitemap();
     else if (page === "power") await viewPower();
     else if (page === "prep") await viewPrep();
+    else if (page === "svs") await viewSvs();
     else if (page === "record") await viewRecord();
     else if (page === "start") await viewStart();
     else await viewHome();

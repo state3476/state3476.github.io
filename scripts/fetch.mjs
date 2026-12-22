@@ -82,6 +82,9 @@ const pick = (o, fields) => Object.fromEntries(fields.filter((f) => o?.[f] !== u
 const STATE_FIELDS = [
   "kid", "name", "player_count", "alliance_count", "age_days", "opened_on", "power", "avg_power", "power_rank",
   "power_gain_7d", "labyrinth", "pet_power", "island_prosperity", "master_power", "active_7d", "active_30d",
+  // SvS の相手との比較に使う（2026-12-22 追加）
+  "active_14d", "gov_power", "kills", "troop_power", "hero_total", "chief_gear_power", "chief_charm_power",
+  "research_power", "building_power", "migrant_score",
 ];
 const KEEP_BOARDS = new Set([
   "alliance_power", "personal_power",
@@ -208,6 +211,34 @@ async function updateSvs(frosty) {
     });
     log.push(`SvS（Frosty）: スコア${out.live ? "あり" : "なし"}・ランキング${out.ranks ? "あり" : "なし"}`);
   }
+
+  // 相手の王国（比較用、2026-12-22 追加。無料キーで取れる）。
+  // 相手は Frosty の対戦カード → 今回の記録（準備が始まると出る）→ content/svs.json の手入力 の順で決める。
+  // 1回2回（王国の概要とランキング・SvS の記録）。同じ相手を3時間以内に取っていれば取らない。
+  await part("相手の王国", async () => {
+    let manual = null;
+    try { manual = JSON.parse(await fs.readFile(path.join(ROOT, "public", "content", "svs.json"), "utf8")); } catch {}
+    const pend = (out.history || []).find((r) => r.pending && r.opponent);
+    const from = out.matchup?.opponent ? "matchup" : pend ? "history" : manual?.opponent ? "manual" : null;
+    const opp = Number(out.matchup?.opponent || pend?.opponent || manual?.opponent) || null;
+    if (!opp || opp === KID) { delete out.opp; return; }
+    if (out.opp?.kid === opp && Date.now() - Date.parse(out.opp.at || 0) < 3 * 3600e3) { out.opp.from = from; return; }
+    const body = await api(`/states/${opp}?include=boards&limit=50`);
+    if (!body) throw new Error(`王国 ${opp} が見つかりません`);
+    const bd = trimBoards(body.boards ?? body.state?.boards);
+    const h = await api(`/states/${opp}/svs/history`);
+    const rows = firstArray(h, ["svs", "history", "seasons", "items", "rows", "results"]).filter((r) => r && (r.ts || r.date));
+    out.opp = {
+      kid: opp, from, at: now,
+      state: pick(body.state ?? body, STATE_FIELDS),
+      alliances: rowsOf(bd, "alliance_power").slice(0, 10),
+      power: rowsOf(bd, "personal_power").slice(0, 50).map((r) => r.score ?? null),
+      labyrinth: rowsOf(bd, "labyrinth").slice(0, 50).map((r) => r.score ?? null),
+      history: rows.slice(0, 10).map((r) => ({ ...pick(r, SVS_ROW), opponent: r.opponent?.kid ?? r.opponent ?? null, days: svsDays(r.prep_days) })),
+      totals: pick(h, ["prep_won", "prep_lost", "castle_won", "castle_lost", "castle_held"]),
+    };
+    log.push(`SvS 相手 #${opp}（${from}）: 記録 ${rows.length} 件`);
+  });
   if (ok) { out.updated_at = now; await writeJSON(file, out); }
 }
 
