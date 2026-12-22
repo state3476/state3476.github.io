@@ -1,4 +1,118 @@
 {
   "note": "王国の戦績です。新しいものを上に足してください。result は win（勝ち）・lose（負け）・draw（引き分け）・other（そのほか）。kind は日程と同じ（svs・castle・dragon・fortress・foundry・canyon）。label を書くと結果の札の文字を変えられます（例：「王城を守った」）。",
-  "results": []
+  "results": [
+    {
+      "date": "2026-12-06",
+      "kind": "svs",
+      "title": "SvS 対 #3481",
+      "result": "lose",
+      "label": "王城 負け",
+      "note": "準備 負け（22.9億 対 47.6億）／至高執政官 [WHY] Cow"
+    },
+    {
+      "date": "2026-11-08",
+      "kind": "svs",
+      "title": "SvS 対 #3326",
+      "result": "win",
+      "label": "王城 勝ち",
+      "note": "準備 勝ち（30.6億 対 5.4億）／至高執政官 [Diz] カニつん"
+    },
+    {
+      "date": "2026-10-10",
+      "kind": "svs",
+      "title": "SvS 対 #3383",
+      "result": "lose",
+      "label": "王城 負け",
+      "note": "準備 負け／至高執政官 [SYN] Anň"
+    },
+    {
+      "date": "2026-09-12",
+      "kind": "svs",
+      "title": "SvS 対 #3517",
+      "result": "win",
+      "label": "王城 勝ち",
+      "note": "準備 勝ち／至高執政官 [Lov] ayaka ᴸᵒᵛ"
+    },
+    {
+      "date": "2026-08-15",
+      "kind": "svs",
+      "title": "SvS 対 #3475",
+      "result": "other",
+      "label": "王城を守った",
+      "note": "準備 負け／執政官 [Diz] 真島の兄さんᴰᶦᶻ"
+    },
+    {
+      "date": "2026-07-18",
+      "kind": "svs",
+      "title": "SvS 対 #3499",
+      "result": "lose",
+      "label": "王城 負け",
+      "note": "準備 負け／至高執政官 [BKK] Sophia_ in_D"
+    },
+    {
+      "date": "2026-06-20",
+      "kind": "svs",
+      "title": "SvS 対 #3605",
+      "result": "other",
+      "label": "王城を守った",
+      "note": "準備 負け／執政官 [Diz] うめつん"
+    },
+    {
+      "date": "2026-05-23",
+      "kind": "svs",
+      "title": "SvS 対 #3453",
+      "result": "win",
+      "label": "王城 勝ち",
+      "note": "準備 勝ち／至高執政官 [Diz] ディズアム・バーキン D第2形態"
+    },
+    {
+      "date": "2026-04-25",
+      "kind": "svs",
+      "title": "SvS 対 #3503",
+      "result": "lose",
+      "label": "王城 負け",
+      "note": "準備 負け／至高執政官 [DOG] タロᴰᴼᴳ"
+    },
+    {
+      "date": "2026-03-28",
+      "kind": "svs",
+      "title": "SvS 対 #3469",
+      "result": "other",
+      "label": "王城を守った",
+      "note": "準備 負け／執政官 [Ngs] なたろん@ɴᴀᴛᴀʀᏫɴᴺᵍˢ"
+    },
+    {
+      "date": "2026-02-28",
+      "kind": "svs",
+      "title": "SvS 対 #3489",
+      "result": "other",
+      "label": "王城を守った",
+      "note": "準備 負け／執政官 [Ngs] じゅり໒꒱"
+    },
+    {
+      "date": "2026-01-31",
+      "kind": "svs",
+      "title": "SvS 対 #3498",
+      "result": "lose",
+      "label": "王城 負け",
+      "note": "準備 勝ち／執政官 [Ngs] Amelia"
+    },
+    {
+      "date": "2026-01-03",
+      "kind": "svs",
+      "title": "SvS 対 #3456",
+      "result": "lose",
+      "label": "王城 負け",
+      "note": "準備 勝ち／執政官 [Ngs] らる＊婆"
+    },
+    {
+      "date": "2025-12-06",
+      "kind": "svs",
+      "title": "SvS 対 #3464",
+      "result": "win",
+      "label": "王城 勝ち",
+      "note": "準備 勝ち／至高執政官 [Ngs] joker"
+    }
+  ],
+  "source": "SvS は Whiteout Stats の王国ページ（whiteoutstats.com/state/3476）の「SvS」の表から。日付は Whiteout Stats の表示のまま（2026-12-22 に写した）。"
 }

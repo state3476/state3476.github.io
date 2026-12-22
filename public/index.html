@@ -511,6 +511,8 @@
   /* 戦績・伸びた人 */
   .rec { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .rec li { display: grid; grid-template-columns: 4em 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; }
+  .rec .when small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .rec .res { text-align: center; }
   .rec .when { font-family: "Barlow Condensed", sans-serif; font-size: 22px; font-weight: 700; }
   .rec p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
   .rec .res { font-weight: 800; padding: 4px 14px; border-radius: 999px; background: var(--sunk); white-space: nowrap; }
@@ -1579,10 +1581,13 @@ async function viewRecord() {
     <h1>戦績・伸びた人</h1>
     <p class="lead">王国の勝ち負けと、この1週間で伸びた人です。伸びた人は、上がった人だけを出しています。</p>
     <h2>戦績</h2>
-    ${res.length ? `<ul class="rec">${res.map(r => { const k = RESULT[r.result] || RESULT.other; return `<li class="card"><span class="when num">${md(r.date).text}</span>
+    ${(() => { const sv = res.filter(r => r.kind === "svs"); if (!sv.length) return ""; const w = sv.filter(r => r.result === "win").length, d = sv.filter(r => r.result === "other").length;
+      return `<dl class="stats"><div><dt>SvS の回数</dt><dd class="num">${sv.length}</dd></div><div><dt>王城 勝ち</dt><dd class="num">${w}</dd></div><div><dt>王城を守った</dt><dd class="num">${d}</dd></div><div><dt>準備 勝ち</dt><dd class="num">${sv.filter(r => /準備 勝ち/.test(r.note || "")).length}</dd></div></dl>`; })()}
+    ${res.length ? `<ul class="rec">${res.map((r, i) => { const k = RESULT[r.result] || RESULT.other; return `${i === 5 ? `</ul><details class="past"><summary>前の記録（${res.length - 5}件）</summary><ul class="rec">` : ""}<li class="card"><span class="when num">${md(r.date).text}${r.date.slice(0, 4) !== todayJst().slice(0, 4) ? `<small>${r.date.slice(0, 4)}年</small>` : ""}</span>
       <div><span class="kind ${esc(r.kind || "")}">${esc(kinds[r.kind] || r.kind || "")}</span> <b>${esc(r.title || "")}</b>${r.note ? `<p>${esc(r.note)}</p>` : ""}</div>
-      <span class="res ${k[1]}">${esc(r.label || k[0])}</span></li>`; }).join("")}</ul>`
+      <span class="res ${k[1]}">${esc(r.label || k[0])}</span></li>`; }).join("")}</ul>${res.length > 5 ? "</details>" : ""}`
       : `<div class="note">まだ記録がありません。王城戦・SvS・霜竜の覇者の結果が出たら、ここに入ります。</div>`}
+    ${res.length && rec?.source ? `<p class="dim">${esc(rec.source)}</p>` : ""}
     ${past.length ? `<h2>SvS のこれまで <small>Whiteout Stats の記録</small></h2>
     <ul class="rec svsrec">${past.map(r => `<li class="card"><span class="when num">${md(svsDate(r)).text}</span>
       <div><b>対 #${esc(r.opponent)}</b>${r.prep_score != null ? `<p>準備 ${jp(r.prep_score)} 対 ${jp(r.opponent_prep_score)}</p>` : ""}</div>
