@@ -3,8 +3,10 @@
   "kid": 3476,
   "description": "王国3476の勢力図・イベント日程・王国のルール・ツールをまとめたページです。",
   "links": [
-    { "label": "同盟サイト", "url": "" },
-    { "label": "Discord", "url": "" }
+    {
+      "label": "Discord",
+      "url": ""
+    }
   ],
   "contact": ""
 }
