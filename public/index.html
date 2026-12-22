@@ -542,6 +542,15 @@
   .words div { padding: 12px 16px; }
   .words dt { font-weight: 800; font-size: 14px; }
   .words dd { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  /* 執政官 */
+  a.pres { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; margin: 0 0 24px; color: var(--ink); text-decoration: none; border: 1px solid #F1D58A; background: linear-gradient(180deg, #FFF8E3, var(--surface)); }
+  a.pres:hover { text-decoration: none; box-shadow: 0 0 0 2px #F1D58A; }
+  .pres .pi { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #FFF0C2; color: #B9851C; }
+  .pres .pi svg { width: 24px; height: 24px; }
+  .pres small { display: block; font-size: 12px; color: var(--muted); }
+  .pres b { font-size: 18px; font-family: var(--font-round); overflow-wrap: anywhere; }
+  .pres .pm { font-size: 12px; text-align: right; line-height: 1.6; }
+  .pres-dd { font-size: 16px !important; font-weight: 700; overflow-wrap: anywhere; }
   /* SvS 対戦（相手との比較） */
   .vshead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 16px 20px; margin-bottom: 16px; text-align: center; }
   .vshead .side { display: grid; gap: 2px; }
@@ -783,6 +792,7 @@ async function viewPower() {
       ${stat("総戦力", jp(s.power))}
       ${stat("7日の戦力増", jp(s.power_gain_7d))}
       ${stat("全王国中の戦力順位", s.power_rank ? int(s.power_rank) + "位" : "–")}
+      ${(p => p ? `<div><dt>執政官</dt><dd class="pres-dd">${esc(p.name)}${p.tag ? ` <a class="tag" href="#/alliance/${encodeURIComponent(p.tag)}">[${esc(p.tag)}]</a>` : ""}</dd></div>` : "")(presidentOf(site, d))}
     </dl>`;
 
   // 箱主の目安：同盟ごとに地底探検の最上位の人
@@ -1302,6 +1312,19 @@ function setNav(page) {
   sn.hidden = false;
 }
 
+// ---------- 執政官（自動で取れたもの → サイト設定の手入力） ----------
+function presidentOf(site, d) {
+  const a = d?.state?.president, m = site?.president;
+  if (a?.name) return { name: a.name, tag: a.alliance || "", when: d.updated_at ? ago(d.updated_at) : "", src: "Whiteout Stats" };
+  if (m?.name) return { name: m.name, tag: m.alliance || "", when: m.checked ? md(m.checked).text : "", src: "手入力" };
+  return null;
+}
+const CROWN_I = '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>';
+function presidentHtml(p) {
+  if (!p) return "";
+  return `<a class="pres card" href="officials/"><span class="pi">${SVG(CROWN_I)}</span><span class="pw"><small>王国 3476 の執政官</small><b>${esc(p.name)}</b>${p.tag ? ` <span class="tag">[${esc(p.tag)}]</span>` : ""}</span><span class="pm dim">${p.when ? esc(p.when) + " 時点" : ""}<br>官職とバフ →</span></a>`;
+}
+
 // ---------- 日付の小さな関数 ----------
 const jstAt = (iso, hm = "09:00") => new Date(`${iso}T${hm}:00+09:00`);
 const addDays = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -1450,6 +1473,7 @@ async function viewHome() {
   app.innerHTML = `
     <h1>今週の <span class="num">${esc(site?.kid ?? 3476)}</span></h1>
     <p class="lead">${td.text}（${td.wd}）。次の大きな予定と、今日やることをまとめています。</p>
+    ${presidentHtml(presidentOf(site, d))}
     <div class="wk">
       <div>${nb || `<div class="note">大きな予定はまだ日程に入っていません。</div>`}
         ${soon.length ? `<h3 class="soonh">この先の予定</h3><ul class="soon">${soon.map(e => `<li><span class="num">${md(e.start).text}</span><span class="dim">（${md(e.start).wd}）</span><span class="kind ${esc(e.kind)}">${esc(kinds[e.kind] || e.kind)}</span><span>${esc(e.title)}</span></li>`).join("")}</ul><a class="more-l" href="#/events">日程をすべて見る →</a>` : ""}</div>

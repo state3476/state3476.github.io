@@ -259,7 +259,7 @@ function bindInputs() {
   app.querySelectorAll("[data-path]").forEach(el => {
     el.addEventListener("input", () => {
       const keys = el.dataset.path.split(".");
-      let o = doc; for (let i = 0; i < keys.length - 1; i++) o = o[keys[i]];
+      let o = doc; for (let i = 0; i < keys.length - 1; i++) o = (o[keys[i]] ??= {});
       const k = keys[keys.length - 1];
       if (el.dataset.lines !== undefined) o[k] = el.value.split("\n").map(s => s.trim()).filter(Boolean);
       else o[k] = el.value;
@@ -383,6 +383,14 @@ function renderSite() {
         <div><label>連絡先（任意）</label><input type="text" data-path="contact" value="${esc(doc.contact || "")}"></div>
       </div>
       <div><label>説明（勢力図ページの見出しの下に出ます）</label><textarea data-path="description">${esc(doc.description || "")}</textarea></div>
+    </section>
+    <h2>執政官 <span class="dim">自動で取れないときに表示します。変わったら直してください</span></h2>
+    <section class="card">
+      <div class="row c2">
+        <div><label>名前</label><input type="text" data-path="president.name" value="${esc(doc.president?.name || "")}"></div>
+        <div><label>同盟のタグ</label><input type="text" data-path="president.alliance" value="${esc(doc.president?.alliance || "")}"></div>
+      </div>
+      <div><label>確かめた日（例 2026-12-22）</label><input type="text" data-path="president.checked" value="${esc(doc.president?.checked || "")}"></div>
     </section>
     <h2>メニューのリンク <span class="dim">URL が空のものは表示されません</span></h2>
     <div class="items">${links.map((l, i) => `

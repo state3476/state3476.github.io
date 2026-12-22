@@ -259,6 +259,13 @@ try {
   const body = await api(`/states/${KID}?include=boards&limit=${config.board_limit ?? 100}`);
   if (!body) throw new Error(`王国 ${KID} が見つかりません`);
   const state = pick(body.state ?? body, STATE_FIELDS);
+  // 執政官（2026-12-22 追加）。API の説明に項目名がないので、それらしい項目を探す。見つからなければサイト設定の手入力を使う
+  {
+    const raw = body.state ?? body;
+    console.log("王国の項目:", Object.keys(raw || {}).join(","));
+    const k = Object.entries(raw || {}).find(([key, v]) => /king|president|governor|ruler|leader/i.test(key) && v && typeof v === "object" && !Array.isArray(v))?.[1];
+    if (k) state.president = { name: k.nick_name ?? k.name ?? null, alliance: k.alliance?.abbr ?? k.alliance_abbr ?? (typeof k.alliance === "string" ? k.alliance : null), uid: k.uid ?? null };
+  }
   const boards = trimBoards(body.boards ?? body.state?.boards);
   // ランキングの行にアイコンがなければ、上位3人だけプレイヤー情報から探す（失敗しても続ける）
   {
