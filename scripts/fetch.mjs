@@ -321,7 +321,8 @@ try {
     const name = state.president?.name || site?.president?.name;
     if (name) {
       const m = allMembers.find((x) => x.nick_name === name);
-      const uid = state.president?.uid ?? m?.uid ?? null;
+      const inBoard = boards.flatMap((b) => b.rows).find((r) => r.nick_name === name && r.uid != null);
+      const uid = state.president?.uid ?? m?.uid ?? inBoard?.uid ?? null;
       const r = uid != null ? await api(`/players/${encodeURIComponent(uid)}?id_type=uid&include=base`) : null;
       const pl = r?.player ?? null;
       await writeJSON(path.join(DATA, "president.json"), {
