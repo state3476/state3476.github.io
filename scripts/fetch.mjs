@@ -7,6 +7,9 @@
 //   public/data/alliances/<タグ>.json 上位同盟の名簿
 //   history/snapshots/<日付>.json    毎日の記録（小さくまとめたもの。リポジトリに残して推移の比較に使う）
 //   public/data/history.json        直近の記録をまとめたもの（サイトで前回比を出すのに使う）
+//   public/data/svs.json            SvS の対戦相手・準備のスコア・過去の結果（Frosty のキーならランキングも）
+//
+// 環境変数 WOS_MODE=svs のときは SvS だけを取る（準備期間中に1時間ごとに動かす用。1回2〜20回ほど）
 
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -147,13 +150,79 @@ async function updatePeople(members, complete) {
   log.push(`名簿の記録: ${Object.keys(db.people).length}人（新しく ${added}人、同盟の移動 ${moved}件）`);
 }
 
+// ---------- SvS ----------
+// 無料キーで取れるもの: /states/{kid}/svs/history（対戦相手・準備の点・日ごとの点・勝ち負け。10分ごとに更新）
+// Frosty だけのもの: /svs（対戦カード）・/svs/scores（5分ごとの点）・/svs/ranks（個人・同盟のランキング）
+// Frosty かどうかは /usage の frosty で分かるので、加入したら自動で切り替わる。
+const SVS_ROW = ["season", "date", "ts", "opponent", "prep", "castle", "result", "pending", "prep_score", "opponent_prep_score"];
+const SVS_DAY = ["day", "name", "status", "state_score", "opponent_score", "begin_ts", "end_ts"];
+const SVS_PLAYER = ["rank", "pair_rank", "nick_name", "alliance_abbr", "score"];
+const SVS_ALLIANCE = ["rank", "pair_rank", "abbr", "name", "score"];
+const svsDays = (list) => (Array.isArray(list) ? list : []).map((d) => pick(d, SVS_DAY));
+
+async function updateSvs(frosty) {
+  const file = path.join(DATA, "svs.json");
+  let out = {};
+  try { out = JSON.parse(await fs.readFile(file, "utf8")) || {}; } catch {}
+  let ok = 0;
+  // 1つ失敗しても、ほかのデータと前回の値は残す
+  const part = async (name, fn) => {
+    try { await fn(); ok++; }
+    catch (e) { if (e instanceof BudgetExhausted) throw e; console.error(e); log.push(`SvS ${name}: 取得に失敗（${e.message.slice(0, 120)}）`); }
+  };
+
+  await part("履歴", async () => {
+    const h = await api(`/states/${KID}/svs/history`);
+    const rows = firstArray(h, ["history", "seasons", "svs", "items", "rows", "results"]).filter((r) => r && (r.ts || r.date));
+    if (!rows.length) { if (h) console.log("SvS 履歴の項目:", Object.keys(h).join(",")); return; }
+    out.history = rows.slice(0, 20).map((r) => ({
+      ...pick(r, SVS_ROW),
+      opponent: r.opponent?.kid ?? r.opponent ?? null,
+      days: svsDays(r.prep_days),
+      king: r.king ? { name: r.king.name ?? null, alliance: r.king.alliance ?? null } : null,
+    }));
+    out.totals = pick(h, ["prep_won", "prep_lost", "castle_won", "castle_lost", "castle_held"]);
+    log.push(`SvS 履歴: ${rows.length} 件`);
+  });
+
+  out.frosty = !!frosty;
+  if (!frosty) { delete out.matchup; delete out.live; delete out.ranks; }
+  else {
+    await part("対戦カード", async () => {
+      const m = await api(`/states/${KID}/svs`);
+      out.matchup = m ? { season: m.season ?? null, stage: m.stage ?? null, bye: !!m.bye, opponent: m.opponent?.kid ?? null } : null;
+    });
+    await part("スコア", async () => {
+      const s = await api(`/states/${KID}/svs/scores`); // まだ点がないときは 404（null）
+      out.live = s ? { ...pick(s, ["season", "stage", "score", "opponent_score"]), opponent: s.opponent?.kid ?? null, days: svsDays(s.days), at: now } : null;
+    });
+    await part("ランキング", async () => {
+      const ranks = { players: {}, alliances: {} };
+      const started = (out.live?.days ?? []).filter((d) => d.begin_ts && d.begin_ts * 1000 <= Date.now()).map((d) => `day_${d.day}`);
+      if (out.live) for (const type of ["players", "alliances"]) for (const phase of ["overall", ...started]) {
+        const r = await api(`/states/${KID}/svs/ranks?type=${type}&phase=${phase}&scope=state&limit=${type === "players" ? 100 : 30}`);
+        const rows = firstArray(r, ["ranks", "rows", type, "entries", "items"]).filter((x) => x && x.score != null && x.rank != null);
+        if (rows.length) ranks[type][phase] = rows.map((x) => pick(x, type === "players" ? SVS_PLAYER : SVS_ALLIANCE));
+      }
+      out.ranks = Object.keys(ranks.players).length || Object.keys(ranks.alliances).length ? { ...ranks, season: out.live?.season ?? null, at: now } : null;
+    });
+    log.push(`SvS（Frosty）: スコア${out.live ? "あり" : "なし"}・ランキング${out.ranks ? "あり" : "なし"}`);
+  }
+  if (ok) { out.updated_at = now; await writeJSON(file, out); }
+}
+
 // ---------- 本体 ----------
+const SVS_ONLY = process.env.WOS_MODE === "svs";
 const log = [];
 try {
   const usage = await api("/usage", { counted: false });
   const remaining = usage?.daily?.remaining ?? 5000;
   budget = Math.max(0, remaining - (config.daily_safety_margin ?? 50));
-  console.log(`本日の残り回数: ${remaining}（今回使える上限: ${budget}）`);
+  console.log(`本日の残り回数: ${remaining}（今回使える上限: ${budget}）・Frosty: ${usage?.frosty ? "はい" : "いいえ"}`);
+
+  // 0) SvS（失敗しても続ける）
+  await updateSvs(usage?.frosty === true);
+  if (SVS_ONLY) { console.log(log.join("\n")); process.exit(0); }
 
   // 1) 王国の概要とランキング
   const body = await api(`/states/${KID}?include=boards&limit=${config.board_limit ?? 100}`);

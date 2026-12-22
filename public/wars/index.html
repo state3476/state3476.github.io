@@ -453,7 +453,7 @@
       icon: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>',
       text: "2つの王国が、準備期間のポイントで競います。勝った王国は戦闘日に有利になり、負けた側の王国で王城戦が行われます。",
       points: ["組み合わせ 土・日 → 準備期間 月〜土 → 戦闘日 土", "準備期間は日ごとにテーマが変わる", "戦闘日 19:00〜翌7:00（王城戦は 21:00 から、日本時間）"],
-      page: null, src: "altema.jp・Whiteout Stats" },
+      page: "../#/prep", pageLabel: "準備と点数", src: "altema.jp・Whiteout Stats" },
     { kind: "dragon", name: "霜竜の覇者", sub: "Frostdragon Tyrant",
       icon: '<path d="M12 3c1 4 6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
       text: "エリアの上位の同盟が、霜竜の戦場で霜竜王城を奪い合います。いちばん長く占領した領主が「霜竜の覇者」になります。",
@@ -477,7 +477,7 @@
       <p>${esc(w.text)}</p>
       ${n ? `<div class="next">次の予定<b>${md(n.start)}${n.end && n.end !== n.start ? `〜${md(n.end)}` : ""}　${esc(n.title)}</b>${n.time ? esc(n.time) : ""}</div>` : `<div class="next none">次の予定は、まだ日程に入っていません</div>`}
       <ul>${w.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
-      <div class="go">${w.page ? `<a class="main" href="${w.page}">くわしいページ</a>` : `<span class="off">ページ準備中</span>`}<a class="sub" href="../#/events">日程</a></div>
+      <div class="go">${w.page ? `<a class="main" href="${w.page}">${esc(w.pageLabel || "くわしいページ")}</a>` : `<span class="off">ページ準備中</span>`}<a class="sub" href="../#/events">日程</a></div>
       <div class="src">出典：${esc(w.src)}</div>
     </section>`;
   }).join("");
