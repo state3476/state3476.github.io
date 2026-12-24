@@ -289,7 +289,7 @@ function slimPlayer(o) {
   const ranks = sec("ranks");
   const troops = firstArray(sec("troops") ?? sec("troop_levels"), ["troops", "items"]).map((t) => pick(t, ["type", "tier", "fire_crystal_level"]));
   return {
-    base: { ...pick(pl, ["uid", "chief_id", "nick_name", "kid", "power", "furnace_level", "kills", "office"]), avatar: pl.avatar_url ?? findAvatar(pl),
+    base: { ...pick(pl, ["uid", "chief_id", "nick_name", "kid", "power", "furnace_level", "kills", "office", "x", "y"]), avatar: pl.avatar_url ?? findAvatar(pl),
       alliance: pl.alliance ? pick(pl.alliance, ["abbr", "name", "rank", "rank_label"]) : null },
     ranks: ranks ? { ...pick(ranks, ["power_rank", "kills_rank", "furnace_rank", "migrant_rank", "labyrinth", "labyrinth_rank"]),
       boards: (ranks.leaderboards || []).map((b) => pick(b, ["name", "value", "state_rank"])) } : null,
@@ -334,7 +334,9 @@ async function updatePlayers(members) {
       hist.push([today, sp.base.power ?? m.power ?? null, sp.ranks?.labyrinth ?? null, sp.base.furnace_level ?? m.furnace_level ?? null]);
       const pdb = db?.people?.[uid];
       await writeJSON(file, { updated_at: now, ...sp, stats, hist: hist.slice(-90), first: pdb?.first ?? null, mv: pdb?.mv ?? [] });
-      rows.push([Number(uid), sp.base.nick_name ?? m.nick_name ?? "", sp.base.alliance?.abbr ?? m.abbr ?? "", sp.base.power ?? m.power ?? null, sp.base.furnace_level ?? m.furnace_level ?? null]);
+      // 一覧の行: [uid, 名前, 同盟, 戦力, 炉Lv, x, y]（x, y は地図用。2026-12-24 追加）
+      rows.push([Number(uid), sp.base.nick_name ?? m.nick_name ?? "", sp.base.alliance?.abbr ?? m.abbr ?? "", sp.base.power ?? m.power ?? null, sp.base.furnace_level ?? m.furnace_level ?? null,
+        Number.isFinite(sp.base.x) ? sp.base.x : null, Number.isFinite(sp.base.y) ? sp.base.y : null]);
     }
   }
   rows.sort((a, b) => (b[3] || 0) - (a[3] || 0));

@@ -547,6 +547,34 @@
   .popchart .mv { font-size: 12px; font-weight: 700; fill: var(--ink); }
   .popchart .md { font-size: 10px; fill: var(--muted); }
   .popchart .md.up { fill: var(--ok); } .popchart .md.dn { fill: var(--down); }
+  /* 王国の地図 */
+  .mapbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+  .mapbar button, .mapbar select, .mapbar input { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); }
+  .mapbar input { font-weight: 400; min-width: 9em; flex: 1; max-width: 16em; }
+  .mapbar button:hover { border-color: var(--accent); }
+  .mapwrap { position: relative; padding: 0; overflow: hidden; background: #EEF3FB; }
+  #map { display: block; width: 100%; height: min(70vh, 720px, max(320px, 75vw)); touch-action: none; cursor: grab; user-select: none; }
+  #map:active { cursor: grabbing; }
+  #map .land { fill: #F7FAFF; stroke: #B9C6E6; stroke-width: 3; vector-effect: non-scaling-stroke; }
+  #map .grid line { stroke: #DCE3F3; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  #map .sun polygon { fill: #FFE7A8; stroke: #E7B43F; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  #map .sun text { font-size: 18px; font-weight: 800; text-anchor: middle; fill: #8A5A00; }
+  #map .mc { stroke: #FFFFFF; stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .9; cursor: pointer; }
+  #map .mc.sel { stroke: #1D2340; stroke-width: 3; opacity: 1; }
+  #map .mf rect { fill-opacity: .55; stroke: #1D2340; stroke-width: 1.2; vector-effect: non-scaling-stroke; cursor: pointer; }
+  #map .mf text { font-weight: 800; text-anchor: middle; dominant-baseline: central; fill: #1D2340; pointer-events: none; }
+  #map .mlab { display: none; pointer-events: none; }
+  #map .mlab.on { display: inline; }
+  #map .mlab text { text-anchor: middle; dominant-baseline: hanging; fill: #1D2340; font-weight: 700; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; stroke-linejoin: round; }
+  .mapzoom { position: absolute; right: 10px; bottom: 10px; display: grid; gap: 6px; }
+  .mapzoom button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-size: 22px; font-weight: 700; color: var(--ink); box-shadow: 0 2px 8px rgba(29,35,64,.12); }
+  .mapinfo[hidden] { display: none; }
+  .mapinfo { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 12px 16px; margin-top: 8px; }
+  .mapinfo .xyc { margin-left: auto; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 13px; }
+  .maplegend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0; font-size: 12px; color: var(--muted); }
+  .maplegend span { display: inline-flex; align-items: center; gap: 5px; }
+  .maplegend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .maplegend i.sq { border-radius: 2px; transform: rotate(45deg); background: #FFFFFF; border: 1.5px solid #1D2340; }
   /* サイトの更新 */
   .ups { list-style: none; margin: 0; padding: 4px 16px; }
   .ups li { display: grid; grid-template-columns: 3.2em 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
@@ -1515,15 +1543,128 @@ async function viewPlayer(uid) {
     <p class="dim">${esc(ago(d.updated_at))} の取得（Whiteout Stats・1日1回）。英雄は闘技場の防衛に出している英雄だけです。数字はゲーム内の表示と少し違うことがあります。</p>`;
 }
 
+// ---------- 王国の地図（2026-12-24） ----------
+// 工程ステーション（data/facilities.json、1日3回）と、戦力の上位600人の都市（data/players/index.json の x, y、1日1回）。
+// ゲームのようなひし形で描く。向きは「向きを変える」で90度ずつ回せる（ゲームの画面に合わせて選ぶ）。
+// 最初は王国全体、次からは前回の位置（localStorage "map-view"）。#/map?x=588&y=327&z=4 で位置を共有できる。
+const MAP_C = 600, MAP_PAL = ["#5B6FD0", "#E8784A", "#2FA58C", "#C9549A", "#E7B43F", "#7A5BD0", "#3C9AD8", "#B0703A", "#6BAF3C", "#D8505A"];
+async function viewMap(query) {
+  const [idx, fac, st] = await Promise.all([load("data/players/index.json"), load("data/facilities.json"), load("data/state.json")]);
+  const cities = (idx?.players || []).filter(r => r[5] != null && r[6] != null).map(r => ({ uid: r[0], n: r[1], a: r[2] || "", p: Number(r[3]) || 0, f: r[4], x: r[5], y: r[6] }));
+  const facs = (fac?.facilities || []).map(facInfo).filter(f => f.x != null);
+  const tops = boardRows(st?.boards, "alliance_power").slice(0, 10).map(a => a.abbr);
+  const color = t => { const i = tops.indexOf(t); return i >= 0 ? MAP_PAL[i] : "#9AA0B4"; };
+  const qs = new URLSearchParams(query || "");
+  let saved = null; try { saved = JSON.parse(localStorage.getItem("map-view") || "null"); } catch {}
+  let rot = Number(qs.get("r") ?? saved?.r ?? 0) % 4, z = 1, cx = 0, cy = 600;
+  const rotP = (x, y) => { let dx = x - MAP_C, dy = y - MAP_C; for (let i = 0; i < rot; i++) [dx, dy] = [-dy, dx]; return [dx + MAP_C, dy + MAP_C]; };
+  const unrot = (x, y) => { let dx = x - MAP_C, dy = y - MAP_C; for (let i = 0; i < rot; i++) [dx, dy] = [dy, -dx]; return [dx + MAP_C, dy + MAP_C]; };
+  const proj = (x, y) => { const [a, b] = rotP(x, y); return [a - b, (a + b) / 2]; };
+  const unproj = (px, py) => { const a = py + px / 2, b = py - px / 2; return unrot(a, b); };
+  const goTo = (gx, gy, zz) => { [cx, cy] = proj(gx, gy); z = Math.max(1, Math.min(24, zz)); };
+  if (qs.get("x") && qs.get("y")) goTo(Number(qs.get("x")), Number(qs.get("y")), Number(qs.get("z") || 4));
+  else if (saved && saved.cx != null && (saved.r ?? 0) === rot) ({ cx, cy, z } = saved);
+  const maxP = Math.max(1, ...cities.map(c => c.p));
+  const chips = tops.filter(t => cities.some(c => c.a === t));
+  app.innerHTML = `
+    <h1>王国の地図</h1>
+    <p class="lead">工程ステーションと、戦力の上位${cities.length ? int(cities.length) : "600"}人の都市です。ドラッグで移動、ホイールや2本指で拡大縮小。点を押すとくわしく出ます。</p>
+    <div class="mapbar">
+      <button type="button" data-go="all">全体</button><button type="button" data-go="sun">太陽城</button>
+      <select id="mapal" aria-label="同盟へ移動"><option value="">同盟へ移動…</option>${chips.map(t => `<option>${esc(t)}</option>`).join("")}</select>
+      <input type="search" id="mapq" placeholder="名前で探す" aria-label="名前で探す" list="mapnames"><datalist id="mapnames">${cities.slice(0, 600).map(c => `<option value="${esc(c.n)}">`).join("")}</datalist>
+      <button type="button" data-go="rot">向きを変える</button><button type="button" data-go="share">この位置を共有</button>
+    </div>
+    <div class="mapwrap card"><svg id="map" role="img" aria-label="王国の地図">
+      <g id="mw">
+        <polygon class="land" points="${[[0, 0], [1200, 0], [1200, 1200], [0, 1200]].map(p => proj(...p).join(",")).join(" ")}"/>
+        <g class="grid">${[200, 400, 600, 800, 1000].map(v => `<line x1="${proj(v, 0)[0]}" y1="${proj(v, 0)[1]}" x2="${proj(v, 1200)[0]}" y2="${proj(v, 1200)[1]}"/><line x1="${proj(0, v)[0]}" y1="${proj(0, v)[1]}" x2="${proj(1200, v)[0]}" y2="${proj(1200, v)[1]}"/>`).join("")}</g>
+        <g class="axl" id="axl"></g>
+        <g class="sun" transform="translate(${proj(MAP_C, MAP_C).join(",")})"><polygon points="0,-34 68,0 0,34 -68,0"/><text y="6">太陽城</text></g>
+        <g id="mfac">${facs.map((f, i) => `<g class="mf" data-i="${i}" transform="translate(${proj(f.x, f.y).join(",")})"><rect x="-9" y="-9" width="18" height="18" rx="4" transform="rotate(45)" style="fill:${f.tag ? color(f.tag) : "#FFFFFF"}"/><text y="0">${esc(f.type.ja.slice(0, 1))}</text></g>`).join("")}</g>
+        <g id="mcity">${cities.map((c, i) => `<circle class="mc" data-i="${i}" cx="${proj(c.x, c.y)[0]}" cy="${proj(c.x, c.y)[1]}" data-r="${(2.2 + 4.5 * Math.sqrt(c.p / maxP)).toFixed(2)}" style="fill:${color(c.a)}"/>`).join("")}</g>
+        <g id="mlab" class="mlab">${cities.map((c, i) => `<text data-i="${i}" x="${proj(c.x, c.y)[0]}" y="${proj(c.x, c.y)[1]}">${esc(c.n)}</text>`).join("")}</g>
+      </g></svg>
+      <div class="mapzoom"><button type="button" data-z="1.6" aria-label="拡大">＋</button><button type="button" data-z="0.625" aria-label="縮小">−</button></div>
+    </div>
+    <div id="mapinfo" class="mapinfo card" hidden></div>
+    <div class="maplegend">${chips.map(t => `<span><i style="background:${color(t)}"></i>${esc(t)}</span>`).join("")}<span><i style="background:#9AA0B4"></i>そのほか</span><span><i class="sq"></i>工程ステーション（色＝持ち主）</span></div>
+    ${cities.length ? "" : `<div class="note">都市の位置は、次の朝のデータ取得（1日1回）のあとに出ます。いまは工程ステーションだけです。</div>`}
+    <p class="dim">都市は ${idx?.updated_at ? esc(ago(idx.updated_at)) : "–"}、ステーションは ${fac?.updated_at ? esc(ago(fac.updated_at)) : "–"} の Whiteout Stats のデータです。都市は移転していることがあります。同盟本部・同盟旗と、上位600人より下の人の都市は載っていません。向きはゲームの画面と違うことがあるので、「向きを変える」で合わせてください。</p>`;
+  const svg = app.querySelector("#map"), mw = app.querySelector("#mw"), info = app.querySelector("#mapinfo");
+  const BW = 2560;
+  const render = () => {
+    const r = svg.getBoundingClientRect(), asp = r.height / Math.max(1, r.width);
+    const W0 = Math.max(BW, 1320 / asp);  // 王国全体（ひし形 2400×1200）が縦にも横にも入る幅
+    const w = W0 / z, h = W0 * asp / z;
+    svg.setAttribute("viewBox", `${cx - w / 2} ${cy - h / 2} ${w} ${h}`);
+    const u = w / Math.max(1, r.width); // 画面の1px が地図の何単位か
+    const g = Math.pow(z, 0.35) * Math.min(1, Math.max(0.55, r.width / 760)); // 拡大すると点も少し大きく。スマホは小さめ
+    svg.querySelectorAll(".mc").forEach(c => c.setAttribute("r", (c.dataset.r * g * u).toFixed(2)));
+    svg.querySelectorAll(".mf").forEach(m => { m.firstElementChild.setAttribute("transform", `rotate(45) scale(${(0.75 * g * u).toFixed(3)})`); m.lastElementChild.setAttribute("font-size", (11 * g * u).toFixed(2)); });
+    const lab = svg.querySelector("#mlab"); lab.setAttribute("font-size", (11 * u).toFixed(2)); lab.classList.toggle("on", z >= 5);
+    lab.querySelectorAll("text").forEach(t => t.setAttribute("dy", (9 * g * u).toFixed(2)));
+    svg.querySelector(".sun").setAttribute("transform", `translate(${proj(MAP_C, MAP_C).join(",")}) scale(${Math.min(1, 1.3 * g * u).toFixed(3)})`);
+    try { localStorage.setItem("map-view", JSON.stringify({ cx, cy, z, r: rot })); } catch {}
+  };
+  const toWorld = (clientX, clientY) => { const p = svg.createSVGPoint(); p.x = clientX; p.y = clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+  const zoomAt = (k, clientX, clientY) => {
+    const nz = Math.max(1, Math.min(24, z * k)); if (nz === z) return;
+    const a = toWorld(clientX, clientY); const f = z / nz; cx = a.x + (cx - a.x) * f; cy = a.y + (cy - a.y) * f; z = nz; render();
+  };
+  const pts = new Map(); let last = null, moved = 0, pinch = null;
+  svg.addEventListener("pointerdown", e => { try { svg.setPointerCapture(e.pointerId); } catch {} pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; last = [e.clientX, e.clientY];
+    if (pts.size === 2) { const [p1, p2] = [...pts.values()]; pinch = { d: Math.hypot(p1[0] - p2[0], p1[1] - p2[1]), z }; } });
+  svg.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2 && pinch) { const [p1, p2] = [...pts.values()]; const d = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]); zoomAt((pinch.z * d / pinch.d) / z, (p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2); moved = 99; return; }
+    const r = svg.getBoundingClientRect(), k = Math.max(BW, 1320 / (r.height / Math.max(1, r.width))) / z / r.width;
+    cx -= (e.clientX - last[0]) * k; cy -= (e.clientY - last[1]) * k; moved += Math.abs(e.clientX - last[0]) + Math.abs(e.clientY - last[1]); last = [e.clientX, e.clientY]; render();
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (pts.size === 1) last = [...pts.values()][0]; };
+  svg.addEventListener("pointerup", e => { up(e); if (moved < 6) pick(e.target); });
+  svg.addEventListener("pointercancel", up);
+  svg.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX, e.clientY); }, { passive: false });
+  const xy = (x, y) => `<button type="button" class="xyc" data-xy="X:${x} Y:${y}">X:${x} Y:${y} をコピー</button>`;
+  function pick(el) {
+    const c = el.closest?.(".mc"), f = el.closest?.(".mf");
+    svg.querySelectorAll(".sel").forEach(x => x.classList.remove("sel"));
+    if (c) { const d = cities[c.dataset.i]; c.classList.add("sel");
+      info.innerHTML = `<b>${pName(d.uid, d.n)}</b> ${d.a ? `<a class="tag" href="#/alliance/${encodeURIComponent(d.a)}">[${esc(d.a)}]</a>` : ""}<span class="dim">戦力 ${jp(d.p)}・${furnaceLabel(d.f)}</span>${xy(d.x, d.y)}`; info.hidden = false; }
+    else if (f) { const d = facs[f.dataset.i];
+      info.innerHTML = `<b>${esc(d.type.ja)} Lv${d.level}</b> <span class="dim">${esc(d.type.fx)} +${esc(d.pct ?? "?")}%</span> ${d.tag ? `<a class="tag" href="#/alliance/${encodeURIComponent(d.tag)}">[${esc(d.tag)}]</a>` : `<span class="dim">持ち主なし</span>`}${xy(d.x, d.y)}`; info.hidden = false; }
+    else { info.hidden = true; return; }
+    info.querySelector(".xyc").onclick = async ev => { try { await navigator.clipboard.writeText(ev.target.dataset.xy); ev.target.textContent = "コピーしました"; } catch { ev.target.textContent = ev.target.dataset.xy; } };
+  }
+  const flash = (el, t) => { const o = el.textContent; el.textContent = t; setTimeout(() => el.textContent = o, 1800); };
+  app.querySelectorAll(".mapbar button").forEach(b => b.onclick = async () => {
+    const g = b.dataset.go;
+    if (g === "all") { z = 1; cx = 0; cy = 600; }
+    else if (g === "sun") goTo(MAP_C, MAP_C, 5);
+    else if (g === "rot") { const [gx, gy] = unproj(cx, cy); rot = (rot + 1) % 4; return viewMapRe(gx, gy); }
+    else if (g === "share") { const [gx, gy] = unproj(cx, cy); const url = `${location.origin}${location.pathname}#/map?x=${Math.round(gx)}&y=${Math.round(gy)}&z=${Math.round(z)}${rot ? `&r=${rot}` : ""}`;
+      try { await navigator.clipboard.writeText(url); flash(b, "リンクをコピーしました"); } catch { prompt("この位置のリンク", url); } return; }
+    render();
+  });
+  const viewMapRe = (gx, gy) => { try { localStorage.setItem("map-view", JSON.stringify({ r: rot })); } catch {} viewMap(`x=${Math.round(gx)}&y=${Math.round(gy)}&z=${z}&r=${rot}`); };
+  app.querySelectorAll(".mapzoom button").forEach(b => b.onclick = () => { const r = svg.getBoundingClientRect(); zoomAt(Number(b.dataset.z), r.left + r.width / 2, r.top + r.height / 2); });
+  app.querySelector("#mapal").onchange = e => { const t = e.target.value; const cs = cities.filter(c => c.a === t); if (!cs.length) return;
+    goTo(cs.reduce((s, c) => s + c.x, 0) / cs.length, cs.reduce((s, c) => s + c.y, 0) / cs.length, 4); render(); };
+  app.querySelector("#mapq").onchange = e => { const i = cities.findIndex(c => c.n === e.target.value.trim()); if (i < 0) return;
+    goTo(cities[i].x, cities[i].y, 10); render(); pick(svg.querySelector(`.mc[data-i="${i}"]`)); };
+  render();
+  new ResizeObserver(render).observe(svg);
+}
+
 // ---------- まとまり（グロナビ）とページの上のタブ（2026-12-22） ----------
 // グロナビは ホーム／備える／戦う／王国／はじめての人へ の5つ。各まとまりの中のページは上のタブで切り替える。
 const GROUPS = {
   prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["ツール", "#/tools"]] },
   war:     { root: "wars/",   items: [["まとめ", "wars/"], ["SvS 対戦", "#/svs"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"], ["着弾時刻", "tools/rally/"]] },
-  kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["ランキング", "#/ranking"], ["個人", "#/player"], ["戦績", "#/record"], ["ルール", "#/rules"]] },
+  kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["地図", "#/map"], ["ランキング", "#/ranking"], ["個人", "#/player"], ["戦績", "#/record"], ["ルール", "#/rules"]] },
   start:   { root: "#/start", items: [["はじめての人へ", "#/start"], ["移民", "#/migration"]] },
 };
-const PAGE_GROUP = { prep: "prep", tools: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", player: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
+const PAGE_GROUP = { prep: "prep", tools: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", player: "kingdom", map: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
 function setNav(page) {
   const g = PAGE_GROUP[page] || "";
   document.querySelectorAll("#tabs a").forEach(a => {
@@ -2063,6 +2204,7 @@ const SITEMAP = [
     { name: "勢力図", href: "#/power", text: "王国の概要、各同盟のトップ、工程ステーション、同盟ランキング" },
     { name: "同盟のページ", href: "#/power", text: "勢力図の同盟名から開く。名簿と戦力", sub: true },
     { name: "ランキング", href: "#/ranking", text: "地底探検・戦力などの個人ランキング" },
+    { name: "地図", href: "#/map", text: "工程ステーションと上位600人の都市。拡大縮小・位置の共有" },
     { name: "個人", href: "#/player", text: "戦力の上位600人の英雄・兵士・領主装備・戦力の内訳・伸び" },
     { name: "戦績・伸びた人", href: "#/record", text: "王国の勝ち負け、この1週間で伸びた人と同盟" },
     { name: "ルール", href: "#/rules", text: "王国のルール。チャット用にコピーできる" },
@@ -2100,7 +2242,7 @@ async function viewTools() {
 // ---------- 画面の切り替え ----------
 async function route() {
   const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
-  const page = parts[0] || "";
+  const [page = "", query = ""] = (parts[0] || "").split("?");
   document.body.dataset.page = page || "home"; // コンテンツヘッダーの絵をページごとに変える
   setNav(page);
   if (!PSET) PSET = new Set(((await load("data/players/index.json"))?.players || []).map(r => String(r[0])));
@@ -2116,6 +2258,7 @@ async function route() {
     else if (page === "power") await viewPower();
     else if (page === "prep") await viewPrep();
     else if (page === "svs") await viewSvs();
+    else if (page === "map") await viewMap(query);
     else if (page === "player" && parts[1]) await viewPlayer(parts[1]);
     else if (page === "player") await viewPlayers();
     else if (page === "record") await viewRecord();
