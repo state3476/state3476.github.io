@@ -671,7 +671,7 @@
   .hero .hh b { font-family: var(--font-round); font-size: 15px; }
   .hero .hp { font-weight: 700; }
   .hgear { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-  .hgear li { display: flex; gap: 4px; align-items: baseline; font-size: 12px; background: var(--sunk); border-radius: 8px; padding: 2px 8px; overflow: hidden; }
+  .hgear li { min-width: 0; white-space: nowrap; display: flex; gap: 4px; align-items: baseline; font-size: 12px; background: var(--sunk); border-radius: 8px; padding: 2px 8px; overflow: hidden; }
   .hgear li span { flex: none; min-width: 1.2em; color: var(--muted); font-weight: 700; }
   .hgear li.red b { color: var(--down); }
   .hgear small { color: var(--muted); }
@@ -1565,7 +1565,10 @@ async function viewPlayer(uid) {
   const hByEn = new Map((hdb?.heroes || []).map(h => [h.en.toLowerCase().replace(/[^a-z]/g, ""), h]));
   const heroOf = n => hByEn.get(String(n || "").toLowerCase().replace(/[^a-z]/g, "")) || null;
   const starJa = h => { const m = String(h.star_label || "").match(/(\d+)-Star(?:\s*\(Tier (\d+)\))?/i); return m ? `★${m[1]}${m[2] ? `（${m[2]}段階目）` : ""}` : h.stars != null ? `★${h.stars}` : ""; };
-  const gearJa = g => { const n = String(g.name || g.slot || ""); return /glove|gauntlet/i.test(n) ? "手" : /boot/i.test(n) ? "足" : /helm|goggle|hat|cap|hood|mask/i.test(n) ? "頭" : /armor|armour|vest|coat|plate|mail|chest/i.test(n) ? "胴" : n; };
+  // 英雄装備はゴーグル・手袋・ベルト・ブーツの4つ（ゲームの並びに合わせて 頭→手→腰→足）
+  const GEAR = [[/goggle|helm|hat|cap|hood|mask|head/i, "頭"], [/glove|gauntlet|hand/i, "手"], [/belt|waist/i, "腰"], [/boot|shoe|feet|foot/i, "足"], [/armor|armour|vest|coat|plate|mail|chest/i, "胴"]];
+  const gearJa = g => { const n = String(g.name || g.slot || ""); return (GEAR.find(([r]) => r.test(n)) || [, "装備"])[1]; };
+  const gearOrder = g => { const k = gearJa(g); return ["頭", "手", "腰", "足", "胴"].indexOf(k) + 1 || 9; };
   if (!d) { app.innerHTML = `<h1>個人</h1>` + empty("この人のデータはありません", "くわしい情報があるのは、戦力の上位600人です。") + `<p><a href="#/player">個人の一覧へ</a></p>`; return; }
   const b = d.base || {}, r = d.ranks || {}, st = d.stats || {};
   const name = b.nick_name || "?";
@@ -1599,11 +1602,11 @@ async function viewPlayer(uid) {
 
     <h2>英雄 <small>闘技場の防衛の英雄</small></h2>
     ${d.heroes?.length ? `<div class="heroes">${d.heroes.map(h => { const hj = heroOf(h.name); return `<article class="card hero">
-      <div class="hh2">${hj ? heroArt(hj).replace('class="hart"', 'class="hart sm"') : ""}<div><b>${esc(hj?.ja || h.name || "?")}</b>${hj ? `<small class="hen">${esc(hj.en)}</small>` : ""}<span class="dim">Lv${esc(h.level ?? "?")}${starJa(h) ? `・${esc(starJa(h))}` : ""}</span></div></div>
+      <div class="hh2">${hj ? heroArt(hj).replace('class="hart"', 'class="hart sm"') : ""}<div><b>${esc(hj?.ja || h.name || "?")}</b>${hj ? `<small class="hen">${esc(hj.en)}</small>` : ""}<span class="dim">Lv${esc(h.level ?? "?")}</span>${starJa(h) ? `<span class="dim">${esc(starJa(h))}</span>` : ""}</div></div>
       ${h.power ? `<p class="num hp">${jp(h.power)}</p>` : ""}
       ${h.skills?.length ? `<p class="dim">スキル ${h.skills.map(x => esc(x)).join("・")}</p>` : ""}
       ${h.ex ? `<p>専用武器 <b>Lv${esc(h.ex.level ?? h.exclusive_gear_level ?? "?")}</b></p>` : ""}
-      ${h.gear?.length ? `<ul class="hgear">${h.gear.map(g => `<li class="${g.red ? "red" : ""}" title="${esc(g.name || "")}"><span>${esc(gearJa(g))}</span><b class="num">+${esc(g.enhancement_level ?? 0)}</b>${g.refine_level ? `<small>錬成${esc(g.refine_level)}</small>` : ""}</li>`).join("")}</ul>` : ""}
+      ${h.gear?.length ? `<ul class="hgear">${[...h.gear].sort((a, b) => gearOrder(a) - gearOrder(b)).map(g => `<li class="${g.red ? "red" : ""}" title="${esc(g.name || "")}"><span>${esc(gearJa(g))}</span><b class="num">+${esc(g.enhancement_level ?? 0)}</b>${g.refine_level ? `<small>錬成${esc(g.refine_level)}</small>` : ""}</li>`).join("")}</ul>` : ""}
     </article>`; }).join("")}</div>` : `<div class="note">記録がありません。</div>`}
 
     <h2>領主装備</h2>
