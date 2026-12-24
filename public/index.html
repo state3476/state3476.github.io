@@ -542,6 +542,50 @@
   .words div { padding: 12px 16px; }
   .words dt { font-weight: 800; font-size: 14px; }
   .words dd { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  /* 個人 */
+  a.plink { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  a.plink:hover { color: var(--accent); text-decoration-color: var(--accent); }
+  input.search { width: 100%; max-width: 420px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font: inherit; margin: 0 0 12px; }
+  .phead { display: grid; grid-template-columns: 88px 1fr; gap: 16px; align-items: center; padding: 20px; }
+  .phead .pav-l { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; position: relative; overflow: hidden; font-family: var(--font-round); font-weight: 800; font-size: 36px; color: var(--ink); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .phead .pav-l img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .phead h1 { margin: 0; font-size: 24px; overflow-wrap: anywhere; color: var(--ink); background: none; padding: 0; }
+  .phead h1::after { display: none !important; }
+  .phead p { margin: 4px 0 8px; font-size: 13px; color: var(--muted); }
+  .pstats { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; }
+  .pstats dt { font-size: 11px; color: var(--muted); }
+  .pstats dd { margin: 0; font-size: 18px; font-weight: 700; }
+  .rchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+  .rchip { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .rchip small { font-size: 12px; color: var(--muted); }
+  .pbar { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: var(--sunk); }
+  .pbar i { display: block; height: 100%; }
+  .plegend { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 16px; }
+  .plegend li { display: grid; grid-template-columns: 12px 1fr auto; gap: 2px 8px; align-items: center; font-size: 13px; }
+  .plegend .sw { width: 12px; height: 12px; border-radius: 4px; }
+  .plegend small { grid-column: 2 / -1; color: var(--muted); font-size: 11px; }
+  .spark { width: 100%; height: auto; max-height: 150px; display: block; margin: 0 auto; }
+  .spark polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+  .spark circle { fill: var(--accent); }
+  .spark text { font-size: 11px; fill: var(--muted); }
+  .troops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .troops .card { padding: 12px; text-align: center; display: grid; gap: 2px; }
+  .troops small { font-size: 12px; color: var(--muted); }
+  .troops b { font-size: 26px; font-family: "Barlow Condensed", var(--font-round), sans-serif; }
+  .troops .fc { font-size: 12px; font-weight: 700; color: var(--flame-ink); background: var(--flame-soft); border-radius: 999px; padding: 1px 8px; justify-self: center; }
+  .heroes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .hero { padding: 14px; }
+  .hero p { margin: 4px 0 0; font-size: 13px; }
+  .hero .hh { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .hero .hh b { font-family: var(--font-round); font-size: 15px; }
+  .hero .hp { font-weight: 700; }
+  .hgear { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .hgear li { display: flex; gap: 4px; align-items: baseline; font-size: 12px; background: var(--sunk); border-radius: 8px; padding: 2px 8px; overflow: hidden; }
+  .hgear li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+  .hgear li.red b { color: var(--down); }
+  .hgear small { color: var(--muted); }
+  .mvlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  @media (max-width: 560px) { .phead { grid-template-columns: 64px 1fr; padding: 16px; } .phead .pav-l { width: 64px; height: 64px; font-size: 26px; } }
   /* 転入と転出 */
   .trw tbody tr { cursor: pointer; }
   .trw tbody tr.on td { background: var(--accent-soft); }
@@ -1025,7 +1069,7 @@ function podium(rows, fmt) {
   if (top.length < 3) return "";
   const cell = (r, n) => `<div class="pod p${n}">
       <div class="who">${n === 1 ? CROWN : ""}${avatar(r.nick_name, r.uid, r.avatar)}
-        <span class="nm" title="${esc(r.nick_name)}">${esc(r.nick_name)}</span>
+        <span class="nm" title="${esc(r.nick_name)}">${pName(r.uid, r.nick_name)}</span>
         <span class="al">${r.alliance_abbr ? `<a class="tag" href="#/alliance/${encodeURIComponent(r.alliance_abbr)}">[${esc(r.alliance_abbr)}]</a>` : `<span class="dim">–</span>`}</span>
         <span class="sc num">${fmt(r)}</span></div>
       <div class="step"><b>${n}</b></div></div>`;
@@ -1061,7 +1105,7 @@ async function viewRanking(key) {
     filter: () => { const v = q.value.trim().toLowerCase(); return r => !v || String(r.nick_name || "").toLowerCase().includes(v) || String(r.alliance_abbr || "").toLowerCase().includes(v); },
     columns: [
       { key: "rank", label: "順位", cls: "rk", cell: r => `<span class="num">${r.rank}</span>` },
-      { key: "nick_name", label: "領主", cell: r => `<span class="who-sm">${avatar(r.nick_name, r.uid, r.avatar).replace('class="av"', 'class="av sm"')}${esc(r.nick_name)}</span>` },
+      { key: "nick_name", label: "領主", cell: r => `<span class="who-sm">${avatar(r.nick_name, r.uid, r.avatar).replace('class="av"', 'class="av sm"')}${pName(r.uid, r.nick_name)}</span>` },
       { key: "alliance_abbr", label: "同盟", cell: r => r.alliance_abbr ? `<a class="tag" href="#/alliance/${encodeURIComponent(r.alliance_abbr)}">[${esc(r.alliance_abbr)}]</a>` : `<span class="dim">–</span>` },
       { key: "score", label: "スコア", r: true, cell: r => `<span class="num">${fmt(r)}</span>` },
       ...(showPrev ? [{ key: "_d", label: "順位の変化", r: true, nosort: true, cell: r => {
@@ -1103,7 +1147,7 @@ async function viewAlliance(tag) {
     rows: m, initialSort: { key: "_lab", dir: "desc" },
     filter: () => { const v = q.value.trim().toLowerCase(); return r => !v || String(r.nick_name || "").toLowerCase().includes(v); },
     columns: [
-      { key: "nick_name", label: "領主", cell: r => esc(r.nick_name) },
+      { key: "nick_name", label: "領主", cell: r => pName(r.uid, r.nick_name) },
       { key: "alliance_rank", label: "階級", sortVal: r => Number(r.alliance_rank) || 0, cell: r => rankPill(r.alliance_rank_label, r.alliance_rank) },
       { key: "_lab", label: "地底探検", r: true, cell: r => r._lab != null ? `<span class="num">${int(r._lab)}</span> <span class="dim">${r._labRank}位</span>` : `<span class="dim">圏外</span>` },
       { key: "power", label: "戦力", bar: true, cell: (r, i, mx) => bar(r.power, mx) },
@@ -1298,14 +1342,14 @@ async function viewMigration() {
     </details>`;
   const tables = {
     nc: () => sortableTable({ rows: nc, initialSort: { key: "first", dir: "desc" }, columns: [
-      { key: "n", label: "領主", cls: "wrap", cell: r => esc(r.n) },
+      { key: "n", label: "領主", cls: "wrap", cell: r => pName(r.uid, r.n) },
       { key: "a", label: "同盟", cell: r => `<a class="tag" href="#/alliance/${encodeURIComponent(r.a)}">[${esc(r.a)}]</a>` },
       { key: "p", label: "戦力", bar: true, cell: (r, i, mx) => bar(r.p, mx) },
       { key: "f", label: "炉Lv", r: true, cell: r => `<span class="num">${furnaceLabel(r.f)}</span>` },
       { key: "first", label: "載った日", cell: r => esc(r.first.slice(5).replace("-", "/")) },
     ] }),
     lv: () => sortableTable({ rows: lv, initialSort: { key: "last", dir: "desc" }, columns: [
-      { key: "n", label: "領主", cls: "wrap", cell: r => esc(r.n) },
+      { key: "n", label: "領主", cls: "wrap", cell: r => pName(r.uid, r.n) },
       { key: "a", label: "最後の同盟", cell: r => `<span class="tag">[${esc(r.a)}]</span>` },
       { key: "p", label: "戦力", bar: true, cell: (r, i, mx) => bar(r.p, mx) },
       { key: "f", label: "炉Lv", r: true, cell: r => `<span class="num">${furnaceLabel(r.f)}</span>` },
@@ -1313,7 +1357,7 @@ async function viewMigration() {
       { key: "out", label: "いま", cls: "wrap", sortVal: r => r.out ?? (r.stay ? 0 : -1), cell: r => r.out ? `<b>王国${esc(r.out)}</b>` : r.stay ? `<span class="dim">3476 内${r.stay !== "-" ? `（[${esc(r.stay)}]）` : "（無所属）"}</span>` : r.gone ? `<span class="dim">見つからない</span>` : `<span class="dim">未確認</span>` },
     ] }),
     mv: () => sortableTable({ rows: mv, initialSort: { key: "d", dir: "desc" }, columns: [
-      { key: "n", label: "領主", cls: "wrap", cell: r => esc(r.n) },
+      { key: "n", label: "領主", cls: "wrap", cell: r => pName(r.uid, r.n) },
       { key: "from", label: "移動", cell: r => `<span class="tag">[${esc(r.from)}]</span><span class="mvarrow">→</span><a class="tag" href="#/alliance/${encodeURIComponent(r.to)}">[${esc(r.to)}]</a>` },
       { key: "p", label: "戦力", bar: true, cell: (r, i, mx) => bar(r.p, mx) },
       { key: "d", label: "日付", cell: r => esc(r.d.slice(5).replace("-", "/")) },
@@ -1331,7 +1375,7 @@ async function viewMigration() {
     show(b.dataset.v);
   });
   show("nc");
-  const trList = (rows, out) => rows.length ? `<ul class="trl">${[...rows].sort((a, b) => (Number(b.pw) || 0) - (Number(a.pw) || 0)).map(r => `<li><span class="tw"><b>${esc(r.n)}</b><small>${r.a ? `[${esc(r.a)}]` : ""}${r.f ? `・${furnaceLabel(r.f)}` : ""}</small></span>
+  const trList = (rows, out) => rows.length ? `<ul class="trl">${[...rows].sort((a, b) => (Number(b.pw) || 0) - (Number(a.pw) || 0)).map(r => `<li><span class="tw"><b>${pName(r.uid, r.n)}</b><small>${r.a ? `[${esc(r.a)}]` : ""}${r.f ? `・${furnaceLabel(r.f)}` : ""}</small></span>
     <span class="tk">${out ? `王国${esc(r.out)}` : ""}</span><span class="tp num">${jp(r.pw)}</span></li>`).join("")}</ul>` : `<p class="dim">いません。</p>`;
   const showW = k => {
     const x = weeks[k], box = app.querySelector("#trbox"); if (!x || !box) return;
@@ -1343,15 +1387,107 @@ async function viewMigration() {
   showW(0);
 }
 
+// ---------- 個人のページ（2026-12-24） ----------
+// data/players/<uid>.json（戦力の上位600人を1日1回、Whiteout Stats から）。名前を押すと開く。
+let PSET = null;
+const pName = (uid, name) => uid != null && PSET?.has(String(uid)) ? `<a class="plink" href="#/player/${encodeURIComponent(uid)}">${esc(name)}</a>` : esc(name);
+const TROOP = { infantry: "盾兵", lancer: "槍兵", marksman: "弓兵" };
+const STAT_ROWS = [["troop_power", "兵士", "#5B6FD0"], ["building_power", "建築", "#8FD3C7"], ["research_power", "研究", "#9CD3F0"], ["hero_power", "英雄", "#F2A03D"],
+  ["hero_gear_power", "英雄装備", "#F4C27A"], ["chief_gear_power", "領主装備", "#C89BE0"], ["chief_charm_power", "領主宝石", "#E7A6C8"], ["pet_power", "ペット", "#9ED8A0"], ["expert_power", "専門家", "#B8B8D8"]];
+const BOARD_JA = { "Power": "戦力", "Kills": "撃破数", "Furnace": "溶鉱炉", "Labyrinth": "地底探検", "Pet Power": "ペット", "Chief Gear": "領主装備", "Chief Charm": "領主宝石", "Troop Power": "兵士", "Hero Total": "英雄", "Building Power": "建築", "Research Power": "研究", "Migrant Score": "移民スコア", "Island Prosperity": "島の繁栄度", "Master Power": "専門家" };
+function sparkline(hist, i, fmt) {
+  const pts = (hist || []).filter(h => h[i] != null);
+  if (pts.length < 2) return `<p class="dim">記録が2日分たまると、ここに伸びのグラフが出ます。</p>`;
+  const W = 360, H = 120, L = 6, R = 6, T = 10, B = 20, ys = pts.map(h => Number(h[i])), lo = Math.min(...ys), hi = Math.max(...ys), sp = hi - lo || 1;
+  const X = k => L + (W - L - R) * k / (pts.length - 1), Y = v => T + (H - T - B) * (1 - (v - lo) / sp);
+  const d0 = ys[ys.length - 1] - ys[0];
+  return `<svg viewBox="0 0 ${W} ${H}" class="spark" role="img" aria-label="伸び"><polyline points="${pts.map((h, k) => `${X(k)},${Y(Number(h[i]))}`).join(" ")}"/>
+    ${pts.map((h, k) => `<circle cx="${X(k)}" cy="${Y(Number(h[i]))}" r="2.5"><title>${esc(h[0])}　${fmt(h[i])}</title></circle>`).join("")}
+    <text x="${L}" y="${H - 4}">${esc(pts[0][0].slice(5).replace("-", "/"))}</text><text x="${W - R}" y="${H - 4}" text-anchor="end">${esc(pts[pts.length - 1][0].slice(5).replace("-", "/"))}</text></svg>
+    <p class="dim">${esc(pts[0][0].slice(5).replace("-", "/"))} から ${d0 >= 0 ? "+" : "−"}${fmt(Math.abs(d0))}</p>`;
+}
+async function viewPlayers() {
+  const idx = await load("data/players/index.json");
+  const rows = (idx?.players || []).map((r, i) => ({ uid: r[0], n: r[1], a: r[2], p: r[3], f: r[4], rank: i + 1 }));
+  app.innerHTML = `
+    <h1>個人</h1>
+    <p class="lead">戦力の上位${rows.length ? int(rows.length) : "600"}人の、くわしい情報です（英雄・兵士・領主装備・戦力の内訳・伸び）。名前を押すと開きます。ランキングや名簿の名前からも開けます。</p>
+    ${rows.length ? `<input type="search" class="search" id="pq" placeholder="名前・同盟で探す" aria-label="名前・同盟で探す"><div id="plist"></div>
+      <p class="dim">${esc(ago(idx.updated_at))} の取得（Whiteout Stats・1日1回）。上位30同盟の名簿の中での戦力の順です。</p>`
+      : empty("個人のデータはまだありません", "1日1回、朝の取得のときに入ります。")}`;
+  if (!rows.length) return;
+  const q = app.querySelector("#pq");
+  const t = sortableTable({ rows, initialSort: { key: "rank", dir: "asc" }, pageSize: 50,
+    filter: () => { const v = q.value.trim().toLowerCase(); return r => !v || String(r.n).toLowerCase().includes(v) || String(r.a).toLowerCase().includes(v); },
+    columns: [
+      { key: "rank", label: "順位", cls: "rk", cell: r => `<span class="num">${r.rank}</span>` },
+      { key: "n", label: "領主", cls: "wrap", cell: r => `<a class="plink" href="#/player/${r.uid}">${esc(r.n)}</a>` },
+      { key: "a", label: "同盟", cell: r => r.a ? `<a class="tag" href="#/alliance/${encodeURIComponent(r.a)}">[${esc(r.a)}]</a>` : "–" },
+      { key: "p", label: "戦力", bar: true, cell: (r, i, mx) => bar(r.p, mx) },
+      { key: "f", label: "炉Lv", r: true, cell: r => `<span class="num">${furnaceLabel(r.f)}</span>` },
+    ] });
+  app.querySelector("#plist").append(t);
+  q.oninput = () => t.rerender();
+}
+async function viewPlayer(uid) {
+  const d = await load(`data/players/${encodeURIComponent(uid)}.json`);
+  if (!d) { app.innerHTML = `<h1>個人</h1>` + empty("この人のデータはありません", "くわしい情報があるのは、戦力の上位600人です。") + `<p><a href="#/player">個人の一覧へ</a></p>`; return; }
+  const b = d.base || {}, r = d.ranks || {}, st = d.stats || {};
+  const name = b.nick_name || "?";
+  const chip = (l, v) => v ? `<span class="rchip"><small>${esc(l)}</small><b class="num">${int(v)}位</b></span>` : "";
+  const statList = STAT_ROWS.map(([k, l, c]) => ({ l, c, v: Number(st[k]?.value) || 0, rank: st[k]?.rank })).filter(x => x.v > 0);
+  const tot = statList.reduce((s, x) => s + x.v, 0);
+  const boards = (r.boards || []).filter(x => x.state_rank && x.state_rank <= 100).sort((a, b2) => a.state_rank - b2.state_rank);
+  const cg = d.chief_gear;
+  app.innerHTML = `
+    <p class="dim" style="margin:0 0 8px"><a href="#/player">個人の一覧</a></p>
+    <section class="phead card">
+      ${avatar(name, b.uid ?? uid, b.avatar).replace('class="av"', 'class="av pav-l"')}
+      <div class="pw"><h1>${esc(name)}</h1>
+        <p>${b.alliance?.abbr ? `<a class="tag" href="#/alliance/${encodeURIComponent(b.alliance.abbr)}">[${esc(b.alliance.abbr)}]</a> ${esc(b.alliance.name || "")}` : "同盟なし"}${b.alliance?.rank_label ? `・${esc(b.alliance.rank_label)}` : ""}${b.office ? `・${esc(b.office)}` : ""}</p>
+        <dl class="pstats"><div><dt>戦力</dt><dd class="num">${jp(b.power)}</dd></div><div><dt>溶鉱炉</dt><dd class="num">${furnaceLabel(b.furnace_level)}</dd></div><div><dt>撃破数</dt><dd class="num">${jp(b.kills)}</dd></div>${r.labyrinth ? `<div><dt>地底探検</dt><dd class="num">${int(r.labyrinth)}</dd></div>` : ""}</dl>
+      </div>
+    </section>
+    <div class="rchips">${chip("戦力", r.power_rank)}${chip("撃破数", r.kills_rank)}${chip("溶鉱炉", r.furnace_rank)}${chip("地底探検", r.labyrinth_rank)}</div>
+    ${boards.length ? `<details class="more-info"><summary>王国のランキングで100位以内（${boards.length}種類）</summary><div class="rchips">${boards.map(x => chip(BOARD_JA[x.name] || x.name, x.state_rank)).join("")}</div></details>` : ""}
+
+    <h2>戦力の内訳</h2>
+    ${tot ? `<div class="pbar" role="img" aria-label="戦力の内訳">${statList.map(x => `<i style="width:${x.v / tot * 100}%;background:${x.c}" title="${esc(x.l)} ${jp(x.v)}"></i>`).join("")}</div>
+      <ul class="plegend">${statList.map(x => `<li><span class="sw" style="background:${x.c}"></span><b>${esc(x.l)}</b><span class="num">${jp(x.v)}</span><small>${Math.round(x.v / tot * 100)}%${x.rank ? `・${int(x.rank)}位` : ""}</small></li>`).join("")}</ul>`
+      : `<div class="note">戦力の内訳はまだありません（次の取得で入ることがあります）。</div>`}
+
+    <h2>伸び</h2>
+    <div class="grid2"><section class="card gcol"><h3>戦力</h3>${sparkline(d.hist, 1, jp)}</section><section class="card gcol"><h3>地底探検</h3>${sparkline(d.hist, 2, int)}</section></div>
+
+    <h2>兵士 <small>いちばん高い Tier と火晶のレベル</small></h2>
+    ${d.troops?.length ? `<div class="troops">${d.troops.map(t => `<div class="card"><small>${esc(TROOP[t.type] || t.type)}</small><b class="num">T${esc(t.tier ?? "?")}</b>${t.fire_crystal_level ? `<span class="fc">FC${esc(t.fire_crystal_level)}</span>` : ""}</div>`).join("")}</div>` : `<div class="note">記録がありません。</div>`}
+
+    <h2>英雄 <small>闘技場の防衛の英雄</small></h2>
+    ${d.heroes?.length ? `<div class="heroes">${d.heroes.map(h => `<article class="card hero">
+      <div class="hh"><b>${esc(h.name || "?")}</b><span class="dim">Lv${esc(h.level ?? "?")}${h.star_label ? `・${esc(h.star_label)}` : h.stars != null ? `・星${esc(h.stars)}` : ""}</span></div>
+      ${h.power ? `<p class="num hp">${jp(h.power)}</p>` : ""}
+      ${h.skills?.length ? `<p class="dim">スキル ${h.skills.map(x => esc(x)).join("・")}</p>` : ""}
+      ${h.ex ? `<p>専用武器 <b>Lv${esc(h.ex.level ?? h.exclusive_gear_level ?? "?")}</b></p>` : ""}
+      ${h.gear?.length ? `<ul class="hgear">${h.gear.map(g => `<li class="${g.red ? "red" : ""}"><span>${esc(g.name || g.slot || "")}</span><b class="num">+${esc(g.enhancement_level ?? 0)}</b>${g.refine_level ? `<small>錬成${esc(g.refine_level)}</small>` : ""}</li>`).join("")}</ul>` : ""}
+    </article>`).join("")}</div>` : `<div class="note">記録がありません。</div>`}
+
+    <h2>領主装備</h2>
+    ${cg?.hidden ? `<div class="note">この人は領主装備を非公開にしています。</div>` : cg?.items?.length ? `<div class="tablewrap card"><table><thead><tr><th>部位</th><th>装備</th><th>品質</th><th class="r">強化</th><th class="r">宝石</th></tr></thead><tbody>
+      ${cg.items.map(x => `<tr><td>${esc(x.slot ?? "")}</td><td class="wrap">${esc(x.name || "")}</td><td>${esc(x.quality ?? "")}${x.tier ? ` T${esc(x.tier)}` : ""}${x.star ? `・星${esc(x.star)}` : ""}</td><td class="r num">${esc(x.strength_level ?? "–")}</td><td class="r num">${esc(x.gems ?? 0)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="note">記録がありません。</div>`}
+
+    ${d.mv?.length ? `<h2>同盟の移動</h2><ul class="mvlist">${d.mv.map(m => `<li><span class="num">${esc(String(m[0]).slice(5).replace("-", "/"))}</span> <span class="tag">[${esc(m[1])}]</span><span class="mvarrow">→</span><span class="tag">[${esc(m[2])}]</span></li>`).join("")}</ul>` : ""}
+    <p class="dim">${esc(ago(d.updated_at))} の取得（Whiteout Stats・1日1回）。英雄は闘技場の防衛に出している英雄だけです。数字はゲーム内の表示と少し違うことがあります。</p>`;
+}
+
 // ---------- まとまり（グロナビ）とページの上のタブ（2026-12-22） ----------
 // グロナビは ホーム／備える／戦う／王国／はじめての人へ の5つ。各まとまりの中のページは上のタブで切り替える。
 const GROUPS = {
   prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["ツール", "#/tools"]] },
   war:     { root: "wars/",   items: [["まとめ", "wars/"], ["SvS 対戦", "#/svs"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"], ["着弾時刻", "tools/rally/"]] },
-  kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["ランキング", "#/ranking"], ["戦績", "#/record"], ["ルール", "#/rules"]] },
+  kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["ランキング", "#/ranking"], ["個人", "#/player"], ["戦績", "#/record"], ["ルール", "#/rules"]] },
   start:   { root: "#/start", items: [["はじめての人へ", "#/start"], ["移民", "#/migration"]] },
 };
-const PAGE_GROUP = { prep: "prep", tools: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
+const PAGE_GROUP = { prep: "prep", tools: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", player: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
 function setNav(page) {
   const g = PAGE_GROUP[page] || "";
   document.querySelectorAll("#tabs a").forEach(a => {
@@ -1546,7 +1682,7 @@ async function viewHome() {
       </section>
     </div>
     <h2>今週伸びた人 <small>地底探検の点数${g ? `・${md(g.from).text}〜${md(g.to).text}` : ""}</small></h2>
-    ${ups.length ? `<ol class="gtop">${ups.map((r, i) => `<li><span class="gn">${i + 1}</span><span class="gw"><b>${esc(r.name)}</b> ${tagHtml(r.tag)}</span><span class="gd num">+${int(r.d)}</span></li>`).join("")}</ol>
+    ${ups.length ? `<ol class="gtop">${ups.map((r, i) => `<li><span class="gn">${i + 1}</span><span class="gw"><b>${pName(r.uid, r.name)}</b> ${tagHtml(r.tag)}</span><span class="gd num">+${int(r.d)}</span></li>`).join("")}</ol>
       <p><a class="more-l" href="#/record">伸びた人・戦績をもっと見る →</a></p>` : `<div class="note">記録が2日分以上たまると出ます。</div>`}
     <h2>王国の動き</h2>
     <dl class="stats">
@@ -1810,8 +1946,8 @@ async function viewRecord() {
     const g = key === "power" ? gp : gl, box = app.querySelector("#gbox");
     if (!g) { box.innerHTML = `<div class="note">記録が2日分以上たまると出ます。</div>`; return; }
     box.innerHTML = `<div class="grid2">
-      <section class="card gcol"><h3>点数が増えた人</h3><ol class="gtop">${g.up.slice(0, 10).map((r, i) => `<li><span class="gn">${i + 1}</span><span class="gw"><b>${esc(r.name)}</b> ${tagHtml(r.tag)}<small>いま ${growFmt(key, r.v)}・${r.rank}位</small></span><span class="gd num">+${growFmt(key, r.d)}</span></li>`).join("") || `<li class="dim">まだいません</li>`}</ol></section>
-      <section class="card gcol"><h3>順位が上がった人</h3><ol class="gtop">${g.jump.slice(0, 10).map((r, i) => `<li><span class="gn">${i + 1}</span><span class="gw"><b>${esc(r.name)}</b> ${tagHtml(r.tag)}<small>${r.prank}位 → ${r.rank}位</small></span><span class="gd num">↑${r.prank - r.rank}</span></li>`).join("") || `<li class="dim">まだいません</li>`}</ol>
+      <section class="card gcol"><h3>点数が増えた人</h3><ol class="gtop">${g.up.slice(0, 10).map((r, i) => `<li><span class="gn">${i + 1}</span><span class="gw"><b>${pName(r.uid, r.name)}</b> ${tagHtml(r.tag)}<small>いま ${growFmt(key, r.v)}・${r.rank}位</small></span><span class="gd num">+${growFmt(key, r.d)}</span></li>`).join("") || `<li class="dim">まだいません</li>`}</ol></section>
+      <section class="card gcol"><h3>順位が上がった人</h3><ol class="gtop">${g.jump.slice(0, 10).map((r, i) => `<li><span class="gn">${i + 1}</span><span class="gw"><b>${pName(r.uid, r.name)}</b> ${tagHtml(r.tag)}<small>${r.prank}位 → ${r.rank}位</small></span><span class="gd num">↑${r.prank - r.rank}</span></li>`).join("") || `<li class="dim">まだいません</li>`}</ol>
       ${g.fresh.length ? `<h3>新しく100位に入った人</h3><p class="fresh">${g.fresh.map(r => `<span><b>${esc(r.name)}</b> ${tagHtml(r.tag)} <small>${r.rank}位</small></span>`).join("")}</p>` : ""}</section></div>`;
   };
   app.querySelectorAll("#gseg button").forEach(b => b.onclick = () => {
@@ -1886,6 +2022,7 @@ const SITEMAP = [
     { name: "勢力図", href: "#/power", text: "王国の概要、各同盟のトップ、工程ステーション、同盟ランキング" },
     { name: "同盟のページ", href: "#/power", text: "勢力図の同盟名から開く。名簿と戦力", sub: true },
     { name: "ランキング", href: "#/ranking", text: "地底探検・戦力などの個人ランキング" },
+    { name: "個人", href: "#/player", text: "戦力の上位600人の英雄・兵士・領主装備・戦力の内訳・伸び" },
     { name: "戦績・伸びた人", href: "#/record", text: "王国の勝ち負け、この1週間で伸びた人と同盟" },
     { name: "ルール", href: "#/rules", text: "王国のルール。チャット用にコピーできる" },
   ] },
@@ -1925,6 +2062,7 @@ async function route() {
   const page = parts[0] || "";
   document.body.dataset.page = page || "home"; // コンテンツヘッダーの絵をページごとに変える
   setNav(page);
+  if (!PSET) PSET = new Set(((await load("data/players/index.json"))?.players || []).map(r => String(r[0])));
   app.innerHTML = `<p class="dim">読み込み中…</p>`;
   try {
     if (page === "ranking") await viewRanking(parts[1]);
@@ -1937,6 +2075,8 @@ async function route() {
     else if (page === "power") await viewPower();
     else if (page === "prep") await viewPrep();
     else if (page === "svs") await viewSvs();
+    else if (page === "player" && parts[1]) await viewPlayer(parts[1]);
+    else if (page === "player") await viewPlayers();
     else if (page === "record") await viewRecord();
     else if (page === "start") await viewStart();
     else await viewHome();

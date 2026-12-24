@@ -3,5 +3,6 @@
   "roster_alliances": 30,
   "board_limit": 100,
   "daily_safety_margin": 50,
-  "history_days_on_site": 60
+  "history_days_on_site": 60,
+  "players_daily": 600
 }

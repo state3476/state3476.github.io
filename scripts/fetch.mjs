@@ -269,6 +269,79 @@ async function updateSvs(frosty) {
   if (ok) { out.updated_at = now; await writeJSON(file, out); }
 }
 
+// ---------- 個人の詳細（2026-12-24 追加） ----------
+// public/data/players/<uid>.json に1人ずつ、public/data/players/index.json に一覧。
+// 名簿（上位30同盟）の戦力の上位 players_daily 人（既定600）を、日本時間の1日1回だけ取る（2回目以降の実行では飛ばす）。
+// /players?ids=（50人まで、1人1回）と /players/stats?ids=（同じ）。1分60回の制限に合わせて、50人ごとに約52秒あける。
+// 領主装備を非公開にしている人は hidden のまま（中身は保存しない）。
+const PLAYERS = path.join(DATA, "players");
+const HERO_GEAR = ["slot", "name", "enhancement_level", "refine_level", "quality_label", "red"];
+function slimPlayer(o) {
+  const sec = (k) => o?.[k] ?? o?.player?.[k] ?? null;
+  const pl = o?.player ?? {};
+  const heroes = firstArray(sec("heroes"), ["heroes", "team", "items"]).map((h) => ({
+    ...pick(h, ["name", "level", "star", "stars", "star_label", "quality", "power", "position", "exclusive_gear_level"]),
+    skills: (h.skill_levels || []).map((x) => x.level),
+    ex: h.exclusive_gear ? pick(h.exclusive_gear, ["name", "level"]) : null,
+    gear: (h.gear || []).map((g) => pick(g, HERO_GEAR)),
+  }));
+  const cg = sec("chief_gear");
+  const ranks = sec("ranks");
+  const troops = firstArray(sec("troops") ?? sec("troop_levels"), ["troops", "items"]).map((t) => pick(t, ["type", "tier", "fire_crystal_level"]));
+  return {
+    base: { ...pick(pl, ["uid", "chief_id", "nick_name", "kid", "power", "furnace_level", "kills", "office"]), avatar: pl.avatar_url ?? findAvatar(pl),
+      alliance: pl.alliance ? pick(pl.alliance, ["abbr", "name", "rank", "rank_label"]) : null },
+    ranks: ranks ? { ...pick(ranks, ["power_rank", "kills_rank", "furnace_rank", "migrant_rank", "labyrinth", "labyrinth_rank"]),
+      boards: (ranks.leaderboards || []).map((b) => pick(b, ["name", "value", "state_rank"])) } : null,
+    heroes, troops,
+    chief_gear: cg ? (cg.hidden ? { hidden: true } : { items: (cg.items || []).map((x) => ({ ...pick(x, ["slot", "name", "quality", "tier", "star", "strength_level"]), gems: (x.gems || []).length })) }) : null,
+    cached_at: o?.cached_at ?? null,
+  };
+}
+async function updatePlayers(members) {
+  const limitN = config.players_daily ?? 600;
+  let idx = null;
+  try { idx = JSON.parse(await fs.readFile(path.join(PLAYERS, "index.json"), "utf8")); } catch {}
+  if (idx?.date === today) { log.push("個人の詳細: 今日は取得済み"); return; }
+  if (budget < limitN * 2 + 200) { log.push(`個人の詳細: 回数が足りないので飛ばす（残り ${budget}）`); return; }
+  let db = null;
+  try { db = JSON.parse(await fs.readFile(PEOPLE, "utf8")); } catch {}
+  const seen = new Set(), list = [];
+  for (const m of [...members].sort((a, b) => (b.power || 0) - (a.power || 0))) {
+    if (m.uid == null || seen.has(m.uid)) continue;
+    seen.add(m.uid); list.push(m);
+    if (list.length >= limitN) break;
+  }
+  const rows = [];
+  let shown = false;
+  for (let i = 0; i < list.length; i += 50) {
+    const part = list.slice(i, i + 50), ids = part.map((m) => m.uid).join(",");
+    const r = await api(`/players?ids=${ids}&id_type=uid&include=base,heroes,ranks,chief_gear,troops&max_age=86400`);
+    budget -= part.length - 1; lastCallAt = Date.now() + (part.length - 1) * 1000; // 1人1回なので、人数ぶん待つ
+    const s = await api(`/players/stats?ids=${ids}&id_type=uid&max_age=86400`);
+    budget -= part.length - 1; lastCallAt = Date.now() + (part.length - 1) * 1000;
+    const got = firstArray(r, ["players", "items"]), st = new Map(firstArray(s, ["players", "items"]).map((x) => [String(x.uid), x.stats ?? null]));
+    if (!shown && got[0]) { console.log("個人の詳細の項目:", Object.keys(got[0]).join(","), "/ player:", Object.keys(got[0].player ?? {}).join(",")); shown = true; }
+    for (const o of got) {
+      const uid = String(o.uid ?? o.player?.uid ?? "");
+      if (!uid) continue;
+      const m = part.find((x) => String(x.uid) === uid) || {};
+      const file = path.join(PLAYERS, `${uid}.json`);
+      let old = null;
+      try { old = JSON.parse(await fs.readFile(file, "utf8")); } catch {}
+      const sp = slimPlayer(o), stats = st.get(uid) ?? old?.stats ?? null;
+      const hist = (old?.hist || []).filter((h) => h[0] !== today);
+      hist.push([today, sp.base.power ?? m.power ?? null, sp.ranks?.labyrinth ?? null, sp.base.furnace_level ?? m.furnace_level ?? null]);
+      const pdb = db?.people?.[uid];
+      await writeJSON(file, { updated_at: now, ...sp, stats, hist: hist.slice(-90), first: pdb?.first ?? null, mv: pdb?.mv ?? [] });
+      rows.push([Number(uid), sp.base.nick_name ?? m.nick_name ?? "", sp.base.alliance?.abbr ?? m.abbr ?? "", sp.base.power ?? m.power ?? null, sp.base.furnace_level ?? m.furnace_level ?? null]);
+    }
+  }
+  rows.sort((a, b) => (b[3] || 0) - (a[3] || 0));
+  await writeJSON(path.join(PLAYERS, "index.json"), { updated_at: now, date: today, count: rows.length, players: rows });
+  log.push(`個人の詳細: ${rows.length}人`);
+}
+
 // ---------- 本体 ----------
 const SVS_ONLY = process.env.WOS_MODE === "svs";
 const log = [];
@@ -390,6 +463,10 @@ try {
   };
   await writeJSON(path.join(SNAP, `${today}.json`), snapshot);
   log.push(`記録: ${today}`);
+
+  // 5) 個人の詳細（2026-12-24 追加）。戦力の上位600人を1日1回。1人2回（詳細・戦力の内訳）で約1,200回・約20分
+  try { await updatePlayers(allMembers); }
+  catch (e) { if (e instanceof BudgetExhausted) log.push(`個人の詳細: 途中で終了（${e.message}）`); else { console.error(e); log.push(`個人の詳細: 失敗（${e.message}）`); } }
 } catch (e) {
   if (e instanceof BudgetExhausted) log.push(`途中終了: ${e.message}（続きは次回）`);
   else { console.error(e); process.exitCode = 1; log.push(`エラー: ${e.message}`); }
