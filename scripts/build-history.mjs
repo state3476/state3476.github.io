@@ -27,11 +27,11 @@ console.log(`記録の一覧: ${snapshots.length} 日分`);
   const daily = snapshots.map((s) => ({ date: s.date, players: s.state?.player_count ?? null, alliances: s.state?.alliance_count ?? null, power: s.state?.power ?? null }));
   const P = db ? Object.entries(db.people).map(([uid, p]) => ({ uid: Number(uid), ...p })) : [];
   const byPow = (a, b) => (b.p || 0) - (a.p || 0);
-  const newcomers = db ? P.filter((p) => p.first > db.baseline).sort((a, b) => b.first.localeCompare(a.first) || byPow(a, b)).slice(0, 300) : [];
+  const newcomers = db ? P.filter((p) => p.first > db.baseline && !p.pre).sort((a, b) => b.first.localeCompare(a.first) || byPow(a, b)).slice(0, 300) : [];
   const leavers = db?.last_full ? P.filter((p) => p.last < db.last_full).sort((a, b) => b.last.localeCompare(a.last) || byPow(a, b)).slice(0, 300) : [];
   const moves = P.filter((p) => p.mv?.length).flatMap((p) => p.mv.map(([d, from, to]) => ({ uid: p.uid, n: p.n, d, from, to, p: p.p, f: p.f })))
     .sort((a, b) => b.d.localeCompare(a.d) || byPow(a, b)).slice(0, 300);
-  const out = { updated_at: new Date().toISOString(), baseline: db?.baseline ?? null, last_full: db?.last_full ?? null, roster_people: P.length, daily, newcomers, leavers, moves };
+  const out = { updated_at: new Date().toISOString(), baseline: db?.baseline ?? null, last_full: db?.last_full ?? null, scope: db?.scope ?? 12, roster_people: P.length, daily, newcomers, leavers, moves };
   await fs.writeFile(path.join(ROOT, "public", "data", "migration.json"), JSON.stringify(out));
   console.log(`移民: 記録 ${P.length}人・新しく ${newcomers.length}人・消えた ${leavers.length}人・移動 ${moves.length}件`);
 }

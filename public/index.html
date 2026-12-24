@@ -542,6 +542,19 @@
   .words div { padding: 12px 16px; }
   .words dt { font-weight: 800; font-size: 14px; }
   .words dd { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  /* 転入と転出 */
+  .trw tbody tr { cursor: pointer; }
+  .trw tbody tr.on td { background: var(--accent-soft); }
+  .trw td.up { color: var(--ok); font-weight: 700; } .trw td.dn { color: var(--down); font-weight: 700; }
+  #trbox { margin-top: 12px; }
+  .gcol h3 small { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .trl { list-style: none; margin: 0; padding: 0; display: grid; }
+  .trl li { display: grid; grid-template-columns: 1fr auto 5em; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+  .trl li:first-child { border-top: 0; }
+  .trl .tw { min-width: 0; overflow-wrap: anywhere; }
+  .trl .tw small { display: block; font-size: 12px; color: var(--muted); }
+  .trl .tk { font-weight: 700; color: var(--accent); font-size: 13px; white-space: nowrap; }
+  .trl .tp { text-align: right; font-weight: 700; }
   /* 執政官 */
   .pres { padding: 16px; margin: 0 0 24px; border: 1px solid #F1D58A; background: linear-gradient(180deg, #FFF8E3, var(--surface) 80%); }
   .pres .ph { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; }
@@ -1219,6 +1232,17 @@ async function viewMigration() {
   const since = n => { const t = Date.now() - n * 864e5; return d => Date.parse(d) >= t; };
   const nc = m?.newcomers || [], lv = m?.leavers || [], mv = m?.moves || [];
   const sign = v => v == null ? "–" : `${v > 0 ? "+" : ""}${int(v)}`;
+  const scope = m?.scope ?? 12;
+  // 転入と転出（2026-12-24）：週ごと（月曜はじまり）にまとめる。転出は「名簿から消えて、ほかの王国にいると確かめた人」
+  const wkOf = iso => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+  const outs = lv.filter(x => x.out).map(x => ({ ...x, d: addDays(x.last, 1), pw: x.pn ?? x.p }));
+  const ins = nc.map(x => ({ ...x, d: x.first, pw: x.p }));
+  const weeks = [...new Set([...outs, ...ins].map(x => wkOf(x.d)))].sort().reverse().map(w => {
+    const i = ins.filter(x => wkOf(x.d) === w), o = outs.filter(x => wkOf(x.d) === w);
+    const to = Object.entries(o.reduce((a, x) => (a[x.out] = (a[x.out] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 2);
+    return { w, i, o, net: i.length - o.length, pw: i.reduce((t, x) => t + (Number(x.pw) || 0), 0) - o.reduce((t, x) => t + (Number(x.pw) || 0), 0), to };
+  });
+  const unchecked = lv.filter(x => !x.out && !x.stay && !x.gone).length, stayN = lv.filter(x => x.stay).length;
   // 人数の推移（折れ線）
   const chart = (() => {
     if (daily.length < 2) return `<p class="dim" style="margin:0">記録が2日分たまると、ここに推移が出ます。</p>`;
@@ -1251,14 +1275,24 @@ async function viewMigration() {
       <div><dt>新しく来た人（30日）</dt><dd class="num">${int(nc.filter(x => since(30)(x.first)).length)}</dd></div>
     </dl>
     <div class="card popchart">${chart}</div>
-    <h2>人の出入り <small>上位12同盟の名簿から</small></h2>
+    <h2>転入と転出 <small>上位${scope}同盟の名簿から・週ごと</small></h2>
+    ${weeks.length ? `<div class="tablewrap card"><table class="trw"><thead><tr><th>週</th><th class="r">転入</th><th class="r">転出</th><th class="r">増減</th><th class="r">戦力の増減</th><th class="hsp">移動先が多い王国</th></tr></thead><tbody>
+      ${weeks.map((x, k) => `<tr data-k="${k}" tabindex="0" class="${k ? "" : "on"}"><td>${md(x.w).text}〜</td><td class="r num">${x.i.length}</td><td class="r num">${x.o.length}</td>
+        <td class="r num ${x.net > 0 ? "up" : x.net < 0 ? "dn" : ""}">${sign(x.net)}</td><td class="r num ${x.pw > 0 ? "up" : x.pw < 0 ? "dn" : ""}">${x.pw ? (x.pw > 0 ? "+" : "−") + jp(Math.abs(x.pw)) : "±0"}</td>
+        <td class="hsp">${x.to.map(([k2, n]) => `王国${esc(k2)} <span class="dim">${n}</span>`).join("、") || "–"}</td></tr>`).join("")}
+      </tbody></table></div>
+      <div id="trbox"></div>`
+      : `<div class="note">まだ記録がありません。次の移民のあとから、ここに週ごとの転入・転出が出ます。</div>`}
+    <p class="dim">転入＝上位${scope}同盟の名簿に初めて載った人（<b>移動元の王国は分かりません</b>。王国内の小さな同盟から上がってきた人も入ります）。転出＝名簿から消えた人のうち、プレイヤー情報で<b>ほかの王国にいると確かめた人</b>（移動先は確かめた時点の王国）。戦力は転入はそのときの戦力、転出はいまの戦力です。名簿から消えて 3476 にいる人 ${int(stayN)}人は転出に数えていません${unchecked ? `（まだ確かめていない人 ${int(unchecked)}人）` : ""}。${m?.baseline ? `${esc(m.baseline)} より前の移民は <a href="https://wosguru.com/ja/state/3476#roster" target="_blank" rel="noopener">WoS Guru ↗</a> で見られます。` : ""}</p>
+
+    <h2>人の出入り <small>上位${scope}同盟の名簿から</small></h2>
     <div class="seg" role="tablist" id="mseg">
       <button role="tab" aria-selected="true" data-v="nc">新しく来た人（${int(nc.length)}）</button>
       <button role="tab" aria-selected="false" data-v="lv">名簿から消えた人（${int(lv.length)}）</button>
       <button role="tab" aria-selected="false" data-v="mv">同盟の移動（${int(mv.length)}）</button>
     </div>
     <div id="mlist"></div>
-    <p class="dim" style="margin-top:12px">${m?.baseline ? `${esc(m.baseline)} から記録しています。` : "記録はまだありません。"}上位12同盟の名簿に<b>初めて載った人</b>を「新しく来た人」にしています。王国の外から来た人のほか、王国内の小さな同盟から上位の同盟に入った人も含まれます。「名簿から消えた人」は、王国を出た人のほか、小さな同盟に移った人・同盟を抜けた人も含まれます。人数は Whiteout Stats の王国の人数です。</p>
+    <p class="dim" style="margin-top:12px">${m?.baseline ? `${esc(m.baseline)} から記録しています。` : "記録はまだありません。"}上位${scope}同盟の名簿に<b>初めて載った人</b>を「新しく来た人」にしています。王国の外から来た人のほか、王国内の小さな同盟から上位の同盟に入った人も含まれます。「名簿から消えた人」は、王国を出た人のほか、小さな同盟に移った人・同盟を抜けた人も含まれます。人数は Whiteout Stats の王国の人数です。</p>
     <details class="more-info"><summary>移民のしくみ（調べたこと）</summary>
       <div class="note">移民は7日間・3段階（準備3日 → 執政官の招待2日 → 自由移民2日）。総力の上限は準備の3日間に執政官が決め、招待の段階からは変えられない。通常招待の定員は普通の王国35人・強い王国（屈強王国）20人。総力の上限をこえて呼べる特別招待は王国ごとに3枠までで、毎月1日 9:00 に1枠ずつ戻る。移民には移民授権書が最大50枚いる。移民できるのは、英雄の世代と火晶のレベルが移民先と同じ人。一度移民すると25日間は移民できない。移民すると安全資源のほかの資源はなくなる（games.appmatch.jp、bluestacks.com、2026年の記事。12/18 の調べ）。日程は決まった周期がなく、ゲーム内のお知らせで発表される。細かい数字はゲーム内の表示を優先してください。</div>
     </details>`;
@@ -1276,6 +1310,7 @@ async function viewMigration() {
       { key: "p", label: "戦力", bar: true, cell: (r, i, mx) => bar(r.p, mx) },
       { key: "f", label: "炉Lv", r: true, cell: r => `<span class="num">${furnaceLabel(r.f)}</span>` },
       { key: "last", label: "最後の日", cell: r => esc(r.last.slice(5).replace("-", "/")) },
+      { key: "out", label: "いま", cls: "wrap", sortVal: r => r.out ?? (r.stay ? 0 : -1), cell: r => r.out ? `<b>王国${esc(r.out)}</b>` : r.stay ? `<span class="dim">3476 内${r.stay !== "-" ? `（[${esc(r.stay)}]）` : "（無所属）"}</span>` : r.gone ? `<span class="dim">見つからない</span>` : `<span class="dim">未確認</span>` },
     ] }),
     mv: () => sortableTable({ rows: mv, initialSort: { key: "d", dir: "desc" }, columns: [
       { key: "n", label: "領主", cls: "wrap", cell: r => esc(r.n) },
@@ -1296,6 +1331,16 @@ async function viewMigration() {
     show(b.dataset.v);
   });
   show("nc");
+  const trList = (rows, out) => rows.length ? `<ul class="trl">${[...rows].sort((a, b) => (Number(b.pw) || 0) - (Number(a.pw) || 0)).map(r => `<li><span class="tw"><b>${esc(r.n)}</b><small>${r.a ? `[${esc(r.a)}]` : ""}${r.f ? `・${furnaceLabel(r.f)}` : ""}</small></span>
+    <span class="tk">${out ? `王国${esc(r.out)}` : ""}</span><span class="tp num">${jp(r.pw)}</span></li>`).join("")}</ul>` : `<p class="dim">いません。</p>`;
+  const showW = k => {
+    const x = weeks[k], box = app.querySelector("#trbox"); if (!x || !box) return;
+    app.querySelectorAll(".trw tbody tr").forEach(tr => tr.classList.toggle("on", tr.dataset.k == k));
+    box.innerHTML = `<div class="grid2"><section class="card gcol"><h3>転入 ${x.i.length}人 <small>${md(x.w).text}〜の週</small></h3>${trList(x.i, false)}</section>
+      <section class="card gcol"><h3>転出 ${x.o.length}人 <small>移動先</small></h3>${trList(x.o, true)}</section></div>`;
+  };
+  app.querySelectorAll(".trw tbody tr").forEach(tr => { const go = () => showW(Number(tr.dataset.k)); tr.onclick = go; tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+  showW(0);
 }
 
 // ---------- まとまり（グロナビ）とページの上のタブ（2026-12-22） ----------

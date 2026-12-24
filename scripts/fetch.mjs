@@ -132,25 +132,52 @@ const safeTag = (tag) => encodeURIComponent(tag).replace(/%/g, "_");
 // uid ごとに、名前・同盟・戦力・炉Lv・初めて載った日（first）・最後に載った日（last）・同盟の移動（mv）を持つ。
 // 記録を始めた日（baseline）より後に初めて載った人を「新しく来た人」とみなす。
 const PEOPLE = path.join(ROOT, "history", "people.json");
-async function updatePeople(members, complete) {
+// 2026-12-24: 名簿を取る同盟を増やした日は、増えた分の人を「前からいた人」（pre）にする（新しく来た人に数えない）。
+// 名簿から消えた人は、いまの王国をプレイヤー情報で確かめる（1人1回、1回の実行で40人まで）。
+//   out＝ほかの王国へ移った（王国の番号）、stay＝3476 にいる（いまの同盟。無所属は "-"）、gone＝見つからない、pn＝いまの戦力、chk＝確かめた日
+async function updatePeople(members, complete, scope = 12) {
   let db = null;
   try { db = JSON.parse(await fs.readFile(PEOPLE, "utf8")); } catch {}
-  if (!db) db = { baseline: today, last_full: null, people: {} };
+  if (!db) db = { baseline: today, last_full: null, scope, people: {} };
+  const widened = scope > (db.scope ?? 12);
   let added = 0, moved = 0;
   for (const m of members) {
     if (m.uid == null) continue;
     const k = String(m.uid), p = db.people[k];
     if (!p) {
       db.people[k] = { n: m.nick_name ?? "", a: m.abbr, p: m.power ?? null, f: m.furnace_level ?? null, fp: m.power ?? null, first: today, last: today };
-      if (today !== db.baseline) added++;
+      if (widened) db.people[k].pre = 1;
+      else if (today !== db.baseline) added++;
     } else {
       if (p.a !== m.abbr) { (p.mv ||= []).push([today, p.a, m.abbr]); if (p.mv.length > 5) p.mv.shift(); moved++; }
       Object.assign(p, { n: m.nick_name ?? p.n, a: m.abbr, p: m.power ?? p.p, f: m.furnace_level ?? p.f, last: today });
+      for (const x of ["out", "stay", "gone", "chk", "pn"]) delete p[x];
     }
   }
-  if (complete) db.last_full = today;
+  if (complete) { db.last_full = today; db.scope = scope; }
   await writeJSON(PEOPLE, db);
-  log.push(`名簿の記録: ${Object.keys(db.people).length}人（新しく ${added}人、同盟の移動 ${moved}件）`);
+  log.push(`名簿の記録: ${Object.keys(db.people).length}人（新しく ${added}人、同盟の移動 ${moved}件${widened ? `、名簿の範囲を ${scope} 同盟に広げた` : ""}）`);
+  if (!complete) return;
+  // 名簿から消えた人の行き先（3476 にいた人は7日ごとに確かめ直す）
+  const days = (d) => (Date.parse(today) - Date.parse(d)) / 864e5;
+  const todo = Object.entries(db.people)
+    .filter(([, p]) => p.last < db.last_full && !p.out && !p.gone && (!p.chk || (p.stay && days(p.chk) >= 7)))
+    .sort((a, b) => b[1].last.localeCompare(a[1].last)).slice(0, 40);
+  let out = 0, stay = 0;
+  try {
+    for (const [uid, p] of todo) {
+      const r = await api(`/players/${encodeURIComponent(uid)}?id_type=uid&include=base`);
+      const pl = r?.player ?? null;
+      p.chk = today;
+      if (!pl) { p.gone = 1; continue; }
+      if (pl.power != null) p.pn = pl.power;
+      const kid = Number(pl.kid);
+      if (kid && kid !== KID) { p.out = kid; delete p.stay; out++; } else { p.stay = pl.alliance?.abbr || "-"; stay++; }
+    }
+  } finally {
+    await writeJSON(PEOPLE, db);
+    if (todo.length) log.push(`名簿から消えた人の確認: ${todo.length}人（ほかの王国 ${out}人・3476 にいる ${stay}人）`);
+  }
 }
 
 // ---------- SvS ----------
@@ -332,7 +359,7 @@ try {
       log.push(`執政官: ${name}（${uid != null ? "名簿で見つかった" : "名簿に見つからない"}）`);
     }
   } catch (e) { if (e instanceof BudgetExhausted) throw e; console.error(e); log.push(`執政官: 取得に失敗（${e.message}）`); }
-  try { await updatePeople(allMembers, index.length === tops.filter((a) => a.abbr).length); }
+  try { await updatePeople(allMembers, index.length === tops.filter((a) => a.abbr).length, config.roster_alliances ?? 12); }
   catch (e) { console.error(e); log.push(`名簿の記録: 失敗（${e.message}）`); }
 
   // 2-b) 施設（砦・拠点など）の持ち主。失敗しても他のデータは保存する
