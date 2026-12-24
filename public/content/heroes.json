@@ -1,0 +1,598 @@
+{
+ "note": "英雄の一覧。ja＝日本語名、en＝英語名、gen＝世代、troop＝兵種（infantry 盾兵・lancer 槍兵・marksman 弓兵）、rarity＝SSR/SR/R。画像は public/img/heroes/<id>.webp（大きな絵）か <id>.png（顔のアイコン）。",
+ "sources": "英雄・世代・兵種・レア度は WoS Guru の英雄データベース（日本語版・英語版）と altema.jp の英雄ページで突き合わせた（2026-12-24）。",
+ "heroes": [
+  {
+   "id": "beira",
+   "ja": "ベラ",
+   "en": "Beira",
+   "gen": 20,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "howie",
+   "ja": "ハウイ",
+   "en": "Howie",
+   "gen": 20,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "zephyra",
+   "ja": "ゼフィラ",
+   "en": "Zephyra",
+   "gen": 20,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "aurora",
+   "ja": "オーロラ",
+   "en": "Aurora",
+   "gen": 19,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "balor",
+   "ja": "バロール",
+   "en": "Balor",
+   "gen": 19,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "luca",
+   "ja": "ルカ",
+   "en": "Luca",
+   "gen": 19,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "aisha",
+   "ja": "アイシア",
+   "en": "Aisha",
+   "gen": 18,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "jordan",
+   "ja": "ヨドン",
+   "en": "Jordan",
+   "gen": 18,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "nikola",
+   "ja": "ニコラ",
+   "en": "Nikola",
+   "gen": 18,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "aiden",
+   "ja": "エイダン",
+   "en": "Aiden",
+   "gen": 17,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "bertha",
+   "ja": "ベルサ",
+   "en": "Bertha",
+   "gen": 17,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "eleanor",
+   "ja": "エリノ",
+   "en": "Eleanor",
+   "gen": 17,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "aisling",
+   "ja": "アシュリン",
+   "en": "Aisling",
+   "gen": 16,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "seigel",
+   "ja": "シガー",
+   "en": "Seigel",
+   "gen": 16,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "ursar",
+   "ja": "ウルタール",
+   "en": "Ursar",
+   "gen": 16,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "estrella",
+   "ja": "エステラ",
+   "en": "Estrella",
+   "gen": 15,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "hank",
+   "ja": "ハンク",
+   "en": "Hank",
+   "gen": 15,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "viveca",
+   "ja": "ヴィヴィカ",
+   "en": "Viveca",
+   "gen": 15,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "cara",
+   "ja": "カーラ",
+   "en": "Cara",
+   "gen": 14,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "dominic",
+   "ja": "ドミニク",
+   "en": "Dominic",
+   "gen": 14,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "elif",
+   "ja": "エリーフ",
+   "en": "Elif",
+   "gen": 14,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "flora",
+   "ja": "フローラ",
+   "en": "Flora",
+   "gen": 13,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "gisela",
+   "ja": "ギーゼラ",
+   "en": "Gisela",
+   "gen": 13,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "vulcanus",
+   "ja": "ウルカヌス",
+   "en": "Vulcanus",
+   "gen": 13,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "hervor",
+   "ja": "ヘルヴィル",
+   "en": "Hervor",
+   "gen": 12,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "karol",
+   "ja": "カロール",
+   "en": "Karol",
+   "gen": 12,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "ligeia",
+   "ja": "ライジーア",
+   "en": "Ligeia",
+   "gen": 12,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "eleonora",
+   "ja": "エリオノーラ",
+   "en": "Eleonora",
+   "gen": 11,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "lloyd",
+   "ja": "ロイド",
+   "en": "Lloyd",
+   "gen": 11,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "rufus",
+   "ja": "ルーファス",
+   "en": "Rufus",
+   "gen": 11,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "blanchette",
+   "ja": "ブランシュ",
+   "en": "Blanchette",
+   "gen": 10,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "freya",
+   "ja": "フレイヤ",
+   "en": "Freya",
+   "gen": 10,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "gregory",
+   "ja": "グレゴリー",
+   "en": "Gregory",
+   "gen": 10,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "fred",
+   "ja": "フレッド",
+   "en": "Fred",
+   "gen": 9,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "magnus",
+   "ja": "マグヌス",
+   "en": "Magnus",
+   "gen": 9,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "xura",
+   "ja": "シュラ",
+   "en": "Xura",
+   "gen": 9,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "gatot",
+   "ja": "ガト",
+   "en": "Gatot",
+   "gen": 8,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "hendrik",
+   "ja": "ヘンドリック",
+   "en": "Hendrik",
+   "gen": 8,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "sonya",
+   "ja": "ソニヤ",
+   "en": "Sonya",
+   "gen": 8,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "bradley",
+   "ja": "ブラッドリー",
+   "en": "Bradley",
+   "gen": 7,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "edith",
+   "ja": "エディス",
+   "en": "Edith",
+   "gen": 7,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "gordon",
+   "ja": "ゴードン",
+   "en": "Gordon",
+   "gen": 7,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "renee",
+   "ja": "レネ",
+   "en": "Renee",
+   "gen": 6,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "wayne",
+   "ja": "ウェイン",
+   "en": "Wayne",
+   "gen": 6,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "wuming",
+   "ja": "無名",
+   "en": "Wu Ming",
+   "gen": 6,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "gwen",
+   "ja": "グエン",
+   "en": "Gwen",
+   "gen": 5,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "hector",
+   "ja": "ヘクトー",
+   "en": "Hector",
+   "gen": 5,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "norah",
+   "ja": "ノラ",
+   "en": "Norah",
+   "gen": 5,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "ahmose",
+   "ja": "アクモス",
+   "en": "Ahmose",
+   "gen": 4,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "lynn",
+   "ja": "リオン",
+   "en": "Lynn",
+   "gen": 4,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "reina",
+   "ja": "レイナ",
+   "en": "Reina",
+   "gen": 4,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "greg",
+   "ja": "グレッグ",
+   "en": "Greg",
+   "gen": 3,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "logan",
+   "ja": "ローガン",
+   "en": "Logan",
+   "gen": 3,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "mia",
+   "ja": "ミア",
+   "en": "Mia",
+   "gen": 3,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "alonso",
+   "ja": "アロンゾ",
+   "en": "Alonso",
+   "gen": 2,
+   "troop": "marksman",
+   "rarity": "SSR"
+  },
+  {
+   "id": "flint",
+   "ja": "フリント",
+   "en": "Flint",
+   "gen": 2,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "flender",
+   "ja": "フレンダー",
+   "en": "Philly",
+   "gen": 2,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "bahiti",
+   "ja": "バシティ",
+   "en": "Bahiti",
+   "gen": 1,
+   "troop": "marksman",
+   "rarity": "SR"
+  },
+  {
+   "id": "charlie",
+   "ja": "チャーリー",
+   "en": "Charlie",
+   "gen": 1,
+   "troop": "lancer",
+   "rarity": "R"
+  },
+  {
+   "id": "cloris",
+   "ja": "クラリス",
+   "en": "Cloris",
+   "gen": 1,
+   "troop": "marksman",
+   "rarity": "R"
+  },
+  {
+   "id": "eugene",
+   "ja": "ユージーン",
+   "en": "Eugene",
+   "gen": 1,
+   "troop": "infantry",
+   "rarity": "R"
+  },
+  {
+   "id": "gina",
+   "ja": "ジーナ",
+   "en": "Gina",
+   "gen": 1,
+   "troop": "marksman",
+   "rarity": "SR"
+  },
+  {
+   "id": "jasser",
+   "ja": "ジャセル",
+   "en": "Jasser",
+   "gen": 1,
+   "troop": "marksman",
+   "rarity": "SR"
+  },
+  {
+   "id": "jeronimo",
+   "ja": "ジェロニモ",
+   "en": "Jeronimo",
+   "gen": 1,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "jessie",
+   "ja": "ジェシー",
+   "en": "Jessie",
+   "gen": 1,
+   "troop": "lancer",
+   "rarity": "SR"
+  },
+  {
+   "id": "lingxue",
+   "ja": "リンセツ",
+   "en": "Ling Xue",
+   "gen": 1,
+   "troop": "lancer",
+   "rarity": "SR"
+  },
+  {
+   "id": "bokan",
+   "ja": "ルム・ボーガン",
+   "en": "Lumak Bokan",
+   "gen": 1,
+   "troop": "lancer",
+   "rarity": "SR"
+  },
+  {
+   "id": "jasmine",
+   "ja": "ジャスミン",
+   "en": "Molly",
+   "gen": 1,
+   "troop": "lancer",
+   "rarity": "SSR"
+  },
+  {
+   "id": "natalia",
+   "ja": "ナタリア",
+   "en": "Natalia",
+   "gen": 1,
+   "troop": "infantry",
+   "rarity": "SSR"
+  },
+  {
+   "id": "patrick",
+   "ja": "パトリック",
+   "en": "Patrick",
+   "gen": 1,
+   "troop": "lancer",
+   "rarity": "SR"
+  },
+  {
+   "id": "seoyoon",
+   "ja": "ソユン",
+   "en": "Seo-yoon",
+   "gen": 1,
+   "troop": "marksman",
+   "rarity": "SR"
+  },
+  {
+   "id": "sergey",
+   "ja": "セルゲイ",
+   "en": "Sergey",
+   "gen": 1,
+   "troop": "infantry",
+   "rarity": "SR"
+  },
+  {
+   "id": "smith",
+   "ja": "スミス",
+   "en": "Smith",
+   "gen": 1,
+   "troop": "infantry",
+   "rarity": "R"
+  },
+  {
+   "id": "zinman",
+   "ja": "ジンマン",
+   "en": "Zinman",
+   "gen": 1,
+   "troop": "marksman",
+   "rarity": "SSR"
+  }
+ ]
+}

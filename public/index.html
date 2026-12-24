@@ -547,6 +547,28 @@
   .popchart .mv { font-size: 12px; font-weight: 700; fill: var(--ink); }
   .popchart .md { font-size: 10px; fill: var(--muted); }
   .popchart .md.up { fill: var(--ok); } .popchart .md.dn { fill: var(--down); }
+  /* 英雄データベース */
+  .hfilter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 4px; }
+  .hfilter .seg { margin: 0; }
+  .hfilter .search { margin: 0; flex: 1 1 220px; }
+  .hfilter select { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); }
+  main h2.hgen { margin: 24px 0 10px; font-size: 16px; }
+  main h2.hgen::before { display: none; }
+  .hgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  @media (max-width: 560px) { .hgrid { grid-template-columns: repeat(3, 1fr); gap: 8px; } .hb { padding: 8px; } .hja { font-size: 13px; } .hen { font-size: 10px; } .htags span { font-size: 10px; padding: 0 6px; } .hart .hini { font-size: 30px; } }
+  .hcard { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .hart { position: relative; aspect-ratio: 4 / 5; display: grid; place-items: center; overflow: hidden; }
+  .hart .hini { font-family: var(--font-round); font-weight: 800; font-size: 44px; color: rgba(255,255,255,.9); text-shadow: 0 2px 8px rgba(29,35,64,.18); }
+  .hart .face { position: absolute; width: 58%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px rgba(255,255,255,.8), 0 6px 16px rgba(29,35,64,.2); }
+  .hart .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .hart.has-art .face, .hart.has-art .hini { display: none; }
+  .hb { padding: 10px 12px 12px; display: grid; gap: 2px; }
+  .hja { font-family: var(--font-round); font-size: 16px; line-height: 1.3; }
+  .hen { font-size: 11px; color: var(--muted); letter-spacing: .02em; }
+  .htags { display: flex; gap: 4px; margin-top: 4px; }
+  .htags span { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+  .htags .tr.infantry { background: #E3E9FF; color: #3E55B8; } .htags .tr.lancer { background: #DDF4EC; color: #1E7A5C; } .htags .tr.marksman { background: #FFE9DC; color: #B0561C; }
+  .htags .ra { background: var(--sunk); color: var(--muted); } .htags .ra.SSR { background: #FFF1C9; color: #8A5A00; } .htags .ra.SR { background: #EFE3FB; color: #6B3FA0; }
   /* 王国の地図 */
   .mapbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
   .mapbar button, .mapbar select, .mapbar input { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); }
@@ -1721,15 +1743,63 @@ async function viewMap(query) {
   new ResizeObserver(render).observe(svg);
 }
 
+// ---------- 英雄データベース（2026-12-24） ----------
+// content/heroes.json。画像は img/heroes/<id>.webp（大きな絵）→ <id>.png（顔のアイコン）→ 頭文字 の順に出す。
+const TROOP_JA = { infantry: "盾兵", lancer: "槍兵", marksman: "弓兵" };
+const TROOP_BG = { infantry: ["#DCE4FF", "#8EA2EE"], lancer: ["#D9F3EA", "#6CC6A6"], marksman: ["#FFE6D6", "#F2A06A"] };
+function heroArt(h) {
+  const [a, b] = TROOP_BG[h.troop] || ["#EEE", "#CCC"];
+  return `<div class="hart" style="background:linear-gradient(160deg, ${a}, ${b})"><span class="hini">${esc(Array.from(h.ja)[0] || "?")}</span>
+    <img class="art" src="img/heroes/${esc(h.id)}.webp" alt="" loading="lazy" onerror="this.remove()" onload="this.parentNode.classList.add('has-art')">
+    <img class="face" src="img/heroes/${esc(h.id)}.png" alt="" loading="lazy" onerror="this.remove()"></div>`;
+}
+async function viewHeroes() {
+  const d = await load("content/heroes.json");
+  const all = d?.heroes || [];
+  const gens = [...new Set(all.map(h => h.gen))].sort((a, b) => b - a);
+  let f = { troop: "", rarity: "", gen: "", q: "" };
+  app.innerHTML = `
+    <h1>英雄データベース</h1>
+    <p class="lead">${all.length}人の英雄を、世代・兵種・レア度で探せます。名前は日本語名と英語名です。</p>
+    <div class="hfilter">
+      <input type="search" id="hq" class="search" placeholder="名前で探す（日本語・英語）" aria-label="名前で探す">
+      <div class="seg" id="ht"><button type="button" data-v="" aria-selected="true">すべての兵種</button>${Object.entries(TROOP_JA).map(([k, v]) => `<button type="button" data-v="${k}" aria-selected="false">${v}</button>`).join("")}</div>
+      <div class="seg" id="hr"><button type="button" data-v="" aria-selected="true">すべてのレア度</button>${["SSR", "SR", "R"].map(v => `<button type="button" data-v="${v}" aria-selected="false">${v}</button>`).join("")}</div>
+      <select id="hg" aria-label="世代"><option value="">すべての世代</option>${gens.map(g => `<option value="${g}">第${g}世代</option>`).join("")}</select>
+    </div>
+    <p class="dim" id="hcount"></p>
+    <div id="hgrid"></div>
+    <p class="dim">英雄・世代・兵種・レア度は WoS Guru と altema.jp で突き合わせました。絵はゲームの画面から順に入れていきます（入るまでは顔のアイコンか頭文字）。スキルなどのくわしい情報は、あとで足します。</p>`;
+  const grid = app.querySelector("#hgrid");
+  const draw = () => {
+    const q = f.q.trim().toLowerCase();
+    const list = all.filter(h => (!f.troop || h.troop === f.troop) && (!f.rarity || h.rarity === f.rarity) && (!f.gen || h.gen === Number(f.gen))
+      && (!q || h.ja.toLowerCase().includes(q) || h.en.toLowerCase().includes(q)));
+    app.querySelector("#hcount").textContent = `${list.length}人`;
+    const byGen = [...new Set(list.map(h => h.gen))].sort((a, b) => b - a);
+    grid.innerHTML = list.length ? byGen.map(g => `<h2 class="hgen">第${g}世代</h2><div class="hgrid">${list.filter(h => h.gen === g).map(h => `
+      <article class="card hcard ${h.troop}">
+        ${heroArt(h)}
+        <div class="hb"><b class="hja">${esc(h.ja)}</b><small class="hen">${esc(h.en)}</small>
+          <div class="htags"><span class="tr ${h.troop}">${TROOP_JA[h.troop] || ""}</span><span class="ra ${h.rarity}">${esc(h.rarity)}</span></div></div>
+      </article>`).join("")}</div>`).join("") : `<div class="note">あてはまる英雄がいません。</div>`;
+  };
+  const seg = (id, k) => app.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { app.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false")); f[k] = b.dataset.v; draw(); });
+  seg("ht", "troop"); seg("hr", "rarity");
+  app.querySelector("#hg").onchange = e => { f.gen = e.target.value; draw(); };
+  app.querySelector("#hq").oninput = e => { f.q = e.target.value; draw(); };
+  draw();
+}
+
 // ---------- まとまり（グロナビ）とページの上のタブ（2026-12-22） ----------
 // グロナビは ホーム／備える／戦う／王国／はじめての人へ の5つ。各まとまりの中のページは上のタブで切り替える。
 const GROUPS = {
-  prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["ツール", "#/tools"]] },
+  prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["英雄", "#/heroes"], ["ツール", "#/tools"]] },
   war:     { root: "wars/",   items: [["まとめ", "wars/"], ["SvS 対戦", "#/svs"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"], ["着弾時刻", "tools/rally/"]] },
   kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["地図", "#/map"], ["ランキング", "#/ranking"], ["個人", "#/player"], ["戦績", "#/record"], ["ルール", "#/rules"]] },
   start:   { root: "#/start", items: [["はじめての人へ", "#/start"], ["移民", "#/migration"]] },
 };
-const PAGE_GROUP = { prep: "prep", tools: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", player: "kingdom", map: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
+const PAGE_GROUP = { prep: "prep", tools: "prep", heroes: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", player: "kingdom", map: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
 function setNav(page) {
   const g = PAGE_GROUP[page] || "";
   document.querySelectorAll("#tabs a").forEach(a => {
@@ -2256,6 +2326,7 @@ const SITEMAP = [
   { title: "備える", icon: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', items: [
     { name: "SvS の準備", href: "#/prep", text: "対戦相手と準備の点数、日ごとのテーマ、ためておくもの" },
     { name: "執政官バフ", href: "officials/", text: "執政官スキル・官職の回し方とクールタイム" },
+    { name: "英雄データベース", href: "#/heroes", text: "74人の英雄を世代・兵種・レア度で探せる" },
     { name: "ツール", href: "#/tools", text: "王国の誰でも使えるツール" },
   ] },
   { title: "戦う", icon: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', items: [
@@ -2300,7 +2371,7 @@ async function viewTools() {
       <article class="card tool${x.url ? "" : " off"}">
         <h3>${esc(x.name)}</h3>
         <p>${esc(x.description || "")}</p>
-        <div class="go">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">開く ↗</a>` : `<span class="dim">準備中</span>`}</div>
+        <div class="go">${x.url ? (/^https?:/.test(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">開く ↗</a>` : `<a href="${esc(x.url)}">開く</a>`) : `<span class="dim">準備中</span>`}</div>
       </article>`).join("")}</div>`;
 }
 
@@ -2324,6 +2395,7 @@ async function route() {
     else if (page === "prep") await viewPrep();
     else if (page === "svs") await viewSvs();
     else if (page === "map") await viewMap(query);
+    else if (page === "heroes") await viewHeroes();
     else if (page === "player" && parts[1]) await viewPlayer(parts[1]);
     else if (page === "player") await viewPlayers();
     else if (page === "record") await viewRecord();
