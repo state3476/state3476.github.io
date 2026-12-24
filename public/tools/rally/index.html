@@ -665,27 +665,69 @@
 </script>
 <footer>非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。　<a href="../../#/tools">ツール</a>　<a href="../../#/sitemap">サイトマップ</a></footer>
 <style>
-  /* ===== ぴよ：場面に合わせて出す（2026-12-22。1画面に2回まで：場面の1回＋ページの下） ===== */
+  /* ===== ぴよ：場面に合わせて出す（2026-12-22）＋大きいぴよ（2026-12-24：まとまりごとの衣装） ===== */
   .piyo-pop { position: absolute; z-index: 2; display: flex; align-items: flex-end; gap: 2px; pointer-events: none; }
-  .piyo-pop svg { width: 44px; height: 44px; flex: none; transform-origin: 50% 90%; animation: piyo-sway 3.6s ease-in-out infinite; }
-  .piyo-pop b { order: -1; margin-bottom: 30px; padding: 2px 8px; border-radius: 10px 10px 2px 10px; background: #FFFFFF; border: 1px solid #F7C9B5; color: #A2492A; font-size: 11px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px rgba(14,58,134,.12); }
-  .piyo-pop.at-tr { top: -22px; right: 6px; }
-  .piyo-pop.at-side { top: 4px; right: -44px; }
-  .piyo-foot { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 8px; font-family: var(--font-round); font-weight: 700; font-size: 13px; color: #3F74B5; }
-  .piyo-foot svg { width: 36px; height: 36px; animation: piyo-sway 4s ease-in-out infinite; transform-origin: 50% 90%; }
+  .piyo-pop svg { width: 56px; height: 56px; flex: none; transform-origin: 50% 90%; animation: piyo-sway 3.6s ease-in-out infinite; }
+  .piyo-pop b { order: -1; margin-bottom: 36px; padding: 2px 8px; border-radius: 10px 10px 2px 10px; background: #FFFFFF; border: 1px solid #F7C9B5; color: #A2492A; font-size: 11px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px rgba(14,58,134,.12); }
+  .piyo-pop.at-tr { top: -32px; right: 4px; }
+  .piyo-pop.at-side { top: 0; right: -52px; }
+  .piyo-foot { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; font-family: var(--font-round); font-weight: 700; font-size: 13px; color: #3F74B5; }
+  .piyo-foot svg { width: 56px; height: 50px; animation: piyo-sway 4s ease-in-out infinite; transform-origin: 50% 90%; }
+  /* 大きいぴよ：ページの頭の帯の下に1回だけ。衣装はまとまり（ホーム／備える／戦う／王国／はじめて）で変わる */
+  .piyo-hero { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; margin: -24px 0 16px 4px; pointer-events: none; animation: piyo-in .7s cubic-bezier(.22,1,.36,1) both; }
+  .piyo-hero svg { width: 120px; height: 106px; flex: none; transform-origin: 50% 95%; animation: piyo-hop 5s ease-in-out 1s infinite; filter: drop-shadow(0 4px 8px rgba(14,58,134,.10)); }
+  .piyo-hero p { position: relative; margin: 16px 0 0; padding: 8px 16px; background: #FFFFFF; border: 2px solid #CFE0F7; border-radius: 16px; font-family: var(--font-round); font-weight: 700; font-size: 15px; line-height: 1.5; color: #24356F; text-wrap: balance; word-break: keep-all; box-shadow: 0 4px 12px rgba(14,58,134,.08); }
+  .piyo-hero p::before { content: ""; position: absolute; left: -9px; top: 50%; width: 14px; height: 14px; margin-top: -7px; background: #FFFFFF; border-left: 2px solid #CFE0F7; border-bottom: 2px solid #CFE0F7; transform: rotate(45deg); }
+  .piyo-hero[data-g="war"] p { border-color: #F7C9B5; color: #8A3418; }
+  .piyo-hero[data-g="war"] p::before { border-color: #F7C9B5; }
+  @media (min-width: 1024px) { .piyo-hero svg { width: 148px; height: 130px; } .piyo-hero p { font-size: 16px; } }
   @keyframes piyo-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-  @media (prefers-reduced-motion: reduce) { .piyo-pop svg, .piyo-foot svg { animation: none; } }
+  @keyframes piyo-in { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes piyo-hop { 0%, 84%, 100% { transform: translateY(0); } 88% { transform: translateY(-8px) rotate(-2deg); } 92% { transform: translateY(0); } 95% { transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .piyo-pop svg, .piyo-foot svg, .piyo-hero, .piyo-hero svg { animation: none; } }
 </style>
 <script>
-// ぴよ：場面（TPO）に合わせて出す。表情・季節の小物つき（2026-12-22）
+// ぴよ：場面（TPO）に合わせて出す。表情・季節の小物・まとまりごとの衣装つき
 (() => {
-  const BODY = '<path d="M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z" fill="#F08A3C"/><ellipse cx="40" cy="124" rx="14" ry="23" transform="rotate(-22 40 124)" fill="#FFC93A"/><ellipse cx="160" cy="124" rx="14" ry="23" transform="rotate(22 160 124)" fill="#FFC93A"/><ellipse cx="100" cy="112" rx="66" ry="64" fill="#FFD95A"/><ellipse cx="100" cy="134" rx="42" ry="34" fill="#FFE68C"/><path d="M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z" fill="#8FD3C7"/><ellipse cx="64" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="136" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/>';
-  const FACE = {
+  // ぴよの部品（viewBox 0 0 220 200。体の中心 100,112）
+  const P = {
+    tuft: '<path d="M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z" fill="#F08A3C"/>',
+    wingL: '<ellipse cx="40" cy="124" rx="14" ry="23" transform="rotate(-22 40 124)" fill="#FFC93A"/>',
+    wingR: '<ellipse cx="160" cy="124" rx="14" ry="23" transform="rotate(22 160 124)" fill="#FFC93A"/>',
+    waveL: '<ellipse cx="34" cy="92" rx="13" ry="24" transform="rotate(-48 34 92)" fill="#FFC93A"/>',
+    upR: '<ellipse cx="166" cy="98" rx="13" ry="22" transform="rotate(30 166 98)" fill="#FFC93A"/>',
+    torso: '<ellipse cx="100" cy="112" rx="66" ry="64" fill="#FFD95A"/><ellipse cx="100" cy="134" rx="42" ry="34" fill="#FFE68C"/><ellipse cx="64" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="136" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/>',
+    scarf: '<path d="M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z" fill="#8FD3C7"/>',
+    feet: '<path d="M78 172 l-6 8 h14 z M122 172 l-6 8 h14 z" fill="#F2A03D"/>',
+    shadow: '<ellipse cx="100" cy="184" rx="58" ry="7" fill="#0E3A86" opacity=".12"/>',
+  };
+  const FACES = {
     normal: '<ellipse cx="78" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><ellipse cx="122" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><circle cx="80" cy="101" r="2.3" fill="#FFF"/><circle cx="124" cy="101" r="2.3" fill="#FFF"/><path d="M91 116 L109 116 L100 127 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/>',
     smile: '<path d="M70 106 q8 -10 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M114 106 q8 -10 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M90 115 L110 115 L100 124 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/><path d="M93 125 L107 125 L100 131 Z" fill="#E07F22"/>',
-    surprised: '<circle cx="78" cy="104" r="9" fill="#3A2A22"/><circle cx="122" cy="104" r="9" fill="#3A2A22"/><circle cx="81" cy="100" r="3" fill="#FFF"/><circle cx="125" cy="100" r="3" fill="#FFF"/><ellipse cx="100" cy="123" rx="8" ry="9" fill="#F2A03D"/><ellipse cx="100" cy="124" rx="4" ry="5" fill="#C8641E"/>',
-    sleepy: '<path d="M70 104 q8 6 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M114 104 q8 6 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M92 117 L108 117 L100 126 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/><path d="M146 54 L158 54 L146 66 L158 66" stroke="#7F96AC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+    brave: '<path d="M66 90 L88 97" stroke="#3A2A22" stroke-width="4.5" stroke-linecap="round"/><path d="M134 90 L112 97" stroke="#3A2A22" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="78" cy="106" rx="6.5" ry="8" fill="#3A2A22"/><ellipse cx="122" cy="106" rx="6.5" ry="8" fill="#3A2A22"/><circle cx="80" cy="103" r="2.3" fill="#FFF"/><circle cx="124" cy="103" r="2.3" fill="#FFF"/><path d="M90 117 L110 117 L100 126 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/><path d="M93 127 L107 127 L100 133 Z" fill="#E07F22"/>',
   };
+  // 衣装：back（体の後ろ）と front（体の前）
+  const OUTFIT = {
+    home:  { face: "smile", wings: ["waveL", "wingR"], back: "", front: "" },
+    prep:  { face: "normal", wings: ["wingL", "wingR"],
+      back: '<rect x="132" y="138" width="50" height="40" rx="5" fill="#B5824F"/><path d="M132 152 H182 M157 138 V178" stroke="#8A5E35" stroke-width="3"/><path d="M150 132 h14 l-2 8 h-10z" fill="#9DB7D6"/>',
+      front: '<path d="M44 86 Q46 38 100 36 Q154 38 156 86 Q100 74 44 86 Z" fill="#E8743B"/><path d="M42 84 Q100 70 158 84 L158 96 Q100 82 42 96 Z" fill="#FFE1C6"/><path d="M60 72 V50 M80 66 V42 M100 64 V38 M120 66 V42 M140 72 V50" stroke="#D2602A" stroke-width="3" opacity=".5"/><circle cx="100" cy="34" r="11" fill="#FFFFFF" stroke="#F0D9C8" stroke-width="2"/>'
+        + '<g transform="rotate(-8 60 150)"><rect x="34" y="122" width="48" height="58" rx="5" fill="#C99A63"/><rect x="39" y="130" width="38" height="46" rx="2" fill="#FFFFFF"/><rect x="50" y="118" width="16" height="8" rx="2" fill="#7F96AC"/><path d="M44 142 l4 4 7 -8 M44 156 l4 4 7 -8" stroke="#3BAA7A" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M59 143 h13 M59 157 h13 M44 170 h28" stroke="#C9D3E0" stroke-width="3" stroke-linecap="round"/></g>' },
+    war:   { face: "brave", wings: ["wingL", "upR"],
+      back: '<path d="M172 34 V182" stroke="#7A5A3A" stroke-width="5" stroke-linecap="round"/><path d="M174 36 Q196 40 214 50 Q196 60 174 68 Z" fill="#D2463A"/><path d="M186 46 l6 6 M192 46 l-6 6 M189 44 v10" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>',
+      front: '<path d="M40 92 Q40 40 100 38 Q160 40 160 92 Q100 80 40 92 Z" fill="#9FB4D0"/><path d="M38 90 Q100 76 162 90 L162 100 Q100 86 38 100 Z" fill="#6F86A8"/><path d="M100 40 V80" stroke="#7F96B8" stroke-width="5"/><path d="M92 38 Q100 10 112 18 Q108 28 108 38 Z" fill="#D2463A"/>'
+        + '<g><path d="M24 138 q22 -10 40 0 v18 q-2 18 -20 26 q-18 -8 -20 -26 z" fill="#4F63C2" stroke="#2F3F8F" stroke-width="3"/><path d="M44 140 v38 M28 152 h32" stroke="#FFD95A" stroke-width="3"/></g>' },
+    kingdom: { face: "smile", noTuft: true, wings: ["wingL", "wingR"],
+      back: '<path d="M46 116 Q24 172 44 186 L156 186 Q176 172 154 116 Z" fill="#C0392B"/><path d="M46 186 L156 186" stroke="#FFFFFF" stroke-width="6" stroke-dasharray="2 8" stroke-linecap="round"/>',
+      front: '<path d="M72 58 L76 28 L90 44 L100 22 L110 44 L124 28 L128 58 Q100 50 72 58 Z" fill="#E5B92E" stroke="#C9971A" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="46" r="4" fill="#D2463A"/><circle cx="84" cy="52" r="3" fill="#4F63C2"/><circle cx="116" cy="52" r="3" fill="#4F63C2"/>' },
+    start: { face: "smile", noTuft: true, wings: ["waveL", "wingR"],
+      back: '',
+      front: '<path d="M100 40 V24" stroke="#3BAA7A" stroke-width="4" stroke-linecap="round"/><path d="M100 28 C88 14 74 18 76 28 C84 32 94 32 100 28 Z" fill="#5BC68E"/><path d="M100 26 C110 10 126 12 124 24 C116 30 106 30 100 26 Z" fill="#5BC68E"/>' },
+  };
+  function piyoArt(kind) {
+    const o = OUTFIT[kind] || OUTFIT.home;
+    return `<svg viewBox="10 8 210 184" aria-hidden="true">${P.shadow}${o.back}${P[o.wings[0]]}${P[o.wings[1]]}${P.feet}${o.noTuft ? "" : P.tuft}${P.torso}${P.scarf}${FACES[o.face]}${o.front}</svg>`;
+  }
   // 季節の小物（日本時間の日付で切り替え）
   const jst = new Date(Date.now() + 9 * 3600e3), md = (jst.getUTCMonth() + 1) * 100 + jst.getUTCDate(), hour = jst.getUTCHours();
   const SEASON = md >= 1220 && md <= 1225
@@ -693,12 +735,52 @@
     : md >= 101 && md <= 107
     ? '<path d="M100 158 C84 144 70 150 76 162 C80 170 92 166 100 158 Z" fill="#D2463A"/><path d="M100 158 C116 144 130 150 124 162 C120 170 108 166 100 158 Z" fill="#FFFFFF" stroke="#E6C9C5" stroke-width="2"/><circle cx="100" cy="158" r="6" fill="#E5B92E"/>'
     : '';
-  const piyo = face => `<svg viewBox="20 10 160 170" aria-hidden="true">${BODY}${FACE[face] || FACE.normal}${SEASON}</svg>`;
+  // 小さいぴよ（表情だけ変える）
+  const small = face => `<svg viewBox="10 8 210 184" aria-hidden="true">${P.wingL}${P.wingR}${P.feet}${P.tuft}${P.torso}${P.scarf}${FACES[face] || FACES.normal}${face === "sleepy" ? '<path d="M150 56 L162 56 L150 68 L162 68" stroke="#7F96AC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' : ""}${SEASON}</svg>`;
+  FACES.surprised = '<circle cx="78" cy="104" r="9" fill="#3A2A22"/><circle cx="122" cy="104" r="9" fill="#3A2A22"/><circle cx="81" cy="100" r="3" fill="#FFF"/><circle cx="125" cy="100" r="3" fill="#FFF"/><ellipse cx="100" cy="123" rx="8" ry="9" fill="#F2A03D"/><ellipse cx="100" cy="124" rx="4" ry="5" fill="#C8641E"/>';
+  FACES.sleepy = '<path d="M70 104 q8 6 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M114 104 q8 6 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M92 117 L108 117 L100 126 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/>';
   // ロゴの横のぴよにも季節の小物
-  if (SEASON) document.querySelectorAll("svg.piyo").forEach(s => s.insertAdjacentHTML("beforeend", SEASON));
+  if (SEASON) document.querySelectorAll("svg.piyo").forEach(s => { if (!s.dataset.season) { s.insertAdjacentHTML("beforeend", SEASON); s.dataset.season = 1; } });
   // ページのいちばん下
   const foot = document.querySelector("footer");
-  if (foot && !foot.querySelector(".piyo-foot")) foot.insertAdjacentHTML("afterbegin", `<span class="piyo-foot">${piyo(hour < 6 ? "sleepy" : "normal")}${hour < 6 ? "おやすみなさい。また来てね" : "また来てね"}</span>`);
+  if (foot && !foot.querySelector(".piyo-foot")) foot.insertAdjacentHTML("afterbegin", `<span class="piyo-foot">${small(hour < 6 ? "sleepy" : "smile")}${hour < 6 ? "おやすみなさい。また来てね" : "また来てね"}</span>`);
+
+  // 大きいぴよ：ページ → まとまり（衣装）とひとこと
+  const PAGES = {
+    // 王国ポータル
+    home: ["home", "今週もがんばろう！"],
+    prep: ["prep", "ためて、一気に使おう！"], tools: ["prep", "便利な道具、そろってるよ"], officials: ["prep", "バフの時間をそろえよう"],
+    wars: ["war", "みんなで勝ちにいこう！"], svs: ["war", "相手を知って、勝ちにいこう！"], events: ["war", "次の戦い、もうすぐだよ"], dragon: ["war", "竜の時間、集合〜！"], rally: ["war", "着弾をそろえて、一気に！"],
+    power: ["kingdom", "3476 のいまを見てみよう"], alliance: ["kingdom", "同盟のみんなの顔ぶれだよ"], ranking: ["kingdom", "みんながんばってる！"], record: ["kingdom", "今週伸びたのはだれかな？"], player: ["kingdom", "強さのひみつを見てみよう"], map: ["kingdom", "王国の地図だよ"], rules: ["kingdom", "ルールを守って、なかよくね"],
+    start: ["start", "ようこそ 3476 へ！"], migration: ["start", "新しい仲間、大かんげい！"],
+    // 同盟サイト
+    members: ["kingdom", "同盟のなかまたちだよ"], formations: ["war", "この編成でいこう！"], guides: ["prep", "迷ったらここを見てね"], area: ["war", "持ち場をおぼえておこう"],
+  };
+  const isAlliance = /同盟サイト/.test(document.title + (document.querySelector("header")?.textContent || ""));
+  const pageKey = () => {
+    let k = document.body.dataset.page || "home";
+    if (k === "home" && isAlliance) return "ahome";
+    if (k === "officials" && /まとめ|王国間/.test(document.querySelector("main h1")?.textContent || "")) return "wars";
+    if (location.pathname.includes("/wars/")) return "wars";
+    if (location.pathname.includes("/tools/rally/")) return "rally";
+    return k;
+  };
+  PAGES.ahome = ["home", "いらっしゃい！"];
+  const main = document.querySelector("main");
+  const hero = () => {
+    if (!main) return;
+    const h1 = main.querySelector(":scope > h1:first-child");
+    const have = main.querySelector(".piyo-hero");
+    const key = pageKey(), def = PAGES[key];
+    if (!h1 || !def) { if (have) have.remove(); return; }
+    // 戦いが終わったあとは、ねぎらう
+    const line = def[0] === "war" && /終わりました/.test(main.textContent) ? "おつかれさま！次も勝とう" : def[1];
+    if (have && have.dataset.k === key && have.dataset.line === line) return;
+    if (have) have.remove();
+    const anchor = h1.nextElementSibling?.classList.contains("lead") ? h1.nextElementSibling : h1;
+    anchor.insertAdjacentHTML("afterend", `<div class="piyo-hero" data-g="${def[0]}" data-k="${key}" data-line="${line}">${piyoArt(def[0])}<p>${line}</p></div>`);
+  };
+
   // 場面の1回（上から順に、最初に見つかった1か所だけ）
   const SCENES = [
     [".pod.p1 .who", "smile", "おめでとう！", "at-side"],
@@ -707,7 +789,6 @@
     ["#nowCd", "surprised", "もうすぐ！", "at-tr"],
     ["main .cd", "surprised", "もうすぐ！", "at-tr"]
   ];
-  const main = document.querySelector("main");
   const place = () => {
     if (!main || main.querySelector(".piyo-pop")) return;
     for (let [sel, face, say, at] of SCENES) {
@@ -715,19 +796,20 @@
       if (!el) continue;
       if (sel === "#nowCd" || sel === "main .cd") {
         // カウントダウンは中身で言い分ける。戦後・終了後は出さない
-        const t = el.textContent + (el.parentElement.textContent || "");
         if (/回復|終了|おわり/.test(el.parentElement.textContent)) continue;
         if (/開催中/.test(el.textContent)) say = "開催中！";
         else if (/\d+日/.test(el.textContent)) say = "準備しよう！";
         el = el.parentElement;
       }
       if (getComputedStyle(el).position === "static") el.style.position = "relative";
-      el.insertAdjacentHTML("beforeend", `<span class="piyo-pop ${at}">${piyo(face)}<b>${say}</b></span>`);
+      el.insertAdjacentHTML("beforeend", `<span class="piyo-pop ${at}">${small(face)}<b>${say}</b></span>`);
       return;
     }
   };
-  place();
-  if (main) new MutationObserver(place).observe(main, { childList: true, subtree: true });
+  const run = () => { hero(); place(); };
+  run();
+  if (main) new MutationObserver(run).observe(main, { childList: true, subtree: true });
+  new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ["data-page"] });
 })();
 </script>
 </body>
