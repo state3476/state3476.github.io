@@ -542,6 +542,13 @@
   .words div { padding: 12px 16px; }
   .words dt { font-weight: 800; font-size: 14px; }
   .words dd { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  /* サイトの更新 */
+  .ups { list-style: none; margin: 0; padding: 4px 16px; }
+  .ups li { display: grid; grid-template-columns: 3.2em 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .ups li:first-child { border-top: 0; }
+  .ups .ud { font-weight: 700; color: var(--muted); padding-top: 1px; }
+  .ups b { font-size: 14px; }
+  .ups p { margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
   /* 個人 */
   a.plink { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
   a.plink:hover { color: var(--accent); text-decoration-color: var(--accent); }
@@ -1614,6 +1621,8 @@ const tagHtml = t => t ? `<a class="tag" href="#/alliance/${encodeURIComponent(t
 const BIG = ["svs", "dragon", "castle", "fortress", "foundry", "canyon"];
 async function viewHome() {
   const [ev, hist, mig, site, d, pj] = await Promise.all([load("content/events.json"), load("data/history.json"), load("data/migration.json"), load("content/site.json"), load("data/state.json"), load("data/president.json")]);
+  const siteUps = (await load("content/updates.json"))?.items || [];
+  const upLi = u => `<li><span class="ud num">${esc(md(u.date).text)}</span><div>${u.href ? `<a href="${esc(u.href)}"><b>${esc(u.title)}</b></a>` : `<b>${esc(u.title)}</b>`}${u.text ? `<p>${esc(u.text)}</p>` : ""}</div></li>`;
   const t = todayJst(), now = Date.now(), td = md(t);
   const kinds = ev?.kinds || {};
   const plan = svsPlan(ev);
@@ -1690,6 +1699,9 @@ async function viewHome() {
       <div><dt>総戦力</dt><dd class="num">${jp(last?.power ?? s.power)}</dd>${last && wk ? `<span class="dim">1週間で ${delta(last.power, wk.power)}</span>` : ""}</div>
       <div><dt>この1週間に来た人</dt><dd class="num">${int(fresh7)}<span class="dim">人</span></dd><a class="dim" href="#/migration">移民のページ</a></div>
     </dl>
+    ${siteUps.length ? `<h2>サイトの更新</h2>
+      <ul class="ups card">${siteUps.slice(0, 3).map(upLi).join("")}</ul>
+      ${siteUps.length > 3 ? `<details class="past"><summary>これまでの更新（${siteUps.length - 3}件）</summary><ul class="ups card">${siteUps.slice(3).map(upLi).join("")}</ul></details>` : ""}` : ""}
     <div class="quick">
       <a href="#/power">${SVG('<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>')}勢力図</a>
       <a href="#/rules">${SVG('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>')}ルール</a>
