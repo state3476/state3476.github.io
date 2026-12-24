@@ -1135,6 +1135,21 @@ function podium(rows, fmt) {
   return `<div class="podium" aria-label="上位3人">${cell(top[1], 2)}${cell(top[0], 1)}${cell(top[2], 3)}</div>`;
 }
 
+// ランキングの見出しの下の説明（2026-12-24）
+const RANK_DESC = {
+  labyrinth: "地底探検の6つのダンジョンを合わせた点数です。英雄・ペット・装備などの育ち具合の目安になります。",
+  land_of_heroes: "地底探検のダンジョン「英雄の地」の成績です。",
+  cave_of_monsters: "地底探検のダンジョン「獣の洞窟」の成績です。",
+  charm_mine: "地底探検のダンジョン「宝石鉱山」の成績です。",
+  research_center: "地底探検のダンジョン「地下科学研究所」の成績です。",
+  gear_forge: "地底探検のダンジョン「装備の鍛冶炉」の成績です。",
+  gaia_heart: "地底探検のダンジョン「大地の心」の成績です。",
+  personal_power: "個人の戦力です。兵の数も含まれます。",
+  chief_gear: "領主装備の戦力です。",
+  chief_charm: "領主宝石の戦力です。",
+  pet_power: "ペットの戦力です。",
+  master_power: "専門家の戦力です。",
+};
 async function viewRanking(key) {
   const [d, hist] = await Promise.all([load("data/state.json"), load("data/history.json")]);
   if (!d) { app.innerHTML = `<h1>ランキング</h1>` + NO_DATA; return; }
@@ -1150,8 +1165,8 @@ async function viewRanking(key) {
 
   const fmt = r => cur.fmt === "jp" ? jp(r.score) : cur.fmt === "label" && r.score_label ? esc(r.score_label) : int(r.score);
   app.innerHTML = `
-    <h1>ランキング</h1>
-    <p class="lead">王国内の上位${rows.length}人です。</p>
+    <h1>${esc(cur.label)}のランキング</h1>
+    <p class="lead">${esc(RANK_DESC[cur.key] || "")}王国内の上位${rows.length}人です。</p>
     <div class="seg" role="tablist">${avail.map(b => `<button type="button" role="tab" aria-selected="${b.key === cur.key}" data-k="${b.key}">${b.label}</button>`).join("")}</div>
     ${podium(rows, fmt)}
     ${cur.note ? POWER_NOTE : ""}
