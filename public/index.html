@@ -561,7 +561,11 @@
   .hart .hini { font-family: var(--font-round); font-weight: 800; font-size: 44px; color: rgba(255,255,255,.9); text-shadow: 0 2px 8px rgba(29,35,64,.18); }
   .hart .face { position: absolute; width: 58%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px rgba(255,255,255,.8), 0 6px 16px rgba(29,35,64,.2); }
   .hart .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-  .hart.has-art .face, .hart.has-art .hini { display: none; }
+  .hart .hnoimg { display: grid; justify-items: center; gap: 4px; color: rgba(255,255,255,.95); text-shadow: 0 1px 4px rgba(29,35,64,.25); }
+  .hart .hnoimg svg { width: 34%; max-width: 44px; height: auto; filter: drop-shadow(0 1px 3px rgba(29,35,64,.25)); }
+  .hart .hnoimg b { font-size: 11px; letter-spacing: .12em; font-weight: 800; }
+  .hart.sm .hnoimg b { font-size: 8px; letter-spacing: .05em; }
+  .hart.has-art .hnoimg { display: none; }
   .hb { padding: 10px 12px 12px; display: grid; gap: 2px; }
   .hja { font-family: var(--font-round); font-size: 16px; line-height: 1.3; }
   .hen { font-size: 11px; color: var(--muted); letter-spacing: .02em; }
@@ -1760,18 +1764,19 @@ const TROOP_JA = { infantry: "盾兵", lancer: "槍兵", marksman: "弓兵" };
 const TROOP_BG = { infantry: ["#DCE4FF", "#8EA2EE"], lancer: ["#D9F3EA", "#6CC6A6"], marksman: ["#FFE6D6", "#F2A06A"] };
 function heroArt(h) {
   const [a, b] = TROOP_BG[h.troop] || ["#EEE", "#CCC"];
-  return `<div class="hart" style="background:linear-gradient(160deg, ${a}, ${b})"><span class="hini">${esc(Array.from(h.ja)[0] || "?")}</span>
-    <img class="art" src="img/heroes/${esc(h.id)}.webp" alt="" loading="lazy" onerror="this.remove()" onload="this.parentNode.classList.add('has-art')">
-    <img class="face" src="img/heroes/${esc(h.id)}.png" alt="" loading="lazy" onerror="this.remove()"></div>`;
+  // 絵がないときは「NO IMAGE」（2026-12-24）
+  return `<div class="hart" style="background:linear-gradient(160deg, ${a}, ${b})"><span class="hnoimg">${SVG('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>', 1.6)}<b>NO IMAGE</b></span>
+    <img class="art" src="img/heroes/${esc(h.id)}.webp" alt="" loading="lazy" onerror="this.remove()" onload="this.parentNode.classList.add('has-art')"></div>`;
 }
 async function viewHeroes() {
   const d = await load("content/heroes.json");
-  const all = d?.heroes || [];
+  const cur = Number(d?.current_gen) || 99;
+  const all = (d?.heroes || []).filter(h => h.gen <= cur); // まだ 3476 に出ていない世代は出さない
   const gens = [...new Set(all.map(h => h.gen))].sort((a, b) => b - a);
   let f = { troop: "", rarity: "", gen: "", q: "" };
   app.innerHTML = `
     <h1>英雄データベース</h1>
-    <p class="lead">${all.length}人の英雄を、世代・兵種・レア度で探せます。名前は日本語名と英語名です。</p>
+    <p class="lead">3476 でいま出ている第${cur < 99 ? cur : ""}世代までの${all.length}人を、世代・兵種・レア度で探せます。名前は日本語名と英語名です。</p>
     <div class="hfilter">
       <input type="search" id="hq" class="search" placeholder="名前で探す（日本語・英語）" aria-label="名前で探す">
       <div class="seg" id="ht"><button type="button" data-v="" aria-selected="true">すべての兵種</button>${Object.entries(TROOP_JA).map(([k, v]) => `<button type="button" data-v="${k}" aria-selected="false">${v}</button>`).join("")}</div>
@@ -1780,7 +1785,7 @@ async function viewHeroes() {
     </div>
     <p class="dim" id="hcount"></p>
     <div id="hgrid"></div>
-    <p class="dim">英雄・世代・兵種・レア度は WoS Guru と altema.jp で突き合わせました。絵はゲームの画面から順に入れていきます（入るまでは顔のアイコンか頭文字）。スキルなどのくわしい情報は、あとで足します。</p>`;
+    <p class="dim">英雄・世代・兵種・レア度は WoS Guru と altema.jp で突き合わせました。絵はゲームの英雄一覧から切り抜いたもので、絵がない英雄は「NO IMAGE」と出ます。第8世代より後の英雄は、3476 で出たら表示します。</p>`;
   const grid = app.querySelector("#hgrid");
   const draw = () => {
     const q = f.q.trim().toLowerCase();

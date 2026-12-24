@@ -1,5 +1,6 @@
 {
- "note": "英雄の一覧。ja＝日本語名、en＝英語名、gen＝世代、troop＝兵種（infantry 盾兵・lancer 槍兵・marksman 弓兵）、rarity＝SSR/SR/R。画像は public/img/heroes/<id>.webp（大きな絵）か <id>.png（顔のアイコン）。",
+ "note": "英雄の一覧。ja＝日本語名、en＝英語名、gen＝世代、troop＝兵種（infantry 盾兵・lancer 槍兵・marksman 弓兵）、rarity＝SSR/SR/R。画像は public/img/heroes/<id>.webp（大きな絵）か <id>.png（顔のアイコン）。 current_gen＝3476 でいま出ている世代（これより後の世代はページに出さない。新しい世代が出たら1つ増やす）。",
+ "current_gen": 7,
  "sources": "英雄・世代・兵種・レア度は WoS Guru の英雄データベース（日本語版・英語版）と altema.jp の英雄ページで突き合わせた（2026-12-24）。",
  "heroes": [
   {
