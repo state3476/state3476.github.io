@@ -573,6 +573,34 @@
   .htags span { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
   .htags .tr.infantry { background: #E3E9FF; color: #3E55B8; } .htags .tr.lancer { background: #DDF4EC; color: #1E7A5C; } .htags .tr.marksman { background: #FFE9DC; color: #B0561C; }
   .htags .ra { background: var(--sunk); color: var(--muted); } .htags .ra.SSR { background: #FFF1C9; color: #8A5A00; } .htags .ra.SR { background: #EFE3FB; color: #6B3FA0; }
+  /* 英雄のくわしい情報 */
+  .hcard { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+  .hcard:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(29,35,64,.12); }
+  .hcard:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  body.hm-lock { overflow: hidden; }
+  .hmodal { position: fixed; inset: 0; z-index: 80; background: rgba(20,26,50,.55); display: grid; place-items: center; padding: 16px; overflow: auto; }
+  .hm-in { position: relative; width: min(640px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 20px; }
+  .hm-x { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--sunk); font-size: 20px; cursor: pointer; color: var(--ink); }
+  .hm-head { display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: start; margin-bottom: 8px; padding-right: 32px; }
+  .hm-art { width: 120px; border-radius: 14px; }
+  main h2.hm-name, .hm-name { margin: 4px 0 0; font-size: 24px; font-family: var(--font-round); }
+  .hm-name::before { display: none !important; }
+  .hm-head .hen { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+  .hm-get { margin: 10px 0 0; font-size: 13px; }
+  .hm-get small { display: block; font-size: 11px; color: var(--muted); }
+  .hm-h { margin: 18px 0 8px; font-family: var(--font-round); font-size: 15px; color: var(--accent); }
+  .hm-st { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; margin: 0; }
+  .hm-st div { background: var(--sunk); border-radius: 10px; padding: 8px 10px; }
+  .hm-st dt { font-size: 11px; color: var(--muted); }
+  .hm-st dd { margin: 2px 0 0; font-size: 17px; font-weight: 800; }
+  .hm-sk { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .hm-sk li { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .hm-sk.ep li { border-color: #C9D3F6; background: #F6F8FF; }
+  .hm-sk b { font-size: 15px; margin-right: 8px; }
+  .hm-v { display: inline-block; font-size: 12px; font-weight: 700; color: var(--mint-ink); background: var(--mint-soft); border-radius: 999px; padding: 1px 10px; }
+  .hm-sk p { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .hm-src { margin-top: 16px; font-size: 11px; }
+  @media (max-width: 560px) { .hmodal { padding: 0; place-items: end stretch; } .hm-in { max-height: 92vh; border-radius: 20px 20px 0 0; padding: 16px; } .hm-head { grid-template-columns: 88px 1fr; gap: 12px; } .hm-art { width: 88px; } main h2.hm-name, .hm-name { font-size: 20px; } }
   /* 王国の地図 */
   .mapbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
   .mapbar button, .mapbar select, .mapbar input { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); }
@@ -1817,7 +1845,7 @@ async function viewHeroes() {
     </div>
     <p class="dim" id="hcount"></p>
     <div id="hgrid"></div>
-    <p class="dim">英雄・世代・兵種・レア度は WoS Guru と altema.jp で突き合わせました。絵はゲームの英雄一覧から切り抜いたもので、絵がない英雄は「NO IMAGE」と出ます。第8世代より後の英雄は、3476 で出たら表示します。</p>`;
+    <p class="dim">英雄・世代・兵種・レア度は WoS Guru と altema.jp で突き合わせました。英雄を押すと、最大ステータス・スキルなどのくわしい情報が出ます。絵はゲームの英雄一覧から切り抜いたもので、絵がない英雄は「NO IMAGE」と出ます。第8世代より後の英雄は、3476 で出たら表示します。</p>`;
   const grid = app.querySelector("#hgrid");
   const draw = () => {
     const q = f.q.trim().toLowerCase();
@@ -1826,7 +1854,7 @@ async function viewHeroes() {
     app.querySelector("#hcount").textContent = `${list.length}人`;
     const byGen = [...new Set(list.map(h => h.gen))].sort((a, b) => b - a);
     grid.innerHTML = list.length ? byGen.map(g => `<h2 class="hgen">第${g}世代</h2><div class="hgrid">${list.filter(h => h.gen === g).map(h => `
-      <article class="card hcard ${h.troop}">
+      <article class="card hcard ${h.troop}" role="button" tabindex="0" data-en="${esc(h.en)}" aria-label="${esc(h.ja)}のくわしい情報">
         ${heroArt(h)}
         <div class="hb"><b class="hja">${esc(h.ja)}</b><small class="hen">${esc(h.en)}</small>
           <div class="htags"><span class="tr ${h.troop}">${TROOP_JA[h.troop] || ""}</span><span class="ra ${h.rarity}">${esc(h.rarity)}</span></div></div>
@@ -1834,6 +1862,31 @@ async function viewHeroes() {
   };
   const seg = (id, k) => app.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { app.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false")); f[k] = b.dataset.v; draw(); });
   seg("ht", "troop"); seg("hr", "rarity");
+  // 英雄を押すと、くわしい情報（2026-12-24）
+  const open = h => {
+    const stl = TROOP_JA[h.troop] || "";
+    const sk = (title, list, cls = "") => list?.length ? `<h3 class="hm-h">${esc(title)}</h3><ul class="hm-sk ${cls}">${list.map(([n, v, t]) => `<li><b>${esc(n)}</b>${v ? `<span class="hm-v">${esc(v)}</span>` : ""}<p>${esc(t)}</p></li>`).join("")}</ul>` : "";
+    const st = h.stats ? `<h3 class="hm-h">最大ステータス</h3><dl class="hm-st">${[["攻撃", int(h.stats[0])], ["防御", int(h.stats[1])], ["HP", int(h.stats[2])], [`${stl}の攻撃`, h.stats[3]], [`${stl}の防御`, h.stats[4]]].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="num">${esc(v)}</dd></div>`).join("")}</dl>` : "";
+    const box = document.createElement("div");
+    box.className = "hmodal"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+    box.innerHTML = `<div class="hm-in card">
+      <button type="button" class="hm-x" aria-label="閉じる">×</button>
+      <div class="hm-head">${heroArt(h).replace('class="hart"', 'class="hart hm-art"')}<div><h2 class="hm-name">${esc(h.ja)}</h2><p class="hen">${esc(h.en)}</p>
+        <div class="htags"><span class="tr ${h.troop}">${esc(stl)}</span><span class="ra ${h.rarity}">${esc(h.rarity)}</span><span class="ra">第${h.gen}世代</span></div>
+        ${h.get ? `<p class="hm-get"><small>入手方法</small>${esc(h.get)}</p>` : ""}</div></div>
+      ${st}${sk("遠征スキル（SvS・集結・駐屯など）", h.expedition, "ep")}${sk("探検スキル", h.exploration)}
+      ${h.widget ? sk(`専用武器のスキル${h.widget.name ? `（${h.widget.name}）` : ""}`, h.widget.skills) : ""}
+      ${!h.stats && !h.expedition ? `<p class="dim">くわしい情報はまだありません。</p>` : ""}
+      <p class="dim hm-src">スキル名・数値は WoS Guru の英雄データベースで確認し、説明は短く書き直しました。数値は最大レベルのものです。最新の値はゲーム内で確かめてください。</p>
+    </div>`;
+    const close = () => { box.remove(); document.removeEventListener("keydown", esc_); document.body.classList.remove("hm-lock"); };
+    const esc_ = e => { if (e.key === "Escape") close(); };
+    box.addEventListener("click", e => { if (e.target === box || e.target.closest(".hm-x")) close(); });
+    document.addEventListener("keydown", esc_);
+    document.body.append(box); document.body.classList.add("hm-lock"); box.querySelector(".hm-x").focus();
+  };
+  grid.addEventListener("click", e => { const c = e.target.closest(".hcard"); if (c) open(all.find(h => h.en === c.dataset.en)); });
+  grid.addEventListener("keydown", e => { const c = e.target.closest(".hcard"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(all.find(h => h.en === c.dataset.en)); } });
   app.querySelector("#hg").onchange = e => { f.gen = e.target.value; draw(); };
   app.querySelector("#hq").oninput = e => { f.q = e.target.value; draw(); };
   draw();
