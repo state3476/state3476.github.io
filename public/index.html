@@ -542,6 +542,11 @@
   .words div { padding: 12px 16px; }
   .words dt { font-weight: 800; font-size: 14px; }
   .words dd { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  /* 移民の月ごとのグラフ */
+  .popchart .mb { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+  .popchart .mv { font-size: 12px; font-weight: 700; fill: var(--ink); }
+  .popchart .md { font-size: 10px; fill: var(--muted); }
+  .popchart .md.up { fill: var(--ok); } .popchart .md.dn { fill: var(--down); }
   /* サイトの更新 */
   .ups { list-style: none; margin: 0; padding: 4px 16px; }
   .ups li { display: grid; grid-template-columns: 3.2em 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
@@ -1288,13 +1293,38 @@ async function viewMigration() {
   const wkOf = iso => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
   const outs = lv.filter(x => x.out).map(x => ({ ...x, d: addDays(x.last, 1), pw: x.pn ?? x.p }));
   const ins = nc.map(x => ({ ...x, d: x.first, pw: x.p }));
-  const weeks = [...new Set([...outs, ...ins].map(x => wkOf(x.d)))].sort().reverse().map(w => {
-    const i = ins.filter(x => wkOf(x.d) === w), o = outs.filter(x => wkOf(x.d) === w);
+  // 週ごと（月曜はじまり）と月ごと（2026-12-24）
+  const moOf = iso => iso.slice(0, 7) + "-01";
+  const keyOf = u => u === "m" ? moOf : wkOf;
+  const unitLabel = (u, w) => u === "m" ? `${w.slice(0, 4)}年${Number(w.slice(5, 7))}月` : `${md(w).text}〜`;
+  const groupBy = u => [...new Set([...outs, ...ins].map(x => keyOf(u)(x.d)))].sort().reverse().map(w => {
+    const i = ins.filter(x => keyOf(u)(x.d) === w), o = outs.filter(x => keyOf(u)(x.d) === w);
     const to = Object.entries(o.reduce((a, x) => (a[x.out] = (a[x.out] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 2);
     return { w, i, o, net: i.length - o.length, pw: i.reduce((t, x) => t + (Number(x.pw) || 0), 0) - o.reduce((t, x) => t + (Number(x.pw) || 0), 0), to };
   });
+  let tu = "w", weeks = groupBy(tu);
+  const trTable = () => weeks.length ? `<div class="tablewrap card"><table class="trw"><thead><tr><th>${tu === "m" ? "月" : "週"}</th><th class="r">転入</th><th class="r">転出</th><th class="r">増減</th><th class="r">戦力の増減</th><th class="hsp">移動先が多い王国</th></tr></thead><tbody>
+      ${weeks.map((x, k) => `<tr data-k="${k}" tabindex="0" class="${k ? "" : "on"}"><td>${unitLabel(tu, x.w)}</td><td class="r num">${x.i.length}</td><td class="r num">${x.o.length}</td>
+        <td class="r num ${x.net > 0 ? "up" : x.net < 0 ? "dn" : ""}">${sign(x.net)}</td><td class="r num ${x.pw > 0 ? "up" : x.pw < 0 ? "dn" : ""}">${x.pw ? (x.pw > 0 ? "+" : "−") + jp(Math.abs(x.pw)) : "±0"}</td>
+        <td class="hsp">${x.to.map(([k2, n]) => `王国${esc(k2)} <span class="dim">${n}</span>`).join("、") || "–"}</td></tr>`).join("")}
+      </tbody></table></div><div id="trbox"></div>`
+      : `<div class="note">まだ記録がありません。次の移民のあとから、ここに転入・転出が出ます。</div>`;
   const unchecked = lv.filter(x => !x.out && !x.stay && !x.gone).length, stayN = lv.filter(x => x.stay).length;
-  // 人数の推移（折れ線）
+  // 人数の推移（日ごと＝折れ線、月ごと＝月末の人数の棒と前の月との差）
+  const chartM = () => {
+    const months = [...new Set(daily.map(d => d.date.slice(0, 7)))].map(mo => { const xs = daily.filter(d => d.date.startsWith(mo)); return { mo, v: xs[xs.length - 1].players, first: xs[0].players, partial: xs.length }; });
+    if (!months.length) return `<p class="dim" style="margin:0">記録がたまると、ここに推移が出ます。</p>`;
+    const W = 360, H = 170, L = 8, R = 8, T = 24, Bm = 22, n = months.length, bw = Math.min(56, (W - L - R) / n * 0.6);
+    const vs = months.map(x => x.v), lo = Math.min(...vs) * 0.97, hi = Math.max(...vs);
+    const X = i => L + (W - L - R) * (i + 0.5) / n, Y = v => T + (H - T - Bm) * (1 - (v - lo) / ((hi - lo) || 1));
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="月ごとの人数">
+      ${months.map((x, i) => { const prev = i ? months[i - 1].v : x.first, d = x.v - prev;
+        return `<rect class="mb" x="${X(i) - bw / 2}" y="${Y(x.v)}" width="${bw}" height="${H - Bm - Y(x.v)}" rx="6"><title>${esc(x.mo)}　${int(x.v)}人</title></rect>
+        <text x="${X(i)}" y="${Y(x.v) - 14}" text-anchor="middle" class="mv">${int(x.v)}</text>
+        <text x="${X(i)}" y="${Y(x.v) - 3}" text-anchor="middle" class="md ${d > 0 ? "up" : d < 0 ? "dn" : ""}">${d > 0 ? "+" : d < 0 ? "−" : "±"}${int(Math.abs(d))}${i ? "" : "*"}</text>
+        <text x="${X(i)}" y="${H - 6}" text-anchor="middle">${Number(x.mo.slice(5))}月</text>`; }).join("")}
+    </svg><p class="dim" style="margin:4px 0 0">月末（その月の最後の記録）の人数と、前の月との差。* は記録を始めた月で、月の中での差です。</p>`;
+  };
   const chart = (() => {
     if (daily.length < 2) return `<p class="dim" style="margin:0">記録が2日分たまると、ここに推移が出ます。</p>`;
     const W = 360, H = 150, L = 40, R = 8, T = 10, Bm = 22;
@@ -1325,15 +1355,11 @@ async function viewMigration() {
       <div><dt>30日の増減</dt><dd class="num">${sign(d30)}</dd></div>
       <div><dt>新しく来た人（30日）</dt><dd class="num">${int(nc.filter(x => since(30)(x.first)).length)}</dd></div>
     </dl>
-    <div class="card popchart">${chart}</div>
-    <h2>転入と転出 <small>上位${scope}同盟の名簿から・週ごと</small></h2>
-    ${weeks.length ? `<div class="tablewrap card"><table class="trw"><thead><tr><th>週</th><th class="r">転入</th><th class="r">転出</th><th class="r">増減</th><th class="r">戦力の増減</th><th class="hsp">移動先が多い王国</th></tr></thead><tbody>
-      ${weeks.map((x, k) => `<tr data-k="${k}" tabindex="0" class="${k ? "" : "on"}"><td>${md(x.w).text}〜</td><td class="r num">${x.i.length}</td><td class="r num">${x.o.length}</td>
-        <td class="r num ${x.net > 0 ? "up" : x.net < 0 ? "dn" : ""}">${sign(x.net)}</td><td class="r num ${x.pw > 0 ? "up" : x.pw < 0 ? "dn" : ""}">${x.pw ? (x.pw > 0 ? "+" : "−") + jp(Math.abs(x.pw)) : "±0"}</td>
-        <td class="hsp">${x.to.map(([k2, n]) => `王国${esc(k2)} <span class="dim">${n}</span>`).join("、") || "–"}</td></tr>`).join("")}
-      </tbody></table></div>
-      <div id="trbox"></div>`
-      : `<div class="note">まだ記録がありません。次の移民のあとから、ここに週ごとの転入・転出が出ます。</div>`}
+    <div class="seg" id="pcseg"><button type="button" data-u="d" aria-selected="true">日ごと</button><button type="button" data-u="m" aria-selected="false">月ごと</button></div>
+    <div class="card popchart" id="pchart">${chart}</div>
+    <h2>転入と転出 <small>上位${scope}同盟の名簿から</small></h2>
+    <div class="seg" id="tuseg"><button type="button" data-u="w" aria-selected="true">週ごと</button><button type="button" data-u="m" aria-selected="false">月ごと</button></div>
+    <div id="trwrap">${trTable()}</div>
     <p class="dim">転入＝上位${scope}同盟の名簿に初めて載った人（<b>移動元の王国は分かりません</b>。王国内の小さな同盟から上がってきた人も入ります）。転出＝名簿から消えた人のうち、プレイヤー情報で<b>ほかの王国にいると確かめた人</b>（移動先は確かめた時点の王国）。戦力は転入はそのときの戦力、転出はいまの戦力です。名簿から消えて 3476 にいる人 ${int(stayN)}人は転出に数えていません${unchecked ? `（まだ確かめていない人 ${int(unchecked)}人）` : ""}。${m?.baseline ? `${esc(m.baseline)} より前の移民は <a href="https://wosguru.com/ja/state/3476#roster" target="_blank" rel="noopener">WoS Guru ↗</a> で見られます。` : ""}</p>
 
     <h2>人の出入り <small>上位${scope}同盟の名簿から</small></h2>
@@ -1387,11 +1413,14 @@ async function viewMigration() {
   const showW = k => {
     const x = weeks[k], box = app.querySelector("#trbox"); if (!x || !box) return;
     app.querySelectorAll(".trw tbody tr").forEach(tr => tr.classList.toggle("on", tr.dataset.k == k));
-    box.innerHTML = `<div class="grid2"><section class="card gcol"><h3>転入 ${x.i.length}人 <small>${md(x.w).text}〜の週</small></h3>${trList(x.i, false)}</section>
+    box.innerHTML = `<div class="grid2"><section class="card gcol"><h3>転入 ${x.i.length}人 <small>${tu === "m" ? unitLabel(tu, x.w) : `${md(x.w).text}〜の週`}</small></h3>${trList(x.i, false)}</section>
       <section class="card gcol"><h3>転出 ${x.o.length}人 <small>移動先</small></h3>${trList(x.o, true)}</section></div>`;
   };
-  app.querySelectorAll(".trw tbody tr").forEach(tr => { const go = () => showW(Number(tr.dataset.k)); tr.onclick = go; tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
-  showW(0);
+  const bindRows = () => { app.querySelectorAll(".trw tbody tr").forEach(tr => { const go = () => showW(Number(tr.dataset.k)); tr.onclick = go; tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; }); showW(0); };
+  bindRows();
+  const seg = (id, f) => app.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { app.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false")); f(b.dataset.u); });
+  seg("tuseg", u => { tu = u; weeks = groupBy(u); app.querySelector("#trwrap").innerHTML = trTable(); bindRows(); });
+  seg("pcseg", u => { app.querySelector("#pchart").innerHTML = u === "m" ? chartM() : chart; });
 }
 
 // ---------- 個人のページ（2026-12-24） ----------

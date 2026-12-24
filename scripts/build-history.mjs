@@ -24,11 +24,16 @@ console.log(`記録の一覧: ${snapshots.length} 日分`);
 {
   let db = null;
   try { db = JSON.parse(await fs.readFile(path.join(ROOT, "history", "people.json"), "utf8")); } catch {}
-  const daily = snapshots.map((s) => ({ date: s.date, players: s.state?.player_count ?? null, alliances: s.state?.alliance_count ?? null, power: s.state?.power ?? null }));
+  // 人数の推移は、月ごとにも見られるように記録をすべて使う（2026-12-24）
+  const daily = [];
+  for (const f of files) {
+    try { const s = JSON.parse(await fs.readFile(path.join(SNAP, f), "utf8")); daily.push({ date: s.date, players: s.state?.player_count ?? null, alliances: s.state?.alliance_count ?? null, power: s.state?.power ?? null }); }
+    catch {}
+  }
   const P = db ? Object.entries(db.people).map(([uid, p]) => ({ uid: Number(uid), ...p })) : [];
   const byPow = (a, b) => (b.p || 0) - (a.p || 0);
-  const newcomers = db ? P.filter((p) => p.first > db.baseline && !p.pre).sort((a, b) => b.first.localeCompare(a.first) || byPow(a, b)).slice(0, 300) : [];
-  const leavers = db?.last_full ? P.filter((p) => p.last < db.last_full).sort((a, b) => b.last.localeCompare(a.last) || byPow(a, b)).slice(0, 300) : [];
+  const newcomers = db ? P.filter((p) => p.first > db.baseline && !p.pre).sort((a, b) => b.first.localeCompare(a.first) || byPow(a, b)).slice(0, 2000) : [];
+  const leavers = db?.last_full ? P.filter((p) => p.last < db.last_full).sort((a, b) => b.last.localeCompare(a.last) || byPow(a, b)).slice(0, 2000) : [];
   const moves = P.filter((p) => p.mv?.length).flatMap((p) => p.mv.map(([d, from, to]) => ({ uid: p.uid, n: p.n, d, from, to, p: p.p, f: p.f })))
     .sort((a, b) => b.d.localeCompare(a.d) || byPow(a, b)).slice(0, 300);
   const out = { updated_at: new Date().toISOString(), baseline: db?.baseline ?? null, last_full: db?.last_full ?? null, scope: db?.scope ?? 12, roster_people: P.length, daily, newcomers, leavers, moves };
