@@ -566,6 +566,25 @@
   #map .mlab { display: none; pointer-events: none; }
   #map .mlab.on { display: inline; }
   #map .mlab text { text-anchor: middle; dominant-baseline: hanging; fill: #1D2340; font-weight: 700; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; stroke-linejoin: round; }
+  #map .mf .ring { fill: none; stroke: none; }
+  #map.facsel .mf { opacity: .22; }
+  #map.facsel .mf.hit { opacity: 1; }
+  #map .mf.hit .ring { stroke: #E8484A; stroke-width: 3; vector-effect: non-scaling-stroke; fill: rgba(232,72,74,.12); animation: facping 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  #map .mf.hit rect { fill-opacity: 1; stroke-width: 2.5; }
+  @keyframes facping { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #map .mf.hit .ring { animation: none; } }
+  .facpick { padding: 14px 16px; margin-top: 8px; }
+  .facpick h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-family: var(--font-round); font-size: 16px; }
+  .facpick h3 small { flex: 1; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .facpick .x { border: 0; background: var(--sunk); width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; color: var(--ink); }
+  .facpick ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .facpick li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .facpick li:first-child { border-top: 0; }
+  .facpick .xy { font-size: 17px; font-weight: 700; flex: 1; min-width: 0; white-space: nowrap; }
+  .facpick .free { font-weight: 700; color: var(--mint-ink); background: var(--mint-soft); border-radius: 999px; padding: 1px 10px; font-size: 13px; }
+  .facpick li { flex-wrap: nowrap; }
+  .facpick .go, .facpick .cp { flex: none; min-height: 34px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .facpick .cp { margin-left: 0; background: var(--accent-soft); }
   .mapzoom { position: absolute; right: 10px; bottom: 10px; display: grid; gap: 6px; }
   .mapzoom button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-size: 22px; font-weight: 700; color: var(--ink); box-shadow: 0 2px 8px rgba(29,35,64,.12); }
   .mapinfo[hidden] { display: none; }
@@ -1036,8 +1055,8 @@ function facilitiesBlock(fac) {
     const name = `${x.type.ja}${x.level}（${x.type.fx} +${x.pct ?? "?"}%）`;
     const tip = `${esc(x.type.fx)} +${esc(x.pct ?? "?")}%${c ? (c > 1 ? `・${c}つ（2つ目は重ならない）` : "") : "・まだ持っていない"}`;
     const btn = c
-      ? `<button type="button" class="on fxbtn" data-t="${esc(e.tag ? `[${e.tag}] ` : "空き（持ち主なし） ")}${esc(name)}" data-xy="${esc((e.at.get(k) || []).map(y => `${y.x},${y.y},${y.tag || ""}`).join(";"))}" aria-label="${esc(name)}の座標">${c > 1 ? c : ""}</button>`
-      : (cls === "none" ? "" : `<button type="button" class="off fxbtn" data-miss="1" data-t="${esc(e.tag ? `[${e.tag}] ` : "")}まだ持っていない：${esc(name)}" data-xy="${esc(where(k))}" aria-label="${esc(name)}のある場所"></button>`);
+      ? `<button type="button" class="on fxbtn" data-k="${esc(k)}" data-t="${esc(e.tag ? `[${e.tag}] ` : "空き（持ち主なし） ")}${esc(name)}" data-xy="${esc((e.at.get(k) || []).map(y => `${y.x},${y.y},${y.tag || ""}`).join(";"))}" aria-label="${esc(name)}の座標">${c > 1 ? c : ""}</button>`
+      : (cls === "none" ? "" : `<button type="button" class="off fxbtn" data-k="${esc(k)}" data-miss="1" data-t="${esc(e.tag ? `[${e.tag}] ` : "")}まだ持っていない：${esc(name)}" data-xy="${esc(where(k))}" aria-label="${esc(name)}のある場所"></button>`);
     return `<td class="${typeFirst.has(k) ? "tg" : ""}" title="${tip}">${btn}</td>`;
   };
   return `<h2>工程ステーション <small>占領した同盟のメンバーにバフ・王国内 ${list.length}か所</small></h2>
@@ -1566,11 +1585,17 @@ async function viewMap(query) {
   else if (saved && saved.cx != null && (saved.r ?? 0) === rot) ({ cx, cy, z } = saved);
   const maxP = Math.max(1, ...cities.map(c => c.p));
   const chips = tops.filter(t => cities.some(c => c.a === t));
+  // ステーションを種類×レベルで選ぶ（2026-12-24）
+  const fkey = f => `${f.type.key}-${f.level}`;
+  const forder = k => FAC_TYPES.findIndex(t => t.key === k);
+  const fslots = [...new Map(facs.map(f => [fkey(f), f])).values()].sort((a, b) => b.level - a.level || forder(a.type.key) - forder(b.type.key));
+  let fsel = qs.get("fac") || "";
   app.innerHTML = `
     <h1>王国の地図</h1>
     <p class="lead">工程ステーションと、戦力の上位${cities.length ? int(cities.length) : "600"}人の都市です。ドラッグで移動、ホイールや2本指で拡大縮小。点を押すとくわしく出ます。</p>
     <div class="mapbar">
       <button type="button" data-go="all">全体</button><button type="button" data-go="sun">太陽城</button>
+      <select id="mapfac" aria-label="ステーションを選ぶ"><option value="">ステーションを選ぶ…</option>${fslots.map(f => `<option value="${fkey(f)}">${esc(f.type.ja)} Lv${f.level}（${esc(f.type.fx)} +${esc(f.pct ?? "?")}%）・${facs.filter(x => fkey(x) === fkey(f)).length}か所</option>`).join("")}</select>
       <select id="mapal" aria-label="同盟へ移動"><option value="">同盟へ移動…</option>${chips.map(t => `<option>${esc(t)}</option>`).join("")}</select>
       <input type="search" id="mapq" placeholder="名前で探す" aria-label="名前で探す" list="mapnames"><datalist id="mapnames">${cities.slice(0, 600).map(c => `<option value="${esc(c.n)}">`).join("")}</datalist>
       <button type="button" data-go="rot">向きを変える</button><button type="button" data-go="share">この位置を共有</button>
@@ -1581,13 +1606,14 @@ async function viewMap(query) {
         <g class="grid">${[200, 400, 600, 800, 1000].map(v => `<line x1="${proj(v, 0)[0]}" y1="${proj(v, 0)[1]}" x2="${proj(v, 1200)[0]}" y2="${proj(v, 1200)[1]}"/><line x1="${proj(0, v)[0]}" y1="${proj(0, v)[1]}" x2="${proj(1200, v)[0]}" y2="${proj(1200, v)[1]}"/>`).join("")}</g>
         <g class="axl" id="axl"></g>
         <g class="sun" transform="translate(${proj(MAP_C, MAP_C).join(",")})"><polygon points="0,-34 68,0 0,34 -68,0"/><text y="6">太陽城</text></g>
-        <g id="mfac">${facs.map((f, i) => `<g class="mf" data-i="${i}" transform="translate(${proj(f.x, f.y).join(",")})"><rect x="-9" y="-9" width="18" height="18" rx="4" transform="rotate(45)" style="fill:${f.tag ? color(f.tag) : "#FFFFFF"}"/><text y="0">${esc(f.type.ja.slice(0, 1))}</text></g>`).join("")}</g>
+        <g id="mfac">${facs.map((f, i) => `<g class="mf" data-i="${i}" data-k="${fkey(f)}" transform="translate(${proj(f.x, f.y).join(",")})"><circle class="ring" r="1"/><rect x="-9" y="-9" width="18" height="18" rx="4" transform="rotate(45)" style="fill:${f.tag ? color(f.tag) : "#FFFFFF"}"/><text y="0">${esc(f.type.ja.slice(0, 1))}</text></g>`).join("")}</g>
         <g id="mcity">${cities.map((c, i) => `<circle class="mc" data-i="${i}" cx="${proj(c.x, c.y)[0]}" cy="${proj(c.x, c.y)[1]}" data-r="${(2.2 + 4.5 * Math.sqrt(c.p / maxP)).toFixed(2)}" style="fill:${color(c.a)}"/>`).join("")}</g>
         <g id="mlab" class="mlab">${cities.map((c, i) => `<text data-i="${i}" x="${proj(c.x, c.y)[0]}" y="${proj(c.x, c.y)[1]}">${esc(c.n)}</text>`).join("")}</g>
       </g></svg>
       <div class="mapzoom"><button type="button" data-z="1.6" aria-label="拡大">＋</button><button type="button" data-z="0.625" aria-label="縮小">−</button></div>
     </div>
     <div id="mapinfo" class="mapinfo card" hidden></div>
+    <div id="mapfacs"></div>
     <div class="maplegend">${chips.map(t => `<span><i style="background:${color(t)}"></i>${esc(t)}</span>`).join("")}<span><i style="background:#9AA0B4"></i>そのほか</span><span><i class="sq"></i>工程ステーション（色＝持ち主）</span></div>
     ${cities.length ? "" : `<div class="note">都市の位置は、次の朝のデータ取得（1日1回）のあとに出ます。いまは工程ステーションだけです。</div>`}
     <p class="dim">都市は ${idx?.updated_at ? esc(ago(idx.updated_at)) : "–"}、ステーションは ${fac?.updated_at ? esc(ago(fac.updated_at)) : "–"} の Whiteout Stats のデータです。都市は移転していることがあります。同盟本部・同盟旗と、上位600人より下の人の都市は載っていません。向きはゲームの画面と違うことがあるので、「向きを変える」で合わせてください。</p>`;
@@ -1601,7 +1627,7 @@ async function viewMap(query) {
     const u = w / Math.max(1, r.width); // 画面の1px が地図の何単位か
     const g = Math.pow(z, 0.35) * Math.min(1, Math.max(0.55, r.width / 760)); // 拡大すると点も少し大きく。スマホは小さめ
     svg.querySelectorAll(".mc").forEach(c => c.setAttribute("r", (c.dataset.r * g * u).toFixed(2)));
-    svg.querySelectorAll(".mf").forEach(m => { m.firstElementChild.setAttribute("transform", `rotate(45) scale(${(0.75 * g * u).toFixed(3)})`); m.lastElementChild.setAttribute("font-size", (11 * g * u).toFixed(2)); });
+    svg.querySelectorAll(".mf").forEach(m => { const big = m.classList.contains("hit") ? 1.9 : 1; m.querySelector("rect").setAttribute("transform", `rotate(45) scale(${(0.75 * g * u * big).toFixed(3)})`); m.querySelector("text").setAttribute("font-size", (11 * g * u * big).toFixed(2)); m.querySelector(".ring").setAttribute("r", (24 * g * u).toFixed(2)); });
     const lab = svg.querySelector("#mlab"); lab.setAttribute("font-size", (11 * u).toFixed(2)); lab.classList.toggle("on", z >= 5);
     lab.querySelectorAll("text").forEach(t => t.setAttribute("dy", (9 * g * u).toFixed(2)));
     svg.querySelector(".sun").setAttribute("transform", `translate(${proj(MAP_C, MAP_C).join(",")}) scale(${Math.min(1, 1.3 * g * u).toFixed(3)})`);
@@ -1652,7 +1678,31 @@ async function viewMap(query) {
     goTo(cs.reduce((s, c) => s + c.x, 0) / cs.length, cs.reduce((s, c) => s + c.y, 0) / cs.length, 4); render(); };
   app.querySelector("#mapq").onchange = e => { const i = cities.findIndex(c => c.n === e.target.value.trim()); if (i < 0) return;
     goTo(cities[i].x, cities[i].y, 10); render(); pick(svg.querySelector(`.mc[data-i="${i}"]`)); };
+  const facInfoBox = app.querySelector("#mapfacs");
+  const selectFac = (k, fit) => {
+    fsel = k; app.querySelector("#mapfac").value = k;
+    svg.classList.toggle("facsel", !!k);
+    svg.querySelectorAll(".mf").forEach(m => m.classList.toggle("hit", !!k && m.dataset.k === k));
+    const hits = facs.filter(f => fkey(f) === k);
+    if (!k || !hits.length) { facInfoBox.innerHTML = ""; render(); return; }
+    if (fit) { // 選んだステーションがぜんぶ入るように移動
+      const ps = hits.map(f => proj(f.x, f.y)), xs = ps.map(p => p[0]), ys = ps.map(p => p[1]);
+      const r = svg.getBoundingClientRect(), asp = r.height / Math.max(1, r.width), W0 = Math.max(BW, 1320 / asp);
+      cx = (Math.min(...xs) + Math.max(...xs)) / 2; cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+      const need = Math.max(Math.max(...xs) - Math.min(...xs) + 400, (Math.max(...ys) - Math.min(...ys) + 300) / asp);
+      z = Math.max(1, Math.min(6, W0 / need));
+    }
+    const f0 = hits[0];
+    facInfoBox.innerHTML = `<section class="card facpick"><h3>${esc(f0.type.ja)} Lv${f0.level} <small>${esc(f0.type.fx)} +${esc(f0.pct ?? "?")}%・${hits.length}か所</small><button type="button" class="x" aria-label="選ぶのをやめる">×</button></h3>
+      <ul>${hits.map(f => `<li><span class="num xy">X:${f.x} Y:${f.y}</span>${f.tag ? `<a class="tag" href="#/alliance/${encodeURIComponent(f.tag)}">[${esc(f.tag)}]</a>` : `<span class="free">空き</span>`}<button type="button" class="go" data-x="${f.x}" data-y="${f.y}">ここへ</button><button type="button" class="cp" data-c="X:${f.x} Y:${f.y}">コピー</button></li>`).join("")}</ul></section>`;
+    facInfoBox.querySelector(".x").onclick = () => selectFac("", false);
+    facInfoBox.querySelectorAll(".go").forEach(b => b.onclick = () => { goTo(Number(b.dataset.x), Number(b.dataset.y), 8); render(); svg.scrollIntoView({ block: "center", behavior: "smooth" }); });
+    facInfoBox.querySelectorAll(".cp").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.c); b.textContent = "コピーしました"; } catch { b.textContent = b.dataset.c; } });
+    render();
+  };
+  app.querySelector("#mapfac").onchange = e => selectFac(e.target.value, true);
   render();
+  if (fsel) selectFac(fsel, !qs.get("x"));
   new ResizeObserver(render).observe(svg);
 }
 
@@ -2292,7 +2342,7 @@ async function route() {
       const rows = (b.dataset.xy || "").split(";").filter(Boolean).map(t => t.split(","));
       sheet.innerHTML = `<div class="hd"><span>${esc(b.dataset.t)}</span><button type="button" class="x" aria-label="閉じる">×</button></div>
         <ul>${rows.map(([x, y, tag]) => `<li><span class="xy">X:${esc(x)} Y:${esc(y)}${b.dataset.miss ? `<small>${tag ? `[${esc(tag)}]` : "空き"}</small>` : ""}</span><button type="button" class="cp" data-c="X:${esc(x)} Y:${esc(y)}">コピー</button></li>`).join("")}</ul>
-        <div class="ft">ゲームの地図で座標を入力して移動してください（ページからゲームを開いて移動することはできません）。</div>`;
+        <div class="ft">ゲームの地図で座標を入力して移動してください（ページからゲームを開いて移動することはできません）。${b.dataset.k ? `　<a href="#/map?fac=${encodeURIComponent(b.dataset.k.replace("|", "-"))}">地図で見る →</a>` : ""}</div>`;
       sheet.hidden = false;
       return;
     }
