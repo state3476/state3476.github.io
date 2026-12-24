@@ -1517,6 +1517,28 @@ async function viewMigration() {
   seg("pcseg", u => { app.querySelector("#pchart").innerHTML = u === "m" ? chartM() : chart; });
 }
 
+// ---------- 領主装備の日本語（2026-12-24） ----------
+// 部位・ランク・装備名は altema.jp「領主装備の強化素材必要数」の領主装備一覧（ゲーム内の日本語名）。
+// API は英語（部位 Helmet / Charm / Chest / Legs / Accessory / Weapon、tier "Red T3" など）なので、部位とランクから日本語名を引く。
+const CG_SLOTS = [[/helm|cap|hat/i, "帽子", "槍兵"], [/charm|watch/i, "時計", "槍兵"], [/chest|coat/i, "コート", "盾兵"], [/leg|pant/i, "ズボン", "盾兵"], [/accessor|ring/i, "指輪", "弓兵"], [/weapon|staff|cudgel|cane/i, "杖", "弓兵"]];
+const CG_RANKS = [[/red/i, "神話"], [/gold|orange|yellow/i, "レジェンド"], [/purple|violet/i, "エピック"], [/blue/i, "レア"], [/green/i, "グッド"]];
+const CG_NAMES = { // [帽子, 時計, コート, ズボン, 指輪, 杖]
+  "グッド": ["粗末な帽子", "粗製時計", "粗製コート", "粗製ズボン", "粗末な指輪", "粗製杖"],
+  "レア": ["暖かい風帽", "耐用の懐中時計", "防寒コート", "防寒服", "堅忍の指輪", "堅実な杖"],
+  "エピック": ["烈風の支配者", "星芒の針", "勇気礼賛", "凍土の啓発者", "啓発の印", "星火の歌"],
+  "レジェンド": ["無畏の先駆者", "運命の振り子", "曙光の誇り", "凱旋の道", "霧の庇護", "知恵のキー"],
+  "神話": ["寒霜王冠", "刹那悠久", "列王の加護", "征服者の歩み", "灼陽の輝き", "黄金の意志"],
+  "神話T4": ["極光の使者", "時光プリズム", "星辰の詩", "幻夜の舞曲", "永夜の刻印", "凛冬の心"],
+  "神話T5": ["北極星の冠", "永劫の烙印", "雪色の黎明", "流星の軌跡", "光の誓約", "極耀の威光"],
+};
+function chiefGearJa(x) {
+  const si = CG_SLOTS.findIndex(([r]) => r.test(String(x.slot || x.name || "")));
+  const t = String(x.tier || ""), rank = (CG_RANKS.find(([r]) => r.test(t)) || [, ""])[1], tn = Number((t.match(/T(\d+)/i) || [])[1]) || 0;
+  const key = rank === "神話" ? (tn >= 5 ? "神話T5" : tn === 4 ? "神話T4" : "神話") : rank;
+  return { slot: si >= 0 ? CG_SLOTS[si][1] : (x.slot || ""), troop: si >= 0 ? CG_SLOTS[si][2] : "",
+    name: (si >= 0 && CG_NAMES[key]?.[si]) || x.name || "", rank: rank ? `${rank}${tn ? ` T${tn}` : ""}${x.star ? ` ★${x.star}` : ""}` : `${x.quality ?? ""}${t ? ` ${t}` : ""}` };
+}
+
 // ---------- 個人のページ（2026-12-24） ----------
 // data/players/<uid>.json（戦力の上位600人を1日1回、Whiteout Stats から）。名前を押すと開く。
 let PSET = null;
@@ -1610,8 +1632,8 @@ async function viewPlayer(uid) {
     </article>`; }).join("")}</div>` : `<div class="note">記録がありません。</div>`}
 
     <h2>領主装備</h2>
-    ${cg?.hidden ? `<div class="note">この人は領主装備を非公開にしています。</div>` : cg?.items?.length ? `<div class="tablewrap card"><table><thead><tr><th>部位</th><th>装備</th><th>品質</th><th class="r">強化</th><th class="r">宝石</th></tr></thead><tbody>
-      ${cg.items.map(x => `<tr><td>${esc(x.slot ?? "")}</td><td class="wrap">${esc(x.name || "")}</td><td>${esc(x.quality ?? "")}${x.tier ? ` T${esc(x.tier)}` : ""}${x.star ? `・星${esc(x.star)}` : ""}</td><td class="r num">${esc(x.strength_level ?? "–")}</td><td class="r num">${esc(x.gems ?? 0)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="note">記録がありません。</div>`}
+    ${cg?.hidden ? `<div class="note">この人は領主装備を非公開にしています。</div>` : cg?.items?.length ? `<div class="tablewrap card"><table><thead><tr><th>部位</th><th>装備</th><th>ランク</th><th class="r">強化</th><th class="r">宝石</th></tr></thead><tbody>
+      ${[...cg.items].map(chiefGearJa).map((j, k) => ({ j, x: cg.items[k] })).sort((a, b) => ["帽子", "時計", "コート", "ズボン", "指輪", "杖"].indexOf(a.j.slot) - ["帽子", "時計", "コート", "ズボン", "指輪", "杖"].indexOf(b.j.slot)).map(({ j, x }) => `<tr><td>${esc(j.slot)}${j.troop ? `<small class="dim" style="display:block">${esc(j.troop)}</small>` : ""}</td><td class="wrap" title="${esc(x.name || "")}">${esc(j.name)}</td><td>${esc(j.rank)}</td><td class="r num">${esc(x.strength_level ?? "–")}</td><td class="r num">${esc(x.gems ?? 0)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="note">記録がありません。</div>`}
 
     ${d.mv?.length ? `<h2>同盟の移動</h2><ul class="mvlist">${d.mv.map(m => `<li><span class="num">${esc(String(m[0]).slice(5).replace("-", "/"))}</span> <span class="tag">[${esc(m[1])}]</span><span class="mvarrow">→</span><span class="tag">[${esc(m[2])}]</span></li>`).join("")}</ul>` : ""}
     <p class="dim">${esc(ago(d.updated_at))} の取得（Whiteout Stats・1日1回）。英雄は闘技場の防衛に出している英雄だけです。数字はゲーム内の表示と少し違うことがあります。</p>`;
