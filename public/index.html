@@ -657,12 +657,18 @@
   .heroes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
   .hero { padding: 14px; }
   .hero p { margin: 4px 0 0; font-size: 13px; }
+  .hero .hh2 { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; margin-bottom: 4px; }
+  .hero .hh2 b { display: block; font-family: var(--font-round); font-size: 16px; }
+  .hero .hh2 .hen { display: block; font-size: 11px; color: var(--muted); }
+  .hero .hh2 .dim { display: block; font-size: 12px; }
+  .hart.sm { width: 64px; aspect-ratio: 4 / 5; border-radius: 10px; }
+  .hart.sm .hini { font-size: 22px; }
   .hero .hh { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
   .hero .hh b { font-family: var(--font-round); font-size: 15px; }
   .hero .hp { font-weight: 700; }
   .hgear { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
   .hgear li { display: flex; gap: 4px; align-items: baseline; font-size: 12px; background: var(--sunk); border-radius: 8px; padding: 2px 8px; overflow: hidden; }
-  .hgear li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+  .hgear li span { flex: none; min-width: 1.2em; color: var(--muted); font-weight: 700; }
   .hgear li.red b { color: var(--down); }
   .hgear small { color: var(--muted); }
   .mvlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -1550,7 +1556,12 @@ async function viewPlayers() {
   q.oninput = () => t.rerender();
 }
 async function viewPlayer(uid) {
-  const d = await load(`data/players/${encodeURIComponent(uid)}.json`);
+  const [d, hdb] = await Promise.all([load(`data/players/${encodeURIComponent(uid)}.json`), load("content/heroes.json")]);
+  // 英雄は API の英語名なので、英雄データベースで日本語名と絵に直す（2026-12-24）
+  const hByEn = new Map((hdb?.heroes || []).map(h => [h.en.toLowerCase().replace(/[^a-z]/g, ""), h]));
+  const heroOf = n => hByEn.get(String(n || "").toLowerCase().replace(/[^a-z]/g, "")) || null;
+  const starJa = h => { const m = String(h.star_label || "").match(/(\d+)-Star(?:\s*\(Tier (\d+)\))?/i); return m ? `★${m[1]}${m[2] ? `（${m[2]}段階目）` : ""}` : h.stars != null ? `★${h.stars}` : ""; };
+  const gearJa = g => { const n = String(g.name || g.slot || ""); return /glove|gauntlet/i.test(n) ? "手" : /boot/i.test(n) ? "足" : /helm|goggle|hat|cap|hood|mask/i.test(n) ? "頭" : /armor|armour|vest|coat|plate|mail|chest/i.test(n) ? "胴" : n; };
   if (!d) { app.innerHTML = `<h1>個人</h1>` + empty("この人のデータはありません", "くわしい情報があるのは、戦力の上位600人です。") + `<p><a href="#/player">個人の一覧へ</a></p>`; return; }
   const b = d.base || {}, r = d.ranks || {}, st = d.stats || {};
   const name = b.nick_name || "?";
@@ -1583,13 +1594,13 @@ async function viewPlayer(uid) {
     ${d.troops?.length ? `<div class="troops">${d.troops.map(t => `<div class="card"><small>${esc(TROOP[t.type] || t.type)}</small><b class="num">T${esc(t.tier ?? "?")}</b>${t.fire_crystal_level ? `<span class="fc">FC${esc(t.fire_crystal_level)}</span>` : ""}</div>`).join("")}</div>` : `<div class="note">記録がありません。</div>`}
 
     <h2>英雄 <small>闘技場の防衛の英雄</small></h2>
-    ${d.heroes?.length ? `<div class="heroes">${d.heroes.map(h => `<article class="card hero">
-      <div class="hh"><b>${esc(h.name || "?")}</b><span class="dim">Lv${esc(h.level ?? "?")}${h.star_label ? `・${esc(h.star_label)}` : h.stars != null ? `・星${esc(h.stars)}` : ""}</span></div>
+    ${d.heroes?.length ? `<div class="heroes">${d.heroes.map(h => { const hj = heroOf(h.name); return `<article class="card hero">
+      <div class="hh2">${hj ? heroArt(hj).replace('class="hart"', 'class="hart sm"') : ""}<div><b>${esc(hj?.ja || h.name || "?")}</b>${hj ? `<small class="hen">${esc(hj.en)}</small>` : ""}<span class="dim">Lv${esc(h.level ?? "?")}${starJa(h) ? `・${esc(starJa(h))}` : ""}</span></div></div>
       ${h.power ? `<p class="num hp">${jp(h.power)}</p>` : ""}
       ${h.skills?.length ? `<p class="dim">スキル ${h.skills.map(x => esc(x)).join("・")}</p>` : ""}
       ${h.ex ? `<p>専用武器 <b>Lv${esc(h.ex.level ?? h.exclusive_gear_level ?? "?")}</b></p>` : ""}
-      ${h.gear?.length ? `<ul class="hgear">${h.gear.map(g => `<li class="${g.red ? "red" : ""}"><span>${esc(g.name || g.slot || "")}</span><b class="num">+${esc(g.enhancement_level ?? 0)}</b>${g.refine_level ? `<small>錬成${esc(g.refine_level)}</small>` : ""}</li>`).join("")}</ul>` : ""}
-    </article>`).join("")}</div>` : `<div class="note">記録がありません。</div>`}
+      ${h.gear?.length ? `<ul class="hgear">${h.gear.map(g => `<li class="${g.red ? "red" : ""}" title="${esc(g.name || "")}"><span>${esc(gearJa(g))}</span><b class="num">+${esc(g.enhancement_level ?? 0)}</b>${g.refine_level ? `<small>錬成${esc(g.refine_level)}</small>` : ""}</li>`).join("")}</ul>` : ""}
+    </article>`; }).join("")}</div>` : `<div class="note">記録がありません。</div>`}
 
     <h2>領主装備</h2>
     ${cg?.hidden ? `<div class="note">この人は領主装備を非公開にしています。</div>` : cg?.items?.length ? `<div class="tablewrap card"><table><thead><tr><th>部位</th><th>装備</th><th>品質</th><th class="r">強化</th><th class="r">宝石</th></tr></thead><tbody>
