@@ -1546,7 +1546,14 @@ const pName = (uid, name) => uid != null && PSET?.has(String(uid)) ? `<a class="
 const TROOP = { infantry: "盾兵", lancer: "槍兵", marksman: "弓兵" };
 const STAT_ROWS = [["troop_power", "兵士", "#5B6FD0"], ["building_power", "建築", "#8FD3C7"], ["research_power", "研究", "#9CD3F0"], ["hero_power", "英雄", "#F2A03D"],
   ["hero_gear_power", "英雄装備", "#F4C27A"], ["chief_gear_power", "領主装備", "#C89BE0"], ["chief_charm_power", "領主宝石", "#E7A6C8"], ["pet_power", "ペット", "#9ED8A0"], ["expert_power", "専門家", "#B8B8D8"]];
-const BOARD_JA = { "Power": "戦力", "Kills": "撃破数", "Furnace": "溶鉱炉", "Labyrinth": "地底探検", "Pet Power": "ペット", "Chief Gear": "領主装備", "Chief Charm": "領主宝石", "Troop Power": "兵士", "Hero Total": "英雄", "Building Power": "建築", "Research Power": "研究", "Migrant Score": "移民スコア", "Island Prosperity": "島の繁栄度", "Master Power": "専門家" };
+// 王国のランキングの名前（API の英語 → ゲーム内の日本語。ランキングのページの名前に合わせる）
+const BOARD_JA_RAW = { "power": "戦力", "personal power": "個人戦力", "kills": "撃破数", "kill count": "撃破数", "furnace": "溶鉱炉", "furnace level": "溶鉱炉",
+  "labyrinth": "地底探検 総合", "land of heroes": "英雄の地", "cave of monsters": "獣の洞窟", "charm mine": "宝石鉱山", "research center": "地下科学研究所",
+  "gear forge": "装備の鍛冶炉", "gaia heart": "大地の心", "pet power": "ペット", "chief gear": "領主装備", "chief charm": "領主宝石", "troop power": "兵士の戦力",
+  "hero total": "英雄（装備こみ）", "hero power": "英雄", "single hero": "英雄1人の戦力", "hero no equip": "英雄（装備なし）", "hero equip": "英雄装備",
+  "building power": "建築", "research power": "研究", "migrant score": "移民スコア", "island prosperity": "島の繁栄度", "master power": "専門家", "expert power": "専門家",
+  "rebel conquest": "反乱軍の討伐", "alliance power": "同盟の戦力", "alliance kills": "同盟の撃破数" };
+const BOARD_JA = new Proxy({}, { get: (_, k) => BOARD_JA_RAW[String(k).toLowerCase().replace(/^the\s+/, "").replace(/[_-]/g, " ").replace(/\s+/g, " ").trim()] });
 function sparkline(hist, i, fmt) {
   const pts = (hist || []).filter(h => h[i] != null);
   if (pts.length < 2) return `<p class="dim">記録が2日分たまると、ここに伸びのグラフが出ます。</p>`;
