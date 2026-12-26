@@ -191,6 +191,12 @@
   details.faclist summary { cursor: pointer; color: var(--accent); font-size: 14px; margin: 4px 0 12px; }
   /* 日程 */
   .events { display: grid; gap: 12px; }
+  .cal { list-style: none; margin: 0 0 16px; padding: 4px 16px; }
+  .cal li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .cal li:first-child { border-top: 0; }
+  .cal small { display: block; color: var(--muted); font-size: 12px; }
+  .cal .ct { color: var(--muted); font-size: 14px; align-self: center; }
+  .cal li.on .ct { color: var(--flame-ink); font-weight: 700; }
   .ev { display: grid; grid-template-columns: 7.5em 1fr; gap: 16px; padding: 12px 16px; align-items: start; }
   .ev .when { font-size: 13px; color: var(--muted); line-height: 1.4; }
   .ev .when b { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 26px; color: var(--ink); font-weight: 700; }
@@ -1309,8 +1315,32 @@ function eventCard(e, kinds) {
     </div>
   </article>`;
 }
+// ゲーム内カレンダー（data/calendar.json。Whiteout Stats の Frosty から。1日1回の更新）
+// 日本語名が確かめられたものだけ置きかえる（altema.jp・whiteoutsurvival.wiki の日本語版・このサイトの呼び方）。ほかは英語のまま出す
+const CAL_JA = {
+  "Alliance Mobilization": "同盟総動員", "Alliance Championship": "同盟争覇戦", "Alliance Showdown": "同盟大作戦", "Armament Competition": "軍備競技",
+  "Officer Project": "士官計画", "Canyon Clash": "峡谷", "Foundry Battle": "兵器（兵器工場争奪戦）", "State of Power": "SvS（最強王国）",
+  "Fortress Battles": "砦争奪戦", "Fortress Battle": "砦争奪戦", "Frostfire Mine": "燃霜鉱区", "Crazy Joe": "クレイジージョイ", "Hall of Heroes": "英雄殿堂",
+  "Mia's Fortune Hut": "ミアの占い屋", "King of Icefield": "氷原支配者", "Mercenary Prestige": "傭兵の名誉", "Tundra Arms League": "雪原兵器工場リーグ戦",
+  "Frostdragon Tyrant": "霜竜の覇者",
+};
+const CAL_CAT = { events: "イベント", deals: "販売・ごほうび系" };
+function calendarHtml(cal) {
+  const now = Date.now(), all = (cal?.events || []).map(e => ({ ...e, b: e.begin * 1000, f: Math.ceil(e.end / 60) * 60000 })).filter(e => e.f > now).sort((a, b) => a.b - b.b || a.f - b.f);
+  if (!all.length) return "";
+  const at = ms => { const d = new Date(ms + 9 * 3600e3), m = md(d.toISOString().slice(0, 10)); return `${m.text}（${m.wd}）${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
+  const row = e => { const ja = CAL_JA[e.name.trim()], on = e.b <= now;
+    return `<li${on ? ' class="on"' : ""}><div><b>${esc(ja || e.name)}</b>${ja ? `<small>${esc(e.name)}</small>` : ""}</div><div class="ct num">${on ? `${at(e.f)} まで` : `${at(e.b)} 〜 ${at(e.f)}`}</div></li>`; };
+  const list = es => { const on = es.filter(e => e.b <= now).sort((a, b) => a.f - b.f), nx = es.filter(e => e.b > now);
+    return `${on.length ? `<h3>開催中</h3><ul class="card cal">${on.map(row).join("")}</ul>` : ""}${nx.length ? `<h3>これから</h3><ul class="card cal">${nx.map(row).join("")}</ul>` : ""}`; };
+  const cats = [...new Set(all.map(e => e.cat))], key = c => String(c).toLowerCase(), main = all.filter(e => key(e.cat) === "events");
+  return `<h2>ゲーム内のカレンダー <small>自動で更新・日本時間</small></h2>
+    ${list(main)}
+    ${cats.filter(c => key(c) !== "events").map(c => { const es = all.filter(e => e.cat === c); return `<details class="past"><summary>${esc(CAL_CAT[key(c)] || c)}（${es.length}件）</summary>${list(es)}</details>`; }).join("")}
+    <p class="dim">Whiteout Stats から、王国 3476 のゲーム内カレンダーを1日1回取っています（${esc(ago(cal.updated_at))}）。日本語名が確かめられていないものは英語のままです。戦闘の時刻や同盟ごとの予定は、上の日程とゲーム内で確かめてください。</p>`;
+}
 async function viewEvents() {
-  const ev = await load("content/events.json");
+  const [ev, cal] = await Promise.all([load("content/events.json"), load("data/calendar.json")]);
   const t = todayJst();
   const all = (ev?.events || []).filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e.start || ""));
   const up = all.filter(e => (e.end || e.start) >= t).sort((a, b) => a.start.localeCompare(b.start));
@@ -1319,7 +1349,8 @@ async function viewEvents() {
     <h1>イベント日程</h1>
     <p class="lead">${esc(ev?.note || "")}</p>
     ${up.length ? `<div class="events">${up.map(e => eventCard(e, ev.kinds)).join("")}</div>` : empty("予定はまだありません", "")}
-    ${past.length ? `<details class="past"><summary>終わったイベント（${past.length}件）</summary><div class="events">${past.map(e => eventCard(e, ev.kinds)).join("")}</div></details>` : ""}`;
+    ${past.length ? `<details class="past"><summary>終わったイベント（${past.length}件）</summary><div class="events">${past.map(e => eventCard(e, ev.kinds)).join("")}</div></details>` : ""}
+    ${calendarHtml(cal)}`;
 }
 
 // ---------- ルール ----------
@@ -2128,8 +2159,9 @@ function svsNow(svs, plan) {
   const near = !!plan && Date.now() >= plan.startAt.getTime() - 3 * 864e5;
   const now = live || cur ? { ...(cur || {}), opponent: live?.opponent ?? cur?.opponent, days: live?.days?.length ? live.days : cur?.days || [],
     us: live?.score ?? cur?.prep_score ?? null, them: live?.opponent_score ?? cur?.opponent_prep_score ?? null }
-    : near && svs?.matchup?.opponent && svs.matchup.opponent !== prev?.opponent ? { opponent: svs.matchup.opponent, days: [], us: null, them: null } : null;
-  return { now, prev: prev && { ...prev, us: prev.prep_score, them: prev.opponent_prep_score } };
+    : near && svs?.matchup?.opponent && svs.matchup.season !== prev?.season ? { opponent: svs.matchup.opponent, days: [], us: null, them: null } : null;
+  // ranks は、いまの回の点があるときは今回、まだなら前回のもの（組み合わせだけ決まっている間は出さない）
+  return { now, live: !!live, prev: prev && { ...prev, us: prev.prep_score, them: prev.opponent_prep_score } };
 }
 // 記録の時刻が日曜（日本時間）のことがあるので、戦闘日の土曜にそろえる
 function svsDate(r) {
@@ -2154,11 +2186,11 @@ function svsScoreHtml(r, title, sub, at) {
     ${at ? `<p class="dim">${esc(ago(at))}（Whiteout Stats）。いまの点はゲーム内で確かめてください。</p>` : ""}
   </section>`;
 }
-function svsRanksHtml(svs) {
+function svsRanksHtml(svs, title = "準備の点のランキング") {
   const R = svs?.ranks;
   if (!R) return "";
   const phases = ["overall", "day_1", "day_2", "day_3", "day_4", "day_5"].filter(p => R.players?.[p] || R.alliances?.[p]);
-  return `<h2>準備の点のランキング <small>#3476 の中で</small></h2>
+  return `<h2>${esc(title)} <small>#3476 の中で</small></h2>
     <div class="seg" id="srt"><button type="button" data-t="players" aria-selected="true">個人</button><button type="button" data-t="alliances" aria-selected="false">同盟</button></div>
     <div class="seg" id="srp">${phases.map((p, i) => `<button type="button" data-p="${p}" aria-selected="${!i}">${p === "overall" ? "合計" : WDJ[p.slice(4) - 1]}</button>`).join("")}</div>
     <div id="srbox"></div>`;
@@ -2288,7 +2320,7 @@ async function viewPrep() {
     <h1>SvS の準備</h1>
     <p class="lead">準備の5日間は、日ごとに点になる行動が決まっています。使う日まで<b>ためておく</b>のがいちばんのコツです。</p>
     ${head}
-    ${sc.now ? svsScoreHtml(sc.now, "準備の点数", svsRes(sc.now), svs.updated_at) + svsRanksHtml(svs) : ""}
+    ${sc.now ? svsScoreHtml(sc.now, "準備の点数", svsRes(sc.now), svs.updated_at) + (sc.live ? svsRanksHtml(svs) : "") : ""}
     <div class="flowline" aria-hidden="true"><span class="st">ためる</span>${days.map(x => `<span class="${state(x)}">${x.wd}</span>`).join("")}<span class="bt">土 戦闘</span></div>
     <div class="svsdays">${days.map(x => `
       <article class="card sday ${state(x)}">
@@ -2300,7 +2332,7 @@ async function viewPrep() {
         <p class="bf"><b>執政官バフの例</b>${esc(x.buff)}</p>
       </article>`).join("")}</div>
     <p class="dim">日の切り替わりは毎日 9:00（日本時間）。5日目は土曜の戦闘の前まで続きます（appmatch.jp）。執政官バフは「例」で、実際に使うものは執政官が決めます（<a href="officials/">執政官バフ</a>）。</p>
-    ${!sc.now && sc.prev ? svsScoreHtml(sc.prev, "前回の SvS", `${md(svsDate(sc.prev)).text} ${svsRes(sc.prev)}`) + `<p class="dim">これまでの結果は<a href="#/record">戦績</a>にあります（Whiteout Stats）。</p>` : ""}
+    ${!sc.now && sc.prev ? svsScoreHtml(sc.prev, "前回の SvS", `${md(svsDate(sc.prev)).text} ${svsRes(sc.prev)}`) + `<p class="dim">これまでの結果は<a href="#/record">戦績</a>にあります（Whiteout Stats）。</p>` + (svs?.ranks && (svs.ranks.season == null || svs.ranks.season === sc.prev.season) ? svsRanksHtml(svs, "前回の準備の点のランキング") : "") : ""}
 
     <h2>ためておくもの <small>手元にあるか確かめて印を付ける（このブラウザに保存）</small></h2>
     <div class="stock">${SVS_STOCK.map(([n, i], k) => `<label class="card"><input type="checkbox" data-k="${k}"${stock[k] ? " checked" : ""}><span><b>${esc(n)}</b><small>${SVS_DAYS[i].name}（${WDJ[i]}）に使う</small></span></label>`).join("")}</div>
@@ -2382,7 +2414,7 @@ async function viewStart() {
   const firstRules = (r?.sections || [])[0];
   const steps = [
     ["同盟に入る", "まずは同盟に入りましょう。同盟に入っている人は、ほかの人から都市を攻撃されないルールです。", "#/power", "同盟を見る"],
-    ["ルールを読む", "3476 には、採集や熊の罠のまわりのルールがあります。", "#/rules", "ルールを見る"],
+    ["ルールを読む", "3476 には、攻撃や採集のルールがあります。", "#/rules", "ルールを見る"],
     ["日程を見る", "王城戦・SvS・霜竜の覇者など、王国みんなで戦う日があります。", "#/events", "日程を見る"],
     ["SvS に備える", "SvS の準備の日まで、加速や火晶をためておくと王国の点になります。", "#/prep", "準備のしかた"],
   ];
@@ -2391,7 +2423,7 @@ async function viewStart() {
     ["王城・執政官", "王城を取った同盟から執政官が決まり、王国全体にバフをかけられる。"],
     ["砦・要塞", "占領すると同盟にバフや報酬が入る建物。王国のルールで持てる数が決まっている。"],
     ["工程ステーション", "占領した同盟のメンバーに攻撃力や速度のバフが入る施設。"],
-    ["熊の罠", "同盟で熊を狩る場所。まわりで採集をしないルールがある。"],
+    ["熊の罠", "同盟で熊を狩る場所。"],
     ["タイルキル", "採集している部隊を攻撃して追い出すこと。"],
     ["集結・駐屯", "集結は何人かで一緒に攻めること、駐屯は味方の建物に兵を置いて守ること。"],
     ["R4・R5", "同盟の役職。R5 が盟主、R4 が幹部。"],

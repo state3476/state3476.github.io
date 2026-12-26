@@ -9,7 +9,11 @@
 //   public/data/history.json        直近の記録をまとめたもの（サイトで前回比を出すのに使う）
 //   public/data/svs.json            SvS の対戦相手・準備のスコア・過去の結果（Frosty のキーならランキングも）
 //
-// 環境変数 WOS_MODE=svs のときは SvS だけを取る（準備期間中に1時間ごとに動かす用。1回2〜20回ほど）
+//   public/data/calendar.json       ゲーム内のイベントカレンダー（Frosty のキーのときだけ）
+//
+// SvS の期間中（content/events.json の kind が svs の予定の日〜最後の翌日）は、全部の取得から5時間たっていなければ
+// SvS の点だけを取る（1回2〜20回ほど、20秒くらい）。cron-job.org から1時間ごとに起動しても軽く済むようにするため。
+// 環境変数 WOS_MODE=svs なら、いつでも SvS だけ。WOS_MODE=all なら、いつでも全部。
 
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -216,15 +220,20 @@ async function updateSvs(frosty) {
   });
 
   out.frosty = !!frosty;
+  // 終わった回の番号。次の組み合わせが出るまで、API は前回の対戦カードとスコアを返し続けるので、今回と取り違えないために使う
+  const doneSeasons = new Set((out.history || []).filter((r) => !r.pending && r.season != null).map((r) => Number(r.season)));
+  const kidOf = (v) => Number(v?.kid ?? v) || null; // opponent は {kid} のことも数字のこともある
   if (!frosty) { delete out.matchup; delete out.live; delete out.ranks; }
   else {
     await part("対戦カード", async () => {
       const m = await api(`/states/${KID}/svs`);
-      out.matchup = m ? { season: m.season ?? null, stage: m.stage ?? null, bye: !!m.bye, opponent: m.opponent?.kid ?? null } : null;
+      const old = m && doneSeasons.has(Number(m.season));
+      out.matchup = m ? { season: m.season ?? null, stage: m.stage ?? null, bye: !!m.bye, opponent: old ? null : kidOf(m.opponent) } : null;
+      log.push(`SvS 対戦カード: シーズン${m?.season ?? "?"}・相手 ${kidOf(m?.opponent) ?? "なし"}${old ? "（前回のもの。今回の組み合わせはまだ）" : ""}`);
     });
     await part("スコア", async () => {
       const s = await api(`/states/${KID}/svs/scores`); // まだ点がないときは 404（null）
-      out.live = s ? { ...pick(s, ["season", "stage", "score", "opponent_score"]), opponent: s.opponent?.kid ?? null, days: svsDays(s.days), at: now } : null;
+      out.live = s ? { ...pick(s, ["season", "stage", "score", "opponent_score"]), opponent: kidOf(s.opponent), days: svsDays(s.days), at: now } : null;
     });
     await part("ランキング", async () => {
       const ranks = { players: {}, alliances: {} };
@@ -267,6 +276,30 @@ async function updateSvs(frosty) {
     log.push(`SvS 相手 #${opp}（${from}）: 記録 ${rows.length} 件`);
   });
   if (ok) { out.updated_at = now; await writeJSON(file, out); }
+}
+
+// ---------- ゲーム内のイベントカレンダー（Frosty だけ。API 側は 9:00（日本時間）に1日1回の更新） ----------
+async function updateCalendar() {
+  const r = await api(`/states/${KID}/events`);
+  const events = (r?.categories || []).flatMap((c) => (c.events || []).map((e) => ({ cat: c.name ?? e.category ?? "", name: e.name ?? "", begin: e.begin_ts ?? null, end: e.end_ts ?? null })))
+    .filter((e) => e.name && e.begin && e.end);
+  if (!events.length) { log.push("イベントカレンダー: 予定なし（前回の値を残す）"); return; }
+  await writeJSON(path.join(DATA, "calendar.json"), { updated_at: now, date: r.date ?? null, events });
+  log.push(`イベントカレンダー: ${events.length} 件`);
+}
+
+// ---------- 今回は SvS だけにするか ----------
+async function svsOnly() {
+  if (process.env.WOS_MODE === "svs") return true;
+  if (process.env.WOS_MODE === "all") return false;
+  try {
+    const ev = JSON.parse(await fs.readFile(path.join(ROOT, "public", "content", "events.json"), "utf8"));
+    const addDay = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+    const during = (ev.events || []).some((e) => e.kind === "svs" && e.start && e.start <= today && today <= addDay(e.end || e.start, 1));
+    if (!during) return false;
+    const last = JSON.parse(await fs.readFile(path.join(DATA, "state.json"), "utf8")).updated_at;
+    return Date.now() - Date.parse(last) < 5 * 3600e3;
+  } catch { return false; }
 }
 
 // ---------- 個人の詳細（2026-12-24 追加） ----------
@@ -345,7 +378,7 @@ async function updatePlayers(members) {
 }
 
 // ---------- 本体 ----------
-const SVS_ONLY = process.env.WOS_MODE === "svs";
+const SVS_ONLY = await svsOnly();
 const log = [];
 try {
   const usage = await api("/usage", { counted: false });
@@ -355,7 +388,11 @@ try {
 
   // 0) SvS（失敗しても続ける）
   await updateSvs(usage?.frosty === true);
-  if (SVS_ONLY) { console.log(log.join("\n")); process.exit(0); }
+  if (SVS_ONLY) { console.log(["SvS の点だけを取りました（SvS の期間中で、全部の取得から5時間以内）", ...log].join("\n")); process.exit(0); }
+  if (usage?.frosty === true) {
+    try { await updateCalendar(); }
+    catch (e) { if (e instanceof BudgetExhausted) throw e; console.error(e); log.push(`イベントカレンダー: 取得に失敗（${e.message}）`); }
+  }
 
   // 1) 王国の概要とランキング
   const body = await api(`/states/${KID}?include=boards&limit=${config.board_limit ?? 100}`);
