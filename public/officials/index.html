@@ -249,6 +249,8 @@
   .calc .res.main { background: var(--mint-soft); }
   .local { padding: 16px 16px; border: 2px dashed var(--line); border-radius: var(--r-md); background: var(--surface); }
   .local p { margin: 0; font-size: 13px; color: var(--muted); }
+  .local7 .day.off { background: var(--sunk); box-shadow: none; }
+  .local7 .day.off h3 small { color: var(--muted); }
   .sources { font-size: 12px; color: var(--muted); padding-left: 1.2em; }
   .sources li { margin: 2px 0; }
   details.srcbox { margin: 32px 0 8px; border-top: 1px solid var(--line); padding-top: 12px; }
@@ -529,7 +531,38 @@
   </div>
 
   <h2>3476 の運用</h2>
-  <div class="local"><p>3476 での申請の仕方・順番・使う日は、執政官と盟主会で決まったらここに書きます。</p></div>
+  <p class="lead">3476 の執政官スキルの、基本の曜日です。日付はゲームの日付（毎日 9:00 に切り替わり）。</p>
+  <div class="week week7 local7">
+    <section class="card day">
+      <h3>月<small>建築</small></h3>
+      <span class="chip2 sk">商業主義（建築 +10%）</span>
+    </section>
+    <section class="card day">
+      <h3>火<small>研究</small></h3>
+      <span class="chip2 sk">研究補助（研究 +10%）</span>
+    </section>
+    <section class="card day off">
+      <h3>水<small>なし</small></h3>
+      <span class="dim" style="font-size:12px">執政官スキルなし</span>
+    </section>
+    <section class="card day">
+      <h3>木<small>訓練</small></h3>
+      <span class="chip2 sk">戦闘動員（訓練 +30%）</span>
+    </section>
+    <section class="card day off">
+      <h3>金<small>なし</small></h3>
+      <span class="dim" style="font-size:12px">執政官スキルなし</span>
+    </section>
+    <section class="card day off">
+      <h3>土<small>なし</small></h3>
+      <span class="dim" style="font-size:12px">執政官スキルなし</span>
+    </section>
+    <section class="card day">
+      <h3>日<small>治療</small></h3>
+      <span class="chip2 sk">医療補助（治療 +50%）</span>
+    </section>
+  </div>
+  <p class="dim">執政官の ayaka さんに教えてもらった、ふだんの使い方です（2026-12-26）。イベントなどで変わることがあります。スキル名と効果の数字は altema.jp。官職の申請の仕方・順番は、決まったらここに書きます。</p>
 
   <h2>まず押さえたい：クールタイム</h2>
   <div class="tablewrap"><table>
