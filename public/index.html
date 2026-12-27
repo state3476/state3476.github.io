@@ -774,6 +774,13 @@
     .cmp .ca::before { content: "3476 "; font-size: 11px; font-weight: 400; color: var(--muted); }
     .cmp .cz::after { content: " 相手"; font-size: 11px; font-weight: 400; color: var(--muted); }
   }
+  /* 準備の強さ比べ（2026-12-27） */
+  .psay { padding: 16px; margin: 0 0 12px; line-height: 1.8; }
+  .psay b { color: var(--accent); }
+  h3.ph3 { font-size: 16px; margin: 24px 0 8px; } h3.ph3 small { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 8px; }
+  .ptab td small { font-size: 12px; }
+  .pw { display: inline-block; font-size: 12px; font-weight: 800; padding: 0 8px; border-radius: 999px; margin-left: 4px; }
+  .pw.ok { background: var(--mint-soft); color: var(--mint-ink); } .pw.ng { background: #FBE7E4; color: var(--down); }
   /* 箱主の比較（2026-12-27） */
   .tsum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 16px; margin-bottom: 12px; }
   .tsum small { display: block; font-size: 12px; color: var(--muted); } .tsum b { font-size: 20px; }
@@ -2295,11 +2302,9 @@ async function viewSvs() {
         <ol class="gtop">${list.slice(0, 5).map((a, i) => `<li><span class="gn">${i + 1}</span><span class="gw"><b>[${esc(a.abbr)}]</b> ${esc(a.name || "")}${a.member_count ? `<small>${int(a.member_count)}人</small>` : ""}</span><span class="gd num" style="color:var(--ink)">${jp(a.score)}</span></li>`).join("")}</ol></section>`).join("")}</div>`;
     // 相手のこれまで
     const past = (opp.history || []).filter(r => !r.pending);
-    const scored = past.filter(r => r.prep_score != null).slice(0, 3), avg = scored.length ? scored.reduce((s, r) => s + Number(r.prep_score), 0) / scored.length : null;
-    const ourPast = (svs?.history || []).filter(r => !r.pending && r.prep_score != null).slice(0, 3), ourAvg = ourPast.length ? ourPast.reduce((s, r) => s + Number(r.prep_score), 0) / ourPast.length : null;
     const last = past.find(r => r.days?.length);
+    html += prepCompare(svs, opp, KIDN, oppKid);
     html += `<h2>相手のこれまでの SvS</h2>
-      ${avg != null || ourAvg != null ? `<ul class="cmplist">${cmpRow("準備の点の平均", `点が分かる最近${Math.max(scored.length, ourPast.length)}回`, ourAvg, avg)}</ul>` : ""}
       ${opp.totals?.prep_won != null ? `<p class="dim">記録のある回で 準備 ${int(opp.totals.prep_won)}勝 ${int(opp.totals.prep_lost)}敗・王城 勝ち ${int(opp.totals.castle_won)}／負け ${int(opp.totals.castle_lost)}／守った ${int(opp.totals.castle_held)}</p>` : ""}
       ${last ? `<section class="card svsc"><div class="hd"><h2>相手の前回の準備（日ごと）</h2><span class="dim">${md(svsDate(last)).text}・対 #${esc(last.opponent)}</span></div>
         <div class="tablewrap"><table><thead><tr><th>日</th><th class="r">#${esc(oppKid)}</th><th class="r">#${esc(last.opponent)}</th></tr></thead><tbody>
@@ -2314,6 +2319,62 @@ async function viewSvs() {
   html += `<p class="dim">準備の点と SvS の記録は Whiteout Stats（10分ごとに更新）、戦力の数字は Whiteout Stats の王国の集計（上位100人の合計を含む）です。最新の点はゲーム内で確かめてください。準備で点を取るコツは <a href="#/prep">SvS の準備</a> へ。</p>`;
   app.innerHTML = html;
   if (oppKid && opp?.kid === Number(oppKid)) topCompare(app.querySelector("#topcmp"), d, opp, KIDN, oppKid);
+}
+
+// ---------- 準備の強さ比べ（2026-12-27） ----------
+// それぞれの「前回の準備」（相手はちがう王国と戦った回）の点で、準備の力を比べる。
+// 点は各王国の Whiteout Stats の SvS 記録（data/svs.json の history と opp.history）。
+function prepCompare(svs, opp, KIDN, oppKid) {
+  const done = list => (list || []).filter(r => !r.pending && r.prep_score != null);
+  const ours = done(svs?.history), theirs = done(opp?.history);
+  if (!ours.length && !theirs.length) return `<h2>準備の強さ比べ</h2><div class="note">準備の点の記録がそろうと、ここに出ます。</div>`;
+  const lastO = ours[0], lastT = theirs[0];
+  const dayO = ours.find(r => r.days?.some(x => x.state_score != null)), dayT = theirs.find(r => r.days?.some(x => x.state_score != null));
+  const dv = (r, i) => { const x = r?.days?.find(y => Number(y.day) === i + 1); return x?.state_score ?? null; };
+  const avgOf = (list, n) => { const a = list.slice(0, n); return a.length ? a.reduce((t, r) => t + Number(r.prep_score), 0) / a.length : null; };
+  const n = Math.min(3, Math.max(ours.length, theirs.length));
+  const winRate = list => { const a = list.filter(r => r.prep === "won" || r.prep === "lost"); return a.length ? a.filter(r => r.prep === "won").length / a.length * 100 : null; };
+  const wl = list => { const a = list.filter(r => r.prep === "won" || r.prep === "lost"); return `${a.filter(r => r.prep === "won").length}勝${a.filter(r => r.prep === "lost").length}敗`; };
+  const res = r => r?.prep === "won" ? "勝ち" : r?.prep === "lost" ? "負け" : "";
+  const who = (r, k) => r ? `${md(svsDate(r)).text}・対 #${esc(r.opponent ?? "?")} ${res(r)}${r.opponent == k ? "（この2つの王国の対戦）" : ""}` : "記録なし";
+  // ひとことまとめ
+  let say = "";
+  if (lastO && lastT) {
+    const a = Number(lastO.prep_score), b = Number(lastT.prep_score), r = a >= b ? a / b : b / a;
+    say = r < 1.1 ? "前回の準備の点は、ほぼ同じくらいです。" : `前回の準備の点は、${a > b ? "3476" : "相手"}が <b>${r.toFixed(1)}倍</b>。`;
+    if (dayO && dayT) {
+      const ratios = SVS_DAYS.map((_, i) => { const x = Number(dv(dayO, i)), y = Number(dv(dayT, i)); return x && y ? { i, r: y / x } : null; }).filter(Boolean);
+      if (ratios.length) {
+        const hard = ratios.reduce((m, x) => x.r > m.r ? x : m), easy = ratios.reduce((m, x) => x.r < m.r ? x : m);
+        const nm = x => `${WDJ[x.i]}（${SVS_DAYS[x.i].name}）`;
+        if (hard.r > 1.05) say += ` 相手がいちばん強いのは <b>${nm(hard)}</b>（3476 の ${hard.r.toFixed(1)}倍）。`;
+        if (easy.i !== hard.i) say += easy.r < 1 ? ` 3476 が勝っていたのは <b>${nm(easy)}</b>。` : ` 差がいちばん小さいのは <b>${nm(easy)}</b>（${easy.r.toFixed(1)}倍）で、ここが勝ちを狙える日です。`;
+      }
+    }
+  }
+  const sameRound = lastO && lastT && lastO.season === lastT.season && lastO.opponent == oppKid && lastT.opponent == KIDN;
+  // シーズンごとの並び
+  const seasons = [...new Set([...ours, ...theirs].map(r => r.season).filter(x => x != null))].sort((a, b) => b - a).slice(0, 6);
+  const cell = r => r ? `<span class="num">${jp(r.prep_score)}</span>${res(r) ? ` <span class="pw ${r.prep === "won" ? "ok" : "ng"}">${res(r)}</span>` : ""}` : `<span class="dim">–</span>`;
+  return `<h2>準備の強さ比べ <small>それぞれの前回の準備の点で比べます</small></h2>
+    ${say ? `<p class="psay card">${say}</p>` : ""}
+    ${sameRound ? `<div class="note">前回は、この2つの王国どうしの対戦でした。下の数字は同じ回の点です。</div>` : ""}
+    <div class="cmphead"><span></span><b class="num">#${KIDN}</b><span></span><b class="num">#${esc(oppKid)}</b><span></span></div>
+    <ul class="cmplist">
+      ${cmpRow("前回の準備の合計", "", lastO?.prep_score, lastT?.prep_score)}
+      ${cmpRow("準備の点の平均", `最近${n}回`, avgOf(ours, n), avgOf(theirs, n))}
+      ${cmpRow("準備の勝ち", `記録のある回で ${wl(ours)} : ${wl(theirs)}`, winRate(ours), winRate(theirs), v => `${Math.round(v)}%`)}
+    </ul>
+    <p class="dim">前回の準備 — 3476：${who(lastO, oppKid)}／相手：${who(lastT, KIDN)}</p>
+    ${dayO && dayT ? `<h3 class="ph3">日ごとの比べ <small>どの日が強いか</small></h3>
+      <ul class="cmplist sm">${SVS_DAYS.map((x, i) => cmpRow(`${WDJ[i]} ${x.name}`, "", dv(dayO, i), dv(dayT, i))).join("")}</ul>
+      ${dayO !== lastO || dayT !== lastT ? `<p class="dim">日ごとの点は、記録が残っている回（3476 ${md(svsDate(dayO)).text}・相手 ${md(svsDate(dayT)).text}）のものです。</p>` : ""}` : ""}
+    ${seasons.length > 1 ? `<h3 class="ph3">最近の準備の点 <small>同じシーズンで並べています（相手はそれぞれちがう王国）</small></h3>
+      <div class="tablewrap"><table class="ptab"><thead><tr><th>シーズン</th><th class="r">#${KIDN}</th><th class="r">#${esc(oppKid)}</th></tr></thead><tbody>
+      ${seasons.map(se => { const a = ours.find(r => r.season === se), b = theirs.find(r => r.season === se), d = a || b;
+        return `<tr><td>${esc(se)}<small class="dim"> ${md(svsDate(d)).text}</small></td><td class="r">${cell(a)}</td><td class="r">${cell(b)}</td></tr>`; }).join("")}
+      </tbody></table></div>` : ""}
+    <p class="dim">準備の点は、相手の強さや、その回の参加の多さでも変わります。いちばん新しい回ほど、いまの力に近い数字です。</p>`;
 }
 
 // ---------- 箱主の比較（地底探検の上位15人どうし。2026-12-27） ----------
