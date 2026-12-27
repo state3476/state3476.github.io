@@ -269,6 +269,7 @@ async function updateSvs(frosty) {
       state: pick(body.state ?? body, STATE_FIELDS),
       alliances: rowsOf(bd, "alliance_power").slice(0, 10),
       power: rowsOf(bd, "personal_power").slice(0, 50).map((r) => r.score ?? null),
+      power_uid: rowsOf(bd, "personal_power").slice(0, 50).map((r) => r.uid ?? null), // 乗り手の比較で箱主を除くため（2026-12-27）
       labyrinth: rowsOf(bd, "labyrinth").slice(0, 50).map((r) => r.score ?? null),
       history: rows.slice(0, 10).map((r) => ({ ...pick(r, SVS_ROW), opponent: r.opponent?.kid ?? r.opponent ?? null, days: svsDays(r.prep_days) })),
       totals: pick(h, ["prep_won", "prep_lost", "castle_won", "castle_lost", "castle_held"]),

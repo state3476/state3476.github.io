@@ -781,21 +781,28 @@
   .ptab td small { font-size: 12px; }
   .pw { display: inline-block; font-size: 12px; font-weight: 800; padding: 0 8px; border-radius: 999px; margin-left: 4px; }
   .pw.ok { background: var(--mint-soft); color: var(--mint-ink); } .pw.ng { background: #FBE7E4; color: var(--down); }
-  /* 箱主の比較（2026-12-27） */
-  .tsum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 16px; margin-bottom: 12px; }
-  .tsum small { display: block; font-size: 12px; color: var(--muted); } .tsum b { font-size: 20px; }
-  .thead { display: grid; grid-template-columns: 1fr 44px 1fr; gap: 8px; font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 4px; } .thead b { color: var(--ink); }
-  .tcmp { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-  .tcmp li { display: grid; grid-template-columns: 1fr 44px 1fr; gap: 8px; align-items: center; }
-  .tr { text-align: center; font-weight: 800; color: var(--muted); }
-  .tc { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; min-width: 0; }
-  .tc .tn { grid-column: 1 / -1; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tc .tn small { margin-left: 4px; font-weight: 400; color: var(--muted); }
-  .tc .tb { height: 8px; border-radius: 999px; background: var(--sunk); overflow: hidden; } .tc .tb i { display: block; height: 100%; background: #9AA6BE; }
-  .tc.us .tb { transform: scaleX(-1); }
-  .tc b { font-size: 14px; }
-  .tc.win { border-color: transparent; } .tc.us.win { background: #E7F0FF; } .tc.them.win { background: #FDEDE6; }
-  .tc.us.win .tb i { background: #4C7FE0; } .tc.them.win .tb i { background: #E8784A; }
-  @media (max-width: 560px) { .tcmp li, .thead { grid-template-columns: 1fr 28px 1fr; gap: 4px; } .tc { padding: 8px; } .tc b { font-size: 13px; } .tsum { grid-template-columns: 1fr 1fr; } .tsum > div:last-child { grid-column: 1 / -1; } }
+  /* 王城戦の比べ（2026-12-27） */
+  .svsum { padding: 16px; margin-bottom: 24px; }
+  main .svsum h2 { font-size: 16px; margin: 0 0 8px; } main .svsum h2::before { content: none; display: none; }
+  .svr { display: grid; grid-template-columns: 1fr auto 16px; gap: 8px 12px; align-items: center; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--sunk); border: 0; border-radius: 12px; padding: 12px 16px; margin-top: 8px; cursor: pointer; }
+  .svr .svl b { display: block; font-size: 15px; } .svr .svl small { font-size: 12px; color: var(--muted); }
+  .svr .svv { font-weight: 800; font-size: 15px; text-align: right; } .svr .svv small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .svr .svl { min-width: 6em; }
+  .svr.us { background: #E7F0FF; } .svr.us .svv { color: #2F5FC4; }
+  .svr.them { background: #FDEDE6; } .svr.them .svv { color: #B4502A; }
+  .svr .svgo { color: var(--muted); font-size: 20px; }
+  .svtabs { position: sticky; top: 0; z-index: 5; background: var(--bg, #F3F4FB); padding: 8px 0; margin-bottom: 12px; }
+  .svline { margin: 8px 0 12px; font-size: 14px; } .svline .us { color: #2F5FC4; } .svline .them { color: #B4502A; }
+  .bhead { display: grid; grid-template-columns: 1fr 32px 1fr; gap: 8px; font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 4px; } .bhead b { color: var(--ink); }
+  .bcmp { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; }
+  .bcmp li { display: grid; grid-template-columns: 1fr 32px 1fr; gap: 8px; align-items: center; }
+  .br { text-align: center; font-weight: 800; color: var(--muted); font-size: 13px; }
+  .bc { display: flex; align-items: center; gap: 8px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px; min-height: 36px; }
+  .bc .bn { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .bc .bn small { margin-left: 4px; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .bc b { font-size: 14px; white-space: nowrap; }
+  .bc.us.win { background: #E7F0FF; border-color: transparent; } .bc.us.win b { color: #2F5FC4; }
+  .bc.them.win { background: #FDEDE6; border-color: transparent; } .bc.them.win b { color: #B4502A; }
+  @media (max-width: 560px) { .bcmp li, .bhead { grid-template-columns: 1fr 24px 1fr; gap: 4px; } .bc { flex-direction: column; align-items: stretch; gap: 0; padding: 4px 8px; } .bc .bn { font-size: 12px; } .bc b { font-size: 13px; text-align: right; } .svr { padding: 12px; } .svr .svv { font-size: 14px; } }
 </style>
 </head>
 <body>
@@ -2234,22 +2241,6 @@ function svsRanksBind(svs) {
 
 // ---------- 戦う：SvS 対戦（相手との比較、2026-12-22） ----------
 // 相手の王国のデータは data/svs.json の opp（fetch.mjs が無料キーで取る）。相手は content/svs.json の手入力でも決められる。
-const CMP_ROWS = [
-  ["power", "王国の総戦力", "王国全体"],
-  ["player_count", "人数", "王国全体"],
-  ["active_30d", "30日で動いている人", "伸びた人"],
-  ["active_7d", "7日で動いている人", "伸びた人"],
-  ["power_gain_7d", "7日の戦力の増え", "王国全体"],
-  ["gov_power", "領主の戦力", "上位100人の合計"],
-  ["troop_power", "兵士の戦力", "上位100人の合計"],
-  ["kills", "撃破数", "上位100人の合計"],
-  ["hero_total", "英雄（装備こみ）", "上位100人の合計"],
-  ["chief_gear_power", "領主装備", "上位100人の合計"],
-  ["chief_charm_power", "領主宝石", "上位100人の合計"],
-  ["pet_power", "ペット", "上位100人の合計"],
-  ["research_power", "研究", "上位100人の合計"],
-  ["labyrinth", "地底探検", "上位100人の合計"],
-];
 function cmpRow(label, sub, a, b, fmt = jp) {
   if (a == null || b == null || isNaN(a) || isNaN(b)) return "";
   a = Number(a); b = Number(b);
@@ -2276,7 +2267,7 @@ async function viewSvs() {
   const match = plan?.match ? `${md(plan.match.start).text}（${md(plan.match.start).wd}）〜${md(plan.match.end || plan.match.start).text}（${md(plan.match.end || plan.match.start).wd}）` : "準備期間の前の週末";
   let html = `
     <h1>SvS 対戦</h1>
-    <p class="lead">相手の王国との比べっこです。準備の点は日ごとに、戦力はいまの数字で比べます。</p>`;
+    <p class="lead">相手の王国との比べっこです。王城戦の主役になる箱主と乗り手、それに準備の点を比べます。</p>`;
   html += oppKid
     ? `<div class="vshead card"><div class="side us"><small>わたしたち</small><b class="num">#${KIDN}</b></div><i>VS</i><div class="side"><small>相手</small><b class="num">#${esc(oppKid)}</b></div></div>`
     : `<div class="note"><b>対戦相手はまだ決まっていません。</b>組み合わせは ${esc(match)}。決まったら、ここに相手との比較が出ます。</div>`;
@@ -2285,49 +2276,24 @@ async function viewSvs() {
   else if (oppKid) html += `<div class="note">準備期間（${plan ? `${md(plan.prep.start).text} 9:00 から` : "月曜 9:00 から"}）が始まると、日ごとの準備の点がここに出ます。</div>`;
   // 戦力の比較
   if (oppKid && opp?.kid === Number(oppKid)) {
-    const us = d?.state || {}, them = opp.state || {};
-    const rows = CMP_ROWS.map(([k, l, s]) => cmpRow(l, s, us[k], them[k], k === "player_count" || k.startsWith("active") ? int : jp)).join("");
-    const ourTop = boardRows(d?.boards, "personal_power").map(r => r.score), ourLab = boardRows(d?.boards, "labyrinth").map(r => r.score);
-    const pos = [1, 5, 10, 20, 50];
-    const topRows = (a, b, f) => pos.filter(n => a[n - 1] != null && b[n - 1] != null).map(n => cmpRow(`${n}位の人`, "", a[n - 1], b[n - 1], f)).join("");
-    html += `<h2>戦力の比較 <small>Whiteout Stats の ${esc(ago(opp.at))} の数字</small></h2>
-      <div class="cmphead"><span></span><b class="num">#${KIDN}</b><span></span><b class="num">#${esc(oppKid)}</b><span></span></div>
-      ${rows ? `<ul class="cmplist">${rows}</ul>` : `<div class="note">数字がそろうと出ます。</div>`}
-      <h2>トップ層の厚み <small>個人の戦力・地底探検の順位ごと</small></h2>
-      <div class="grid2"><section class="card gcol"><h3>個人の戦力</h3><ul class="cmplist sm">${topRows(ourTop, opp.power || [], jp) || `<li class="dim">数字がそろうと出ます。</li>`}</ul></section>
-      <section class="card gcol"><h3>地底探検</h3><ul class="cmplist sm">${topRows(ourLab, opp.labyrinth || [], int) || `<li class="dim">数字がそろうと出ます。</li>`}</ul></section></div>
-      <div id="topcmp"></div>
-      <h2>上位の同盟</h2>
-      <div class="grid2">${[["#" + KIDN, boardRows(d?.boards, "alliance_power")], ["#" + oppKid, opp.alliances || []]].map(([t, list]) => `<section class="card gcol"><h3>${esc(t)}</h3>
-        <ol class="gtop">${list.slice(0, 5).map((a, i) => `<li><span class="gn">${i + 1}</span><span class="gw"><b>[${esc(a.abbr)}]</b> ${esc(a.name || "")}${a.member_count ? `<small>${int(a.member_count)}人</small>` : ""}</span><span class="gd num" style="color:var(--ink)">${jp(a.score)}</span></li>`).join("")}</ol></section>`).join("")}</div>`;
-    // 相手のこれまで
-    const past = (opp.history || []).filter(r => !r.pending);
-    const last = past.find(r => r.days?.length);
-    html += prepCompare(svs, opp, KIDN, oppKid);
-    html += `<h2>相手のこれまでの SvS</h2>
-      ${opp.totals?.prep_won != null ? `<p class="dim">記録のある回で 準備 ${int(opp.totals.prep_won)}勝 ${int(opp.totals.prep_lost)}敗・王城 勝ち ${int(opp.totals.castle_won)}／負け ${int(opp.totals.castle_lost)}／守った ${int(opp.totals.castle_held)}</p>` : ""}
-      ${last ? `<section class="card svsc"><div class="hd"><h2>相手の前回の準備（日ごと）</h2><span class="dim">${md(svsDate(last)).text}・対 #${esc(last.opponent)}</span></div>
-        <div class="tablewrap"><table><thead><tr><th>日</th><th class="r">#${esc(oppKid)}</th><th class="r">#${esc(last.opponent)}</th></tr></thead><tbody>
-        ${last.days.map(x => `<tr><td>${WDJ[Number(x.day) - 1] ?? esc(x.name)}・${esc(SVS_DAYS[Number(x.day) - 1]?.name || "")}</td><td class="r num">${jp(x.state_score)}</td><td class="r num">${jp(x.opponent_score)}</td></tr>`).join("")}
-        </tbody></table></div><p class="dim">日ごとの点が大きい日が、相手の得意な日です。</p></section>` : ""}
-      ${svsHistList(past.slice(0, 6), KIDN)}`;
+    html += `<div id="svsum"></div><div class="seg svtabs" id="svt" role="tablist"></div><div id="svpane"></div>`;
   } else if (oppKid) {
     html += `<div class="note">相手の王国 #${esc(oppKid)} のデータは、次のデータ取得（1日3回）で入ります。</div>`;
   }
   // わたしたちの前回
-  if (sc.prev) html += svsScoreHtml(sc.prev, "3476 の前回の準備", `${md(svsDate(sc.prev)).text}・対 #${esc(sc.prev.opponent ?? "?")}`, null);
-  html += `<p class="dim">準備の点と SvS の記録は Whiteout Stats（10分ごとに更新）、戦力の数字は Whiteout Stats の王国の集計（上位100人の合計を含む）です。最新の点はゲーム内で確かめてください。準備で点を取るコツは <a href="#/prep">SvS の準備</a> へ。</p>`;
+  if (sc.prev && !(oppKid && opp?.kid === Number(oppKid))) html += svsScoreHtml(sc.prev, "3476 の前回の準備", `${md(svsDate(sc.prev)).text}・対 #${esc(sc.prev.opponent ?? "?")}`, null);
+  html += `<p class="dim">準備の点と SvS の記録は Whiteout Stats（10分ごとに更新）、戦力と地底探検は Whiteout Stats のランキングです。最新の点はゲーム内で確かめてください。準備で点を取るコツは <a href="#/prep">SvS の準備</a> へ。</p>`;
   app.innerHTML = html;
-  if (oppKid && opp?.kid === Number(oppKid)) topCompare(app.querySelector("#topcmp"), d, opp, KIDN, oppKid);
+  if (oppKid && opp?.kid === Number(oppKid)) svsCompare(app, d, svs, opp, KIDN, oppKid);
 }
 
 // ---------- 準備の強さ比べ（2026-12-27） ----------
 // それぞれの「前回の準備」（相手はちがう王国と戦った回）の点で、準備の力を比べる。
 // 点は各王国の Whiteout Stats の SvS 記録（data/svs.json の history と opp.history）。
-function prepCompare(svs, opp, KIDN, oppKid) {
+function prepCompare(svs, opp, KIDN, oppKid, inTab) {
   const done = list => (list || []).filter(r => !r.pending && r.prep_score != null);
   const ours = done(svs?.history), theirs = done(opp?.history);
-  if (!ours.length && !theirs.length) return `<h2>準備の強さ比べ</h2><div class="note">準備の点の記録がそろうと、ここに出ます。</div>`;
+  if (!ours.length && !theirs.length) return `<div class="note">準備の点の記録がそろうと、ここに出ます。</div>`;
   const lastO = ours[0], lastT = theirs[0];
   const dayO = ours.find(r => r.days?.some(x => x.state_score != null)), dayT = theirs.find(r => r.days?.some(x => x.state_score != null));
   const dv = (r, i) => { const x = r?.days?.find(y => Number(y.day) === i + 1); return x?.state_score ?? null; };
@@ -2356,7 +2322,7 @@ function prepCompare(svs, opp, KIDN, oppKid) {
   // シーズンごとの並び
   const seasons = [...new Set([...ours, ...theirs].map(r => r.season).filter(x => x != null))].sort((a, b) => b - a).slice(0, 6);
   const cell = r => r ? `<span class="num">${jp(r.prep_score)}</span>${res(r) ? ` <span class="pw ${r.prep === "won" ? "ok" : "ng"}">${res(r)}</span>` : ""}` : `<span class="dim">–</span>`;
-  return `<h2>準備の強さ比べ <small>それぞれの前回の準備の点で比べます</small></h2>
+  return `${inTab ? "" : `<h2>準備の強さ比べ <small>それぞれの前回の準備の点で比べます</small></h2>`}
     ${say ? `<p class="psay card">${say}</p>` : ""}
     ${sameRound ? `<div class="note">前回は、この2つの王国どうしの対戦でした。下の数字は同じ回の点です。</div>` : ""}
     <div class="cmphead"><span></span><b class="num">#${KIDN}</b><span></span><b class="num">#${esc(oppKid)}</b><span></span></div>
@@ -2377,48 +2343,89 @@ function prepCompare(svs, opp, KIDN, oppKid) {
     <p class="dim">準備の点は、相手の強さや、その回の参加の多さでも変わります。いちばん新しい回ほど、いまの力に近い数字です。</p>`;
 }
 
-// ---------- 箱主の比較（地底探検の上位15人どうし。2026-12-27） ----------
-// 箱主（集結を出す人）になるのは、せいぜい上位10〜15人なので、そこまでを1対1で比べる。
-async function topCompare(box, d, opp, KIDN, oppKid) {
-  const N = 15;
+// 王城戦の比べ（2026-12-27 作り直し）。上に「ひと目で」のまとめ、下はタブで1つずつ見る。
+// 箱主＝地底探検の上位15人、乗り手＝箱主以外で戦力の高い35人。差が5%未満は「互角」（cmpRow の「ほぼ同じ」と同じ線）。
+const SV_TIE = 1.05;
+const svJudge = (a, b) => a == null || b == null ? null : (a >= b ? a / Math.max(b, 1e-9) : b / Math.max(a, 1e-9)) < SV_TIE ? 0 : a > b ? 1 : -1;
+async function svsCompare(root, d, svs, opp, KIDN, oppKid) {
+  const N = 15, R = 35;
+  // --- 箱主 ---
   const ours = boardRows(d?.boards, "labyrinth").slice(0, N).map((r, i) => ({ rank: r.rank ?? i + 1, uid: r.uid, name: r.nick_name, abbr: r.alliance_abbr, lab: r.score }));
   const theirs = (opp.top?.kid === opp.kid ? opp.top.rows : []).slice(0, N);
-  if (!theirs.length) { box.innerHTML = `<h2>箱主の比較 <small>地底探検の上位${N}人</small></h2><div class="note">相手の上位${N}人のデータは、次のデータ取得で入ります（1日1回）。</div>`; return; }
   const det = new Map((await Promise.all([...ours, ...theirs].filter(r => r.uid).map(async r => [String(r.uid), await load(`data/players/${encodeURIComponent(r.uid)}.json`)]))).filter(([, v]) => v));
   const D = r => det.get(String(r.uid));
-  const troopV = r => { const t = D(r)?.troops || []; if (!t.length) return null; return Math.max(...t.map(x => (Number(x.tier) || 0) * 10 + (Number(x.fire_crystal_level) || 0))); };
+  const troopV = r => { const t = D(r)?.troops || []; return t.length ? Math.max(...t.map(x => (Number(x.tier) || 0) * 10 + (Number(x.fire_crystal_level) || 0))) : null; };
   const troopL = v => v == null ? "–" : `T${Math.floor(v / 10)}${v % 10 ? ` FC${v % 10}` : ""}`;
   const RANKV = [[/red/i, 50], [/gold|orange|yellow/i, 40], [/purple|violet/i, 30], [/blue/i, 20], [/green/i, 10]];
   const gearV = r => { const it = D(r)?.chief_gear?.items; if (!it?.length) return null; return it.reduce((s, x) => { const t = String(x.tier || ""); return s + ((RANKV.find(([re]) => re.test(t)) || [, 0])[1]) + (Number((t.match(/T(\d+)/i) || [])[1]) || 0) * 2 + (Number(x.star) || 0); }, 0); };
-  const gearL = r => { const it = D(r)?.chief_gear?.items; if (D(r)?.chief_gear?.hidden) return "非公開"; if (!it?.length) return "–"; const red = it.filter(x => /red/i.test(String(x.tier || ""))).length; return red ? `神話×${red}` : `${chiefGearJa(it[0]).rank.split(" ")[0]}ほか`; };
+  const gearL = r => { if (D(r)?.chief_gear?.hidden) return "非公開"; const it = D(r)?.chief_gear?.items; if (!it?.length) return "–"; const red = it.filter(x => /red/i.test(String(x.tier || ""))).length; return red ? `神話×${red}` : `${chiefGearJa(it[0]).rank.split(" ")[0]}ほか`; };
   const M = {
-    lab: { l: "地底探検", v: r => r.lab ?? D(r)?.ranks?.labyrinth ?? null, f: v => int(v) },
+    lab: { l: "地底探検", v: r => r.lab ?? null, f: v => int(v) },
     power: { l: "戦力", v: r => D(r)?.base?.power ?? r.power ?? null, f: v => jp(v) },
-    troop: { l: "兵士（最高Tier・火晶）", v: troopV, f: troopL },
+    troop: { l: "兵士", v: troopV, f: troopL },
     gear: { l: "領主装備", v: gearV, f: (v, r) => gearL(r) },
   };
-  let mk = "lab";
-  const sum = (list, n) => list.slice(0, n).reduce((s, r) => s + (Number(M.lab.v(r)) || 0), 0);
-  const draw = () => {
-    const m = M[mk];
-    const vals = [...ours, ...theirs].map(m.v).filter(v => v != null), mx = Math.max(1, ...vals), mn = mk === "lab" || mk === "power" ? 0 : Math.min(...vals) * .9;
-    const pct = v => v == null ? 0 : Math.max(4, (v - mn) / Math.max(1, mx - mn) * 100);
-    const side = (r, win, cls) => !r ? `<div class="tc ${cls}"><span class="dim">–</span></div>` : `<div class="tc ${cls} ${win ? "win" : ""}">
-        <div class="tn">${D(r) ? `<a class="plink" href="#/player/${encodeURIComponent(r.uid)}">${esc(r.name)}</a>` : esc(r.name)}${r.abbr ? `<small>[${esc(r.abbr)}]</small>` : ""}</div>
-        <div class="tb"><i style="width:${pct(m.v(r))}%"></i></div><b class="num">${m.f(m.v(r), r)}</b></div>`;
-    let w = 0, l = 0;
-    const rows = Array.from({ length: N }, (_, i) => { const a = ours[i], b = theirs[i], va = a ? m.v(a) : null, vb = b ? m.v(b) : null;
-      const aw = va != null && vb != null && va > vb, bw = va != null && vb != null && vb > va; if (aw) w++; if (bw) l++;
-      return `<li>${side(a, aw, "us")}<span class="tr num">${i + 1}</span>${side(b, bw, "them")}</li>`; }).join("");
-    box.innerHTML = `<h2>箱主の比較 <small>地底探検の上位${N}人どうし。名前を押すと、その人のくわしい情報</small></h2>
-      <div class="seg" role="tablist" id="tcm">${Object.entries(M).map(([k2, x]) => `<button role="tab" data-m="${k2}" aria-selected="${k2 === mk}">${esc(x.l)}</button>`).join("")}</div>
-      <div class="tsum card"><div><small>#${KIDN} が上</small><b class="num">${w}人</b></div><div><small>相手が上</small><b class="num">${l}人</b></div>
-        <div><small>上位10人の地底探検の合計</small><b class="num">${int(sum(ours, 10))} : ${int(sum(theirs, 10))}</b></div></div>
-      <div class="thead"><b class="num">#${KIDN}</b><span>順位</span><b class="num">#${esc(oppKid)}</b></div>
-      <ol class="tcmp">${rows}</ol>
-      <p class="dim">同じ順位どうしを比べ、上の人に色を付けています。兵士は、盾・槍・弓でいちばん高い Tier と火晶のレベル。領主装備は、ランク・Tier・星をまとめた目安です。相手の数字は ${esc(ago(opp.top.at))} の取得（Whiteout Stats・1日1回）。</p>`;
-    box.querySelectorAll("#tcm button").forEach(b => b.onclick = () => { mk = b.dataset.m; draw(); });
+  const tally = m => { let w = 0, t = 0, l = 0; for (let i = 0; i < N; i++) { const j = ours[i] && theirs[i] ? svJudge(m.v(ours[i]), m.v(theirs[i])) : null; if (j === 1) w++; else if (j === 0) t++; else if (j === -1) l++; } return { w, t, l }; };
+  // --- 乗り手 ---
+  const boxO = new Set(ours.map(r => String(r.uid))), boxT = new Set(theirs.map(r => String(r.uid)));
+  const rideO = boardRows(d?.boards, "personal_power").filter(r => !boxO.has(String(r.uid))).slice(0, R).map(r => Number(r.score) || 0);
+  const pu = opp.power_uid || [], rideT = (opp.power || []).filter((v, i) => pu.length ? !boxT.has(String(pu[i])) : i >= N).slice(0, R).map(v => Number(v) || 0);
+  const k = Math.min(rideO.length, rideT.length), tot = a => a.slice(0, k).reduce((t, v) => t + v, 0);
+  // --- 準備 ---
+  const done = list => (list || []).filter(r => !r.pending && r.prep_score != null);
+  const pO = done(svs?.history)[0], pT = done(opp.history)[0];
+  // --- ひと目で ---
+  const ratioTxt = (a, b) => { const j = svJudge(a, b); if (j == null) return null; if (j === 0) return { j, t: "互角" }; const r = a > b ? a / b : b / a; return { j, t: `${j > 0 ? "3476" : "相手"}が ${r.toFixed(1)}倍` }; };
+  const tb = tally(M.lab), rd = k >= 10 ? ratioTxt(tot(rideO), tot(rideT)) : null, pr = pO && pT ? ratioTxt(Number(pO.prep_score), Number(pT.prep_score)) : null;
+  const tone = j => j > 0 ? "us" : j < 0 ? "them" : "even";
+  const boxJ = tb.w > tb.l ? 1 : tb.w < tb.l ? -1 : 0;
+  const sumRows = [
+    ["box", "箱主", `地底探検の上位${N}人`, theirs.length ? { j: boxJ, t: `${tb.w}人 : ${tb.l}人`, s: `3476 が上 : 相手が上（互角 ${tb.t}人）` } : null],
+    ["ride", "乗り手", `箱主以外の戦力上位${k || R}人`, rd],
+    ["prep", "準備", "それぞれの前回の準備の点", pr],
+  ];
+  root.querySelector("#svsum").innerHTML = `<section class="card svsum"><h2>ひと目で</h2>${sumRows.map(([key, l, s, v]) => `<button type="button" class="svr ${v ? tone(v.j) : ""}" data-go="${key}">
+      <span class="svl"><b>${l}</b><small>${esc(s)}</small></span><span class="svv">${v ? esc(v.t) : "データ待ち"}${v?.s ? `<small>${esc(v.s)}</small>` : ""}</span><span class="svgo" aria-hidden="true">›</span></button>`).join("")}</section>`;
+  // --- タブ ---
+  const TABS = [["box", "箱主"], ["ride", "乗り手"], ["prep", "準備"], ["rec", "相手の記録"]];
+  let tab = "box", mk = "lab";
+  const pane = root.querySelector("#svpane"), tabs = root.querySelector("#svt");
+  tabs.innerHTML = TABS.map(([key, l]) => `<button type="button" role="tab" data-t="${key}" aria-selected="${key === tab}">${l}</button>`).join("");
+  const boxHtml = () => {
+    if (!theirs.length) return `<div class="note">相手の上位${N}人のデータは、次のデータ取得で入ります（1日1回）。</div>`;
+    const m = M[mk], { w, t, l } = tally(m);
+    const side = (r, j, cls) => !r ? `<div class="bc ${cls}"><span class="dim">–</span></div>` : `<div class="bc ${cls} ${j === 1 ? "win" : ""}">
+        <span class="bn">${D(r) ? `<a class="plink" href="#/player/${encodeURIComponent(r.uid)}">${esc(r.name)}</a>` : esc(r.name)}${r.abbr ? `<small>[${esc(r.abbr)}]</small>` : ""}</span><b class="num">${m.f(m.v(r), r)}</b></div>`;
+    const rows = Array.from({ length: N }, (_, i) => { const a = ours[i], b = theirs[i], j = a && b ? svJudge(m.v(a), m.v(b)) : null;
+      return `<li>${side(a, j, "us")}<span class="br num">${i + 1}</span>${side(b, j == null ? null : -j, "them")}</li>`; }).join("");
+    return `<div class="seg" id="svm">${Object.entries(M).map(([k2, x]) => `<button type="button" data-m="${k2}" aria-selected="${k2 === mk}">${esc(x.l)}</button>`).join("")}</div>
+      <p class="svline"><b class="us">3476 が上 ${w}人</b>・互角 ${t}人・<b class="them">相手が上 ${l}人</b></p>
+      <div class="bhead"><b class="num">#${KIDN}</b><span>位</span><b class="num">#${esc(oppKid)}</b></div>
+      <ol class="bcmp">${rows}</ol>
+      <p class="dim">同じ順位どうしで比べ、5%以上上回っている側に色を付けています。名前を押すと、その人のくわしい情報が開きます。兵士は盾・槍・弓でいちばん高い Tier と火晶、領主装備はランク・Tier・星をまとめた目安です。相手は ${esc(ago(opp.top.at))} の数字（1日1回）。</p>`;
   };
+  const rideHtml = () => {
+    const al = [["#" + KIDN, boardRows(d?.boards, "alliance_power")], ["#" + oppKid, opp.alliances || []]];
+    return `${k >= 10 ? `<div class="cmphead"><span></span><b class="num">#${KIDN}</b><span></span><b class="num">#${esc(oppKid)}</b><span></span></div>
+      <ul class="cmplist sm">${cmpRow("戦力の合計", `${k}人`, tot(rideO), tot(rideT))}${cmpRow("いちばん下の人", `${k}番目`, rideO[k - 1], rideT[k - 1])}</ul>
+      <p class="dim">箱主（地底探検の上位${N}人）を除いて、戦力の高い順に${k}人。集結に兵を出す人たちです。</p>` : `<div class="note">データがそろうと出ます。</div>`}
+      <h3 class="ph3">上位の同盟 <small>乗り手が多くいる同盟</small></h3>
+      <ol class="bcmp">${[0, 1, 2, 3, 4].map(i => { const a = al[0][1][i], b = al[1][1][i], j = a && b ? svJudge(Number(a.score), Number(b.score)) : null;
+        const c = (x, cls, jj) => x ? `<div class="bc ${cls} ${jj === 1 ? "win" : ""}"><span class="bn">[${esc(x.abbr)}] ${esc(x.name || "")}</span><b class="num">${jp(x.score)}</b></div>` : `<div class="bc ${cls}"><span class="dim">–</span></div>`;
+        return `<li>${c(a, "us", j)}<span class="br num">${i + 1}</span>${c(b, "them", j == null ? null : -j)}</li>`; }).join("")}</ol>`;
+  };
+  const recHtml = () => {
+    const past = (opp.history || []).filter(r => !r.pending);
+    return `${opp.totals?.prep_won != null ? `<p class="svline">記録のある回で 準備 ${int(opp.totals.prep_won)}勝${int(opp.totals.prep_lost)}敗・王城 勝ち ${int(opp.totals.castle_won)}／負け ${int(opp.totals.castle_lost)}／守った ${int(opp.totals.castle_held)}</p>` : ""}
+      ${svsHistList(past.slice(0, 6), KIDN)}`;
+  };
+  const draw = () => {
+    tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === tab));
+    pane.innerHTML = tab === "box" ? boxHtml() : tab === "ride" ? rideHtml() : tab === "prep" ? prepCompare(svs, opp, KIDN, oppKid, true) : recHtml();
+    pane.querySelectorAll("#svm button").forEach(b => b.onclick = () => { mk = b.dataset.m; draw(); });
+  };
+  tabs.querySelectorAll("button").forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
+  root.querySelectorAll(".svr").forEach(b => b.onclick = () => { tab = b.dataset.go; draw(); tabs.scrollIntoView({ behavior: "smooth", block: "start" }); });
   draw();
 }
 
