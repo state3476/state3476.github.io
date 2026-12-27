@@ -803,7 +803,40 @@
   .bc.us.win { background: #E7F0FF; border-color: transparent; } .bc.us.win b { color: #2F5FC4; }
   .bc.them.win { background: #FDEDE6; border-color: transparent; } .bc.them.win b { color: #B4502A; }
   @media (max-width: 560px) { .bcmp li, .bhead { grid-template-columns: 1fr 24px 1fr; gap: 4px; } .bc { flex-direction: column; align-items: stretch; gap: 0; padding: 4px 8px; } .bc .bn { font-size: 12px; } .bc b { font-size: 13px; text-align: right; } .svr { padding: 12px; } .svr .svv { font-size: 14px; } }
+  /* SvS の週のホーム（2026-12-27）。見た目の細かい調整はデザインのチャットで */
+  .svsweek { display: grid; gap: 8px; margin: 12px 0 32px; }
+  .swhead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; }
+  .swhead b { font-size: 18px; } .swhead .vsk { font-weight: 800; color: var(--muted); } .swhead .dim { font-size: 13px; }
+  .svsweek .card { padding: 12px 16px; margin: 0; }
+  .swl { display: flex; align-items: center; gap: 4px; margin: 0 0 4px; font-size: 13px; font-weight: 800; color: var(--muted); } .swl svg { width: 16px; height: 16px; }
+  .swt { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin-bottom: 8px; }
+  .swt .ti svg { width: 32px; height: 32px; } .swt small, .swleft small { display: block; font-size: 12px; color: var(--muted); }
+  main .swt h2 { margin: 0; font-size: 20px; } main .swt h2::before { content: none; display: none; }
+  .swleft { text-align: right; } .swleft b { font-size: 16px; }
+  .swpt { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  .swvs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 8px; } .swvs > div:last-child { text-align: right; }
+  .swvs small { display: block; font-size: 12px; color: var(--muted); font-weight: 700; } .swvs b { font-size: 24px; } .swvs .us b { color: var(--accent); }
+  .swvs i { font-style: normal; font-size: 12px; font-weight: 800; color: var(--muted); padding-bottom: 4px; }
+  .sw2 .share { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--line); margin: 8px 0; } .sw2 .share span { background: var(--accent); }
+  .swsub { margin: 0; font-size: 13px; color: var(--muted); }
+  .swev { margin: 0; font-size: 15px; font-weight: 700; }
+  .swbig { display: block; font-size: 44px; line-height: 1.1; }
+  .swrules { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+  .swtool { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-decoration: none; color: var(--ink); }
+  .swtool svg { width: 32px; height: 32px; } .swtool b { display: block; font-size: 16px; } .swtool small { font-size: 12px; color: var(--muted); } .swtool i { font-style: normal; font-size: 24px; color: var(--muted); }
+  .swact { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swgo { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 700; text-decoration: none; }
+  .chatcp { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--accent-soft, #E8ECFB); color: var(--accent); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .chatcp svg { width: 16px; height: 16px; }
+  .sday .chatcp { margin-top: 8px; }
+  .sday.focus { box-shadow: 0 0 0 3px var(--accent); scroll-margin-top: 16px; }
+  .svswitch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; }
+  .svswitch a { display: block; padding: 8px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: var(--ink); text-align: center; }
+  .svswitch a b { display: block; font-size: 15px; } .svswitch a small { font-size: 12px; color: var(--muted); }
+  .svswitch a[aria-current] { background: var(--accent); border-color: var(--accent); color: #FFFFFF; } .svswitch a[aria-current] small { color: #FFFFFF; }
+  details.explain { margin: 16px 0; }
 </style>
+<script src="gc.js" defer></script>
 </head>
 <body>
 <header class="band">
@@ -875,6 +908,8 @@
 <script>
 "use strict";
 const app = document.getElementById("app");
+// 試しに別の時刻で見る：URL に ?now=2026-12-29T10:00（日本時間）を付けると、その時刻として表示する（SvS の週の確認用）
+(() => { const q = new URLSearchParams(location.search).get("now"); if (!q) return; const t = Date.parse(/[zZ]$|[+-]\d\d:?\d\d$/.test(q) ? q : q + "+09:00"); if (isNaN(t)) return; const off = t - Date.now(), n = Date.now.bind(Date); Date.now = () => n() + off; })();
 
 // ---------- 読み込み ----------
 const cache = new Map();
@@ -2083,10 +2118,123 @@ function allianceGrowth(hist, days = 7) {
 const growFmt = (key, v) => key === "power" ? jp(v) : int(v);
 const tagHtml = t => t ? `<a class="tag" href="#/alliance/${encodeURIComponent(t)}">[${esc(t)}]</a>` : `<span class="dim">–</span>`;
 
+// ---------- SvS の週のホーム（2026-12-27） ----------
+// 準備（月 9:00〜土 19:00）と戦闘（土 19:00〜日 7:00）のあいだは、ホームのいちばん上を SvS 専用にする。
+// 日時は events.json の SvS の予定から（svsPlan）。終わると普段のホームに戻る。
+// 試しに見るときは URL に ?now=2026-12-29T10:00 のように付ける（その時刻として表示。いちばん下の <script> で Date.now をずらす）。
+function svsPhase(plan) {
+  if (!plan) return null;
+  const now = Date.now();
+  if (now >= plan.startAt.getTime() && now < plan.battleAt.getTime()) return "prep";
+  if (plan.fighting) return "war";
+  return null;
+}
+function svsCastleAt(plan) {
+  const m = (plan.battle?.time || "").match(/王城[^0-9]*(\d{1,2}):(\d{2})/);
+  return m ? jstAt(plan.battle?.start || addDays(plan.prep.start, 5), `${m[1].padStart(2, "0")}:${m[2]}`) : new Date(plan.battleAt.getTime() + 2 * 3600e3);
+}
+const svsEndAt = plan => new Date(plan.battleAt.getTime() + 12 * 3600e3);
+// 戦闘日の前の夜にやっておくこと（5日目の「今夜」）
+const SVS_EVE_WAR = { name: "戦闘日", eve: "兵の治療を終えておく。戦わない人はシールドを用意する" };
+const SVS_BATTLE_RULES = [ // content/svs.json の battle_rules が無いときの中身
+  "19:00 から、相手の王国へ移動・攻撃できる（王国をまたぐ移動は3回まで）",
+  "シールドのない都市は攻撃される。戦わない人はシールドを張る",
+  "攻撃に出るとシールドは外れる",
+  "同盟の建造物（同盟本部・旗）は攻撃できない",
+  "相手の王国と取り決め（NAP）を結んだときは、それに従う",
+];
+// チャット用の1行と、飛び先
+function svsChatLine(plan, i) {
+  const base = location.origin + location.pathname + "?c=chat";
+  if (i === -1) {
+    const d = plan.days[0];
+    return `【SvS ${todayJst() === plan.prep.start ? "今日" : "あした"}から】${md(plan.prep.start).text}（月）9:00 から準備。1日目は「${d.name}」（${d.use.slice(0, 3).join("・")}）。今夜のうちに：${d.eve} → ${base}#/prep/1`;
+  }
+  if (i === "war") {
+    const c = svsCastleAt(plan);
+    return `【SvS 戦闘日】${hm(plan.battleAt)}〜翌${hm(svsEndAt(plan))}、王城戦は ${hm(c)} から。戦わない人はシールドを → ${base}#/`;
+  }
+  const d = plan.days[i], nx = plan.days[i + 1] || SVS_EVE_WAR;
+  return `【SvS ${i + 1}日目】今日は「${d.name}」の日（${d.use.slice(0, 3).join("・")}）。今夜は${nx === SVS_EVE_WAR ? "あしたの戦闘日" : `「${nx.name}」`}の準備：${nx.eve} → ${base}#/prep/${i + 1}`;
+}
+function copyBtn(text, label = "チャット用にコピー") {
+  return `<button type="button" class="chatcp" data-c="${esc(text)}">${SVG('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>')}<span>${esc(label)}</span></button>`;
+}
+function bindChatCopy(root) {
+  root.querySelectorAll(".chatcp").forEach(b => b.onclick = async () => {
+    const t = b.dataset.c, sp = b.querySelector("span"), old = sp.textContent;
+    try { await navigator.clipboard.writeText(t); sp.textContent = "コピーしました"; window.gcEvent?.("chat-copy"); }
+    catch { prompt("この文をコピーしてください", t); }
+    setTimeout(() => { sp.textContent = old; }, 1600);
+  });
+}
+// 残り時間（秒まで）
+function hmsLeft(ms) {
+  if (ms <= 0) return "0:00:00";
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  return `${h}:${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+function tickCountdowns(root) {
+  const els = [...root.querySelectorAll("[data-to]")];
+  if (!els.length) return;
+  const f = () => {
+    if (!document.body.contains(els[0])) return clearInterval(iv);
+    els.forEach(e => { const ms = Number(e.dataset.to) - Date.now(); e.textContent = e.dataset.fmt === "hms" ? hmsLeft(ms) : leftText(ms); });
+  };
+  const iv = setInterval(f, 1000); f();
+}
+function svsWeekHtml(plan, ph, svs, man) {
+  const sc = svsNow(svs, plan), opp = sc.now?.opponent || svs?.opp?.kid || man?.opponent || null;
+  const head = (t, sub) => `<div class="swhead"><span class="kind svs">SvS</span><b>${t}</b>${opp ? `<span class="vsk">vs #${esc(opp)}</span>` : ""}<span class="dim">${sub}</span></div>`;
+  if (ph === "prep") {
+    const c = plan.cur || plan.days[plan.days.length - 1], nx = plan.days[c.i + 1] || SVS_EVE_WAR;
+    const us = sc.now?.us, them = sc.now?.them, has = us != null && them != null && us + them > 0;
+    const dt = (sc.now?.days || []).find(x => Number(x.day) === c.i + 1);
+    const at = svs?.live?.at || svs?.updated_at;
+    const diff = has ? us - them : 0;
+    return `${head(`準備 ${c.i + 1}日目`, `${md(c.date).text}（${c.wd}）`)}
+      <section class="sw1 card">
+        <div class="swt"><span class="ti">${SVG(c.icon)}</span><div><small>今日のテーマ</small><h2>${esc(c.name)}</h2></div>
+          <div class="swleft"><small>この日の終わりまで</small><b class="num" data-to="${c.to.getTime()}">${leftText(c.to - Date.now())}</b></div></div>
+        <p class="swl">使うもの</p>${usesHtml(c.use)}
+        <p class="swpt">${esc(c.pts)}</p>
+      </section>
+      <section class="sw2 card">
+        <p class="swl">いまの点数${at ? `<span class="dim">　${esc(ago(at))}</span>` : ""}</p>
+        ${has ? `<div class="swvs"><div class="us"><small>#3476</small><b class="num">${jp(us)}</b></div><i>${diff >= 0 ? "リード" : "追う"}</i><div><small>#${esc(opp ?? "相手")}</small><b class="num">${jp(them)}</b></div></div>
+          <div class="share"><span style="width:${us / (us + them) * 100}%"></span></div>
+          <p class="swsub">${dt && dt.state_score != null ? `今日 ${jp(dt.state_score)} 対 ${jp(dt.opponent_score)}・` : ""}準備の終わりまで <b class="num" data-to="${plan.battleAt.getTime()}">${leftText(plan.battleAt - Date.now())}</b></p>`
+          : `<p class="swsub">点数は Whiteout Stats に記録が出ると、ここに出ます。準備の終わりまで <b class="num" data-to="${plan.battleAt.getTime()}">${leftText(plan.battleAt - Date.now())}</b></p>`}
+      </section>
+      <section class="sw3 card">
+        <p class="swl">${SVG('<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>')}今夜やっておくこと<span class="dim">　あしたは${nx === SVS_EVE_WAR ? "戦闘日" : `「${esc(nx.name)}」`}</span></p>
+        <p class="swev">${esc(nx.eve)}</p>
+      </section>
+      <div class="swact">${copyBtn(svsChatLine(plan, c.i))}<a class="swgo" href="#/prep/${c.i + 1}">今日の内容をくわしく</a><a class="swgo" href="#/svs">相手との比べ</a></div>`;
+  }
+  // 戦闘
+  const castle = svsCastleAt(plan), end = svsEndAt(plan), now = Date.now(), on = now >= castle.getTime();
+  const rules = (man?.battle_rules?.length ? man.battle_rules : SVS_BATTLE_RULES).slice(0, 6);
+  // 王城戦は準備で負けた側の王国で（点が分かれば書く）
+  const fin = sc.now && sc.now.us != null && sc.now.them != null && sc.now.us !== sc.now.them ? (sc.now.us < sc.now.them ? "3476" : opp) : null;
+  return `${head("戦闘日", `${md(plan.battle?.start || addDays(plan.prep.start, 5)).text}（土）${hm(plan.battleAt)}〜翌${hm(end)}`)}
+    <section class="sw1 card war">
+      <p class="swl">${on ? "王城戦 開催中" : `王城戦（${hm(castle)}〜）まで`}</p>
+      <b class="swbig num" data-to="${on ? end.getTime() : castle.getTime()}" data-fmt="hms">${hmsLeft((on ? end : castle) - now)}</b>
+      <p class="swsub">${on ? `戦闘の終わり（翌${hm(end)}）まで` : `王城戦は、準備で負けた側の王国で${fin ? `（今回は <b>#${esc(fin)}</b>）` : ""}`}</p>
+    </section>
+    <section class="sw2 card">
+      <p class="swl">戦場でのルール</p>
+      <ul class="swrules">${rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+    </section>
+    <a class="sw3 swtool card" href="tools/rally/">${SVG('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')}<span><b>集結の着弾時刻</b><small>複数の集結を同時に着弾させる時刻をコピー</small></span><i aria-hidden="true">›</i></a>
+    <div class="swact">${copyBtn(svsChatLine(plan, "war"))}<a class="swgo" href="#/rules">王国のルール</a><a class="swgo" href="#/svs">相手との比べ</a></div>`;
+}
+
 // ---------- ホーム（今週） ----------
 const BIG = ["svs", "dragon", "castle", "fortress", "foundry", "canyon"];
 async function viewHome() {
-  const [ev, hist, mig, site, d, pj] = await Promise.all([load("content/events.json"), load("data/history.json"), load("data/migration.json"), load("content/site.json"), load("data/state.json"), load("data/president.json")]);
+  const [ev, hist, mig, site, d, pj, svs, man] = await Promise.all([load("content/events.json"), load("data/history.json"), load("data/migration.json"), load("content/site.json"), load("data/state.json"), load("data/president.json"), load("data/svs.json"), load("content/svs.json")]);
   const siteUps = (await load("content/updates.json"))?.items || [];
   const upLi = u => `<li><span class="ud num">${esc(md(u.date).text)}</span><div>${u.href ? `<a href="${esc(u.href)}"><b>${esc(u.title)}</b></a>` : `<b>${esc(u.title)}</b>`}${u.text ? `<p>${esc(u.text)}</p>` : ""}</div></li>`;
   const t = todayJst(), now = Date.now(), td = md(t);
@@ -2103,7 +2251,7 @@ async function viewHome() {
       <p class="lbl">${esc(label)}</p>
       <p class="cd num" data-to="${tgt.getTime()}">${plan.fighting ? "開催中" : leftText(tgt - now)}</p>
       <p class="sub">準備 ${md(plan.prep.start).text}（${md(plan.prep.start).wd}）9:00 〜 戦闘 ${md(plan.battle?.start || addDays(plan.prep.start, 5)).text}（土）${hm(plan.battleAt)}</p>
-      <a class="gob" href="#/prep">SvS の準備カレンダー</a></section>`;
+      <a class="gob" href="#/prep">SvS の準備カレンダー</a>${plan.before && dayDiff(t, plan.prep.start) <= 1 ? copyBtn(svsChatLine(plan, -1)) : ""}</section>`;
   } else if (big[0]) {
     const e = big[0], on = e.start <= t;
     const href = e.kind === "dragon" ? "dragon/" : e.kind === "svs" ? "#/prep" : "#/events";
@@ -2145,7 +2293,10 @@ async function viewHome() {
   const fresh7 = (mig?.newcomers || []).filter(p => p.first >= addDays(t, -7)).length;
   const s = d?.state || {};
 
-  app.innerHTML = `
+  const ph = svsPhase(plan);
+  document.body.dataset.svsweek = ph || "";
+  app.innerHTML = (ph ? `<div class="svsweek">${svsWeekHtml(plan, ph, svs, man)}</div>
+    ${presidentHtml(presidentOf(site, d, pj))}` : `
     <h1>今週の <span class="num">${esc(site?.kid ?? 3476)}</span></h1>
     <p class="lead">${td.text}（${td.wd}）。次の大きな予定と、今日やることをまとめています。</p>
     ${presidentHtml(presidentOf(site, d, pj))}
@@ -2155,7 +2306,7 @@ async function viewHome() {
       <section><h2>今日やること</h2>
         <ul class="todo">${todo.map(x => `<li class="${x.hot ? "hot" : ""}"><span class="ti">${SVG(x.ic)}</span><div><b>${esc(x.t)}</b>${x.p ? `<p>${x.p}</p>` : ""}${x.a ? `<a class="more-l" href="${x.a[0]}">${esc(x.a[1])} →</a>` : ""}</div></li>`).join("")}</ul>
       </section>
-    </div>
+    </div>`) + `
     <h2>今週伸びた人 <small>地底探検の点数${g ? `・${md(g.from).text}〜${md(g.to).text}` : ""}</small></h2>
     ${ups.length ? `<ol class="gtop">${ups.map((r, i) => `<li><span class="gn">${i + 1}</span><span class="gw"><b>${pName(r.uid, r.name)}</b> ${tagHtml(r.tag)}</span><span class="gd num">+${int(r.d)}</span></li>`).join("")}</ol>
       <p><a class="more-l" href="#/record">伸びた人・戦績をもっと見る →</a></p>` : `<div class="note">記録が2日分以上たまると出ます。</div>`}
@@ -2174,7 +2325,9 @@ async function viewHome() {
       <a href="officials/">${SVG('<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>')}執政官バフ</a>
       <a href="tools/rally/">${SVG('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')}集結の着弾時刻</a>
     </div>`;
-  const cd = app.querySelector(".cd[data-to]");
+  if (ph) tickCountdowns(app.querySelector(".svsweek"));
+  bindChatCopy(app);
+  const cd = ph ? null : app.querySelector(".cd[data-to]");
   if (cd) { const tick = () => { if (!document.body.contains(cd)) return clearInterval(iv); cd.textContent = leftText(Number(cd.dataset.to) - Date.now()); }; const iv = setInterval(tick, 30000); }
 }
 
@@ -2267,7 +2420,8 @@ async function viewSvs() {
   const match = plan?.match ? `${md(plan.match.start).text}（${md(plan.match.start).wd}）〜${md(plan.match.end || plan.match.start).text}（${md(plan.match.end || plan.match.start).wd}）` : "準備期間の前の週末";
   let html = `
     <h1>SvS 対戦</h1>
-    <p class="lead">相手の王国との比べっこです。王城戦の主役になる箱主と乗り手、それに準備の点を比べます。</p>`;
+    <p class="lead">相手の王国との比べっこです。王城戦の主役になる箱主と乗り手、それに準備の点を比べます。</p>
+    ${svsSwitch("svs")}`;
   html += oppKid
     ? `<div class="vshead card"><div class="side us"><small>わたしたち</small><b class="num">#${KIDN}</b></div><i>VS</i><div class="side"><small>相手</small><b class="num">#${esc(oppKid)}</b></div></div>`
     : `<div class="note"><b>対戦相手はまだ決まっていません。</b>組み合わせは ${esc(match)}。決まったら、ここに相手との比較が出ます。</div>`;
@@ -2430,7 +2584,7 @@ async function svsCompare(root, d, svs, opp, KIDN, oppKid) {
 }
 
 // ---------- 備える：SvS の準備カレンダー ----------
-async function viewPrep() {
+async function viewPrep(focus) {
   const [ev, svs] = await Promise.all([load("content/events.json"), load("data/svs.json")]);
   const plan = svsPlan(ev), now = Date.now(), sc = svsNow(svs, plan);
   let stock = {};
@@ -2449,17 +2603,19 @@ async function viewPrep() {
   app.innerHTML = `
     <h1>SvS の準備</h1>
     <p class="lead">準備の5日間は、日ごとに点になる行動が決まっています。使う日まで<b>ためておく</b>のがいちばんのコツです。</p>
+    ${svsSwitch("prep")}
     ${head}
     ${sc.now ? svsScoreHtml(sc.now, "準備の点数", svsRes(sc.now), svs.updated_at) + (sc.live ? svsRanksHtml(svs) : "") : ""}
     <div class="flowline" aria-hidden="true"><span class="st">ためる</span>${days.map(x => `<span class="${state(x)}">${x.wd}</span>`).join("")}<span class="bt">土 戦闘</span></div>
     <div class="svsdays">${days.map(x => `
-      <article class="card sday ${state(x)}">
+      <article class="card sday ${state(x)}${Number(focus) === x.i + 1 ? " focus" : ""}" id="day-${x.i + 1}">
         <div class="sh"><span class="ti">${SVG(x.icon)}</span><div><span class="dn">${x.i + 1}日目・${x.wd}曜${x.date ? `　<span class="num">${md(x.date).text}</span>` : ""}</span><h3>${esc(x.name)}</h3></div>${state(x) === "now" ? `<span class="live">今日</span>` : ""}</div>
         ${usesHtml(x.use)}
         <p class="pts">${esc(x.pts)}</p>
         <p class="tip">${esc(x.tip)}</p>
         <p class="eve"><b>前の日の夜に</b>${esc(x.eve)}</p>
         <p class="bf"><b>執政官バフの例</b>${esc(x.buff)}</p>
+        ${plan ? copyBtn(svsChatLine(plan, x.i)) : ""}
       </article>`).join("")}</div>
     <p class="dim">日の切り替わりは毎日 9:00（日本時間）。5日目は土曜の戦闘の前まで続きます（appmatch.jp）。執政官バフは「例」で、実際に使うものは執政官が決めます（<a href="officials/">執政官バフ</a>）。</p>
     ${!sc.now && sc.prev ? svsScoreHtml(sc.prev, "前回の SvS", `${md(svsDate(sc.prev)).text} ${svsRes(sc.prev)}`) + `<p class="dim">これまでの結果は<a href="#/record">戦績</a>にあります（Whiteout Stats）。</p>` + (svs?.ranks && (svs.ranks.season == null || svs.ranks.season === sc.prev.season) ? svsRanksHtml(svs, "前回の準備の点のランキング") : "") : ""}
@@ -2468,7 +2624,7 @@ async function viewPrep() {
     <div class="stock">${SVS_STOCK.map(([n, i], k) => `<label class="card"><input type="checkbox" data-k="${k}"${stock[k] ? " checked" : ""}><span><b>${esc(n)}</b><small>${SVS_DAYS[i].name}（${WDJ[i]}）に使う</small></span></label>`).join("")}</div>
     <div class="note"><b>いつからためる？</b>　準備が始まる2週間前くらいから、加速は SvS 以外で使わないのが目安です（buffget.com）。長い訓練は水曜のうちに始めておくと、木曜に終わって点になります（mone.gg）。</div>
 
-    <h2>点数の目安</h2>
+    <details class="srcbox explain"><summary>点数の目安と出典</summary>
     <div class="tablewrap card"><table><thead><tr><th>行動</th><th class="r">点</th><th>日</th></tr></thead><tbody>
       <tr><td>加速を1分使う</td><td class="r num">30</td><td>月・火・木・金</td></tr>
       <tr><td>火晶を1個使う</td><td class="r num">2,000</td><td>月・金</td></tr>
@@ -2478,7 +2634,7 @@ async function viewPrep() {
       <tr><td>兵を1人訓練（Lv10 ／ Lv11）</td><td class="r num">60 ／ 75</td><td>木</td></tr>
     </tbody></table></div>
     <p class="dim">点数は altema.jp・outof.games・buffget.com の表から。ゲームの更新で変わることがあるので、最後はゲーム内の表示で確かめてください。</p>
-    <details class="srcbox"><summary>出典</summary><ul>
+    <p class="dim"><b>出典</b></p><ul class="dim">
       <li>altema.jp「SvS(最強王国)とは｜準備フェーズのポイント獲得早見表」</li>
       <li>outof.games「State of Power (State vs State) in Whiteout Survival」</li>
       <li>bluestacks.com「wos svs guide」（日ごとのテーマ）</li>
@@ -2491,7 +2647,13 @@ async function viewPrep() {
     try { localStorage.setItem("svs-stock", JSON.stringify(stock)); } catch {}
   });
   svsRanksBind(svs);
+  bindChatCopy(app);
+  // チャットのリンク（#/prep/2 など）から来たら、その日のカードへ
+  const fc = focus && app.querySelector(`#day-${Number(focus)}`);
+  if (fc) setTimeout(() => fc.scrollIntoView({ block: "start" }), 60);
 }
+// SvS の2つのページ（準備・対戦）を行き来する切り替え
+const svsSwitch = cur => `<nav class="svswitch" aria-label="SvS のページ">${[["prep", "#/prep", "準備", "日ごとにやること"], ["svs", "#/svs", "対戦", "相手との比べ"]].map(([k, h, t, s]) => `<a href="${h}"${k === cur ? ' aria-current="page"' : ""}><b>${t}</b><small>${s}</small></a>`).join("")}</nav>`;
 
 // ---------- 王国：戦績・伸びた人 ----------
 const RESULT = { win: ["勝ち", "ok"], lose: ["負け", "ng"], draw: ["引き分け", ""], other: ["結果", ""] };
@@ -2655,7 +2817,7 @@ async function route() {
     else if (page === "tools") await viewTools();
     else if (page === "sitemap") await viewSitemap();
     else if (page === "power") await viewPower();
-    else if (page === "prep") await viewPrep();
+    else if (page === "prep") await viewPrep(parts[1]);
     else if (page === "svs") await viewSvs();
     else if (page === "map") await viewMap(query);
     else if (page === "heroes") await viewHeroes();
