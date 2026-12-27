@@ -512,6 +512,17 @@
   details.srcbox summary::-webkit-details-marker { display: none; }
   details.srcbox summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
   details.srcbox[open] summary::before { transform: rotate(45deg); }
+  /* 折りたたみ（2026-12-27）：枠の中に、閉じていても「ひらく」の札 */
+  details.srcbox, details.more-info { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 0; }
+  details.srcbox { border-top: 1px solid var(--line); }
+  details.srcbox > summary, details.more-info > summary { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 16px; list-style: none; cursor: pointer; font-family: var(--font-round); font-weight: 700; font-size: 14px; color: var(--ink); }
+  details.more-info > summary::-webkit-details-marker { display: none; }
+  details.srcbox > summary::before, details.more-info > summary::before { content: "i"; flex: none; width: 28px; height: 28px; border: 0; border-radius: 8px; transform: none; display: flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent); font: 800 14px/1 Georgia, serif; }
+  details.srcbox[open] > summary::before { transform: none; }
+  details.srcbox > summary::after, details.more-info > summary::after { content: "ひらく ⌄"; margin-left: auto; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 800; white-space: nowrap; }
+  details.srcbox[open] > summary::after, details.more-info[open] > summary::after { content: "とじる ⌃"; }
+  details.srcbox[open], details.more-info[open] { padding-bottom: 12px; }
+  details.srcbox[open] > :not(summary), details.more-info[open] > :not(summary) { margin-left: 16px; margin-right: 16px; }
   details.srcbox ul { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
   /* 戦績・伸びた人 */
   .rec { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -825,6 +836,57 @@
   .swtool { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-decoration: none; color: var(--ink); }
   .swtool svg { width: 32px; height: 32px; } .swtool b { display: block; font-size: 16px; } .swtool small { font-size: 12px; color: var(--muted); } .swtool i { font-style: normal; font-size: 24px; color: var(--muted); }
   .swact { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* SvS の週の見た目（2026-12-27）：週の進み／主役は青い帯（戦闘日は朱）／点数は ▲▼ と色／今夜は夜の色 */
+  .swstrip { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .swstrip li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+  .swstrip span { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: var(--surface); color: #A3A6C2; border: 1px solid var(--line); }
+  .swstrip svg { width: 14px; height: 14px; }
+  .swstrip small { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .swstrip .done span { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .swstrip .now span { background: linear-gradient(#5B6FD0, #4458B8); color: #fff; border: 0; box-shadow: 0 0 0 3px rgba(91,111,208,.2); }
+  .swstrip .now small { color: var(--ink); font-weight: 800; }
+  .swstrip .now.war span { background: linear-gradient(#BA563D, #A2492A); box-shadow: 0 0 0 3px rgba(186,86,61,.2); }
+  .swstrip .now.war small { color: var(--peach-ink, #A2492A); }
+  .svsweek .sw1 { position: relative; border: 0; color: #fff; background: radial-gradient(circle, rgba(255,255,255,.5) 1.1px, transparent 1.5px) 0 0 / 46px 38px, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); padding: 16px; }
+  .svsweek .sw1.war { background: radial-gradient(circle, rgba(255,255,255,.4) 1.1px, transparent 1.5px) 0 0 / 46px 38px, linear-gradient(100deg, #2A1E4E 0%, #5A2A4A 55%, #A2492A 100%); }
+  .svsweek .sw1 .swl, .svsweek .sw1 .swt small, .svsweek .sw1 .swleft small, .svsweek .sw1 .swpt, .svsweek .sw1 .swsub { color: rgba(255,255,255,.88); }
+  .svsweek .sw1 .swt .ti { color: #fff; } main .svsweek .sw1 .swt h2 { color: #fff; font-size: 24px; }
+  .svsweek .sw1 .swleft b { display: inline-block; margin-top: 4px; padding: 4px 12px; border-radius: 999px; background: var(--peach-soft, #FDEDE6); color: var(--peach-ink, #A2492A); }
+  .svsweek .sw1 .uses span { background: rgba(255,255,255,.16); color: #fff; }
+  .svsweek .sw1 .swbig { font-size: 56px; color: #fff; } .svsweek .sw1.war .swsub b { color: #fff; }
+  .swon { position: absolute; right: 16px; top: 16px; padding: 2px 12px; border-radius: 999px; background: var(--peach-soft, #FDEDE6); color: var(--peach-ink, #A2492A); font-size: 12px; font-weight: 800; }
+  .sw2 .swl { flex-wrap: wrap; } .swres { margin-left: auto; display: inline-flex; align-items: baseline; gap: 4px; padding: 4px 12px; border-radius: 999px; background: var(--surface-sunk, #ECEEF8); color: var(--ink); font-size: 14px; font-weight: 800; }
+  .swres b { font-size: 18px; } .sw2.lead .swres { background: #E4F2EA; color: var(--up, #2E7D57); } .sw2.behind .swres { background: #FBE9E6; color: var(--down); }
+  .svsweek .swvs { grid-template-columns: 1fr 1fr; } .svsweek .swvs b { font-size: 30px; }
+  .sw2.lead .swvs .us b, .sw2.lead .share span { color: var(--up, #2E7D57); background-color: var(--up, #2E7D57); }
+  .sw2.lead .swvs .us b, .sw2.behind .swvs .us b { background: none; }
+  .sw2.behind .swvs .us b { color: var(--down); } .sw2.behind .share span { background: var(--down); }
+  .svsweek .sw2 .share { position: relative; height: 12px; background: #DADDEE; }
+  .svsweek .sw2 .share::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; }
+  .swdays { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
+  .swdays span { padding: 2px 10px; border-radius: 999px; background: var(--surface-sunk, #ECEEF8); color: #8A8DAA; font-size: 12px; font-weight: 700; }
+  .swdays .won { background: #E4F2EA; color: var(--up, #2E7D57); } .swdays .lost { background: #FBE9E6; color: var(--down); } .swdays .now { background: var(--peach-soft, #FDEDE6); color: var(--peach-ink, #A2492A); }
+  .svsweek .sw3:not(.swtool) { position: relative; border: 0; background: var(--surface-sunk, #ECEEF8); padding-left: 64px; box-shadow: none; }
+  .svsweek .sw3:not(.swtool) .swl svg { position: absolute; left: 16px; top: 50%; width: 36px; height: 36px; margin-top: -18px; padding: 9px; box-sizing: border-box; border-radius: 50%; background: #24356F; color: #FFD95A; }
+  .swrules { list-style: none; padding-left: 0; } .swrules li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; }
+  .swrules li:first-child { border-top: 0; } .swrules li > span { width: 28px; height: 28px; flex: none; border-radius: 8px; background: var(--peach-soft, #FDEDE6); color: var(--peach-ink, #A2492A); display: flex; align-items: center; justify-content: center; } .swrules li svg { width: 16px; height: 16px; }
+  .svsweek .swtool { border: 0; background: linear-gradient(#BA563D, #A2492A); color: #fff; box-shadow: 0 0 0 4px rgba(186,86,61,.16); }
+  .svsweek .swtool small, .svsweek .swtool i { color: rgba(255,255,255,.85); }
+  .svsweek .swact { display: grid; grid-template-columns: 1fr 1fr; }
+  .svsweek .swact > * { justify-content: center; }
+  .svsweek .swact:not(:has(.main)) > :first-child { grid-column: 1 / -1; }
+  .svsweek .sw1 .swt { grid-template-columns: auto 1fr; row-gap: 4px; }
+  .svsweek .sw1 .swleft { grid-column: 2; display: flex; align-items: center; gap: 8px; text-align: left; }
+  .svsweek .sw1 .swleft small { display: inline; } .svsweek .sw1 .swleft b { margin-top: 0; }
+  .svsweek .swgo.main { grid-column: 1 / -1; order: -1; min-height: 48px; border: 0; border-radius: 16px; background: linear-gradient(#5B6FD0, #4458B8); color: #fff; font-size: 15px; font-weight: 800; box-shadow: 0 0 0 4px rgba(91,111,208,.18); }
+  @media (min-width: 1024px) {
+    .svsweek { grid-template-columns: 1.2fr 1fr; align-items: stretch; column-gap: 12px; }
+    .svsweek > .swhead, .svsweek > .swstrip { grid-column: 1 / -1; }
+    .svsweek > .sw1 { grid-column: 1; } .svsweek > .sw2 { grid-column: 2; }
+    .svsweek > .swact { align-self: start; }
+    .svsweek > .sw1.war { display: flex; flex-direction: column; justify-content: center; }
+    .svsweek > .sw3 { grid-column: 1; } .svsweek > .swact { grid-column: 2; }
+  }
   .swgo { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 700; text-decoration: none; }
   .chatcp { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--accent-soft, #E8ECFB); color: var(--accent); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
   .chatcp svg { width: 16px; height: 16px; }
@@ -2183,6 +2245,18 @@ function tickCountdowns(root) {
   };
   const iv = setInterval(f, 1000); f();
 }
+// 見た目（2026-12-27）：週の進み（5日＋戦闘）、ルールの絵
+const SVS_SHORT = { "都市建設": "建設", "基本スキルアップ": "スキル", "獣の狩り": "獣", "英雄育成・兵士訓練": "英雄・兵", "力の底上げ": "底上げ" };
+function svsStrip(plan, ph, cur) {
+  const ok = '<path d="M5 12l5 5 9-10"/>', sw = '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>';
+  const step = (cls, ic, name) => `<li class="${cls}"><span>${SVG(ic)}</span><small>${esc(name)}</small></li>`;
+  return `<ol class="swstrip" aria-label="SvS の週の進み">${plan.days.map((d, i) => {
+    const done = ph === "war" || i < cur, now = ph === "prep" && i === cur;
+    return step(done ? "done" : now ? "now" : "", done ? ok : d.icon, SVS_SHORT[d.name] || d.name.slice(0, 3));
+  }).join("")}${step(ph === "war" ? "now war" : "", sw, "戦闘")}</ol>`;
+}
+const SVS_RULE_IC = [[/移動/, '<path d="M5 12h14M13 6l6 6-6 6"/>'], [/シールドのない|張る/, '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'], [/外れ/, '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/>'], [/建造物|旗/, '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'], [/取り決め|NAP/, '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>']];
+const ruleIc = r => (SVS_RULE_IC.find(([re]) => re.test(r)) || [0, '<circle cx="12" cy="12" r="3"/>'])[1];
 function svsWeekHtml(plan, ph, svs, man) {
   const sc = svsNow(svs, plan), opp = sc.now?.opponent || svs?.opp?.kid || man?.opponent || null;
   const head = (t, sub) => `<div class="swhead"><span class="kind svs">SvS</span><b>${t}</b>${opp ? `<span class="vsk">vs #${esc(opp)}</span>` : ""}<span class="dim">${sub}</span></div>`;
@@ -2192,17 +2266,27 @@ function svsWeekHtml(plan, ph, svs, man) {
     const dt = (sc.now?.days || []).find(x => Number(x.day) === c.i + 1);
     const at = svs?.live?.at || svs?.updated_at;
     const diff = has ? us - them : 0;
+    // 勝ち負け：差が大きいほうの2%未満は「ほぼ互角」
+    const st = !has ? "" : Math.abs(diff) < Math.max(us, them) * 0.02 ? "close" : diff > 0 ? "lead" : "behind";
+    const res = !has ? "" : `<span class="swres">${st === "close" ? "ほぼ互角" : st === "lead" ? "▲ リード" : "▼ 追う"} <b class="num">${diff >= 0 ? "+" : "−"}${jp(Math.abs(diff))}</b></span>`;
+    const dayChips = has ? `<div class="swdays">${plan.days.map((d, i) => {
+      const x = (sc.now?.days || []).find(y => Number(y.day) === i + 1);
+      if (i === c.i) return `<span class="now">${i + 1}日目 いま</span>`;
+      if (i < c.i && x && x.state_score != null) return Number(x.state_score) >= Number(x.opponent_score) ? `<span class="won">${i + 1}日目 勝ち</span>` : `<span class="lost">${i + 1}日目 負け</span>`;
+      return `<span>${i + 1}</span>`;
+    }).join("")}</div>` : "";
     return `${head(`準備 ${c.i + 1}日目`, `${md(c.date).text}（${c.wd}）`)}
+      ${svsStrip(plan, "prep", c.i)}
       <section class="sw1 card">
         <div class="swt"><span class="ti">${SVG(c.icon)}</span><div><small>今日のテーマ</small><h2>${esc(c.name)}</h2></div>
           <div class="swleft"><small>この日の終わりまで</small><b class="num" data-to="${c.to.getTime()}">${leftText(c.to - Date.now())}</b></div></div>
         <p class="swl">使うもの</p>${usesHtml(c.use)}
         <p class="swpt">${esc(c.pts)}</p>
       </section>
-      <section class="sw2 card">
-        <p class="swl">いまの点数${at ? `<span class="dim">　${esc(ago(at))}</span>` : ""}</p>
-        ${has ? `<div class="swvs"><div class="us"><small>#3476</small><b class="num">${jp(us)}</b></div><i>${diff >= 0 ? "リード" : "追う"}</i><div><small>#${esc(opp ?? "相手")}</small><b class="num">${jp(them)}</b></div></div>
-          <div class="share"><span style="width:${us / (us + them) * 100}%"></span></div>
+      <section class="sw2 card ${st}">
+        <p class="swl">いまの点数${at ? `<span class="dim">　${esc(ago(at))}</span>` : ""}${res}</p>
+        ${has ? `<div class="swvs"><div class="us"><small>#3476</small><b class="num">${jp(us)}</b></div><div><small>#${esc(opp ?? "相手")}</small><b class="num">${jp(them)}</b></div></div>
+          <div class="share"><span style="width:${us / (us + them) * 100}%"></span></div>${dayChips}
           <p class="swsub">${dt && dt.state_score != null ? `今日 ${jp(dt.state_score)} 対 ${jp(dt.opponent_score)}・` : ""}準備の終わりまで <b class="num" data-to="${plan.battleAt.getTime()}">${leftText(plan.battleAt - Date.now())}</b></p>`
           : `<p class="swsub">点数は Whiteout Stats に記録が出ると、ここに出ます。準備の終わりまで <b class="num" data-to="${plan.battleAt.getTime()}">${leftText(plan.battleAt - Date.now())}</b></p>`}
       </section>
@@ -2210,7 +2294,7 @@ function svsWeekHtml(plan, ph, svs, man) {
         <p class="swl">${SVG('<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>')}今夜やっておくこと<span class="dim">　あしたは${nx === SVS_EVE_WAR ? "戦闘日" : `「${esc(nx.name)}」`}</span></p>
         <p class="swev">${esc(nx.eve)}</p>
       </section>
-      <div class="swact">${copyBtn(svsChatLine(plan, c.i))}<a class="swgo" href="#/prep/${c.i + 1}">今日の内容をくわしく</a><a class="swgo" href="#/svs">相手との比べ</a></div>`;
+      <div class="swact">${copyBtn(svsChatLine(plan, c.i))}<a class="swgo main" href="#/prep/${c.i + 1}">今日の内容をくわしく</a><a class="swgo" href="#/svs">相手との比べ</a></div>`;
   }
   // 戦闘
   const castle = svsCastleAt(plan), end = svsEndAt(plan), now = Date.now(), on = now >= castle.getTime();
@@ -2218,14 +2302,16 @@ function svsWeekHtml(plan, ph, svs, man) {
   // 王城戦は準備で負けた側の王国で（点が分かれば書く）
   const fin = sc.now && sc.now.us != null && sc.now.them != null && sc.now.us !== sc.now.them ? (sc.now.us < sc.now.them ? "3476" : opp) : null;
   return `${head("戦闘日", `${md(plan.battle?.start || addDays(plan.prep.start, 5)).text}（土）${hm(plan.battleAt)}〜翌${hm(end)}`)}
+    ${svsStrip(plan, "war", plan.days.length)}
     <section class="sw1 card war">
+      <span class="swon">戦闘中</span>
       <p class="swl">${on ? "王城戦 開催中" : `王城戦（${hm(castle)}〜）まで`}</p>
       <b class="swbig num" data-to="${on ? end.getTime() : castle.getTime()}" data-fmt="hms">${hmsLeft((on ? end : castle) - now)}</b>
       <p class="swsub">${on ? `戦闘の終わり（翌${hm(end)}）まで` : `王城戦は、準備で負けた側の王国で${fin ? `（今回は <b>#${esc(fin)}</b>）` : ""}`}</p>
     </section>
     <section class="sw2 card">
       <p class="swl">戦場でのルール</p>
-      <ul class="swrules">${rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+      <ul class="swrules">${rules.map(r => `<li><span>${SVG(ruleIc(r))}</span>${esc(r)}</li>`).join("")}</ul>
     </section>
     <a class="sw3 swtool card" href="tools/rally/">${SVG('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')}<span><b>集結の着弾時刻</b><small>複数の集結を同時に着弾させる時刻をコピー</small></span><i aria-hidden="true">›</i></a>
     <div class="swact">${copyBtn(svsChatLine(plan, "war"))}<a class="swgo" href="#/rules">王国のルール</a><a class="swgo" href="#/svs">相手との比べ</a></div>`;
