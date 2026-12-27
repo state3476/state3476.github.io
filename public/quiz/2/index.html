@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>第2回 セカチャ講座 編成テスト</title>
+<meta name="description" content="全10問・100点満点。100点以外はメントスコーラの罰ゲームです。">
+<meta property="og:title" content="第2回 セカチャ講座 編成テスト">
+<meta property="og:description" content="全10問・100点満点。100点以外はメントスコーラの罰ゲームです。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 10 160 170'%3E%3Cpath d='M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z' fill='%23F08A3C'/%3E%3Cellipse cx='40' cy='124' rx='14' ry='23' transform='rotate(-22 40 124)' fill='%23FFC93A'/%3E%3Cellipse cx='160' cy='124' rx='14' ry='23' transform='rotate(22 160 124)' fill='%23FFC93A'/%3E%3Cellipse cx='100' cy='112' rx='66' ry='64' fill='%23FFD95A'/%3E%3Cellipse cx='100' cy='134' rx='42' ry='34' fill='%23FFE68C'/%3E%3Cpath d='M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z' fill='%238FD3C7'/%3E%3Cellipse cx='64' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='136' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='78' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Cellipse cx='122' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Ccircle cx='80' cy='101' r='2.3' fill='%23FFF'/%3E%3Ccircle cx='124' cy='101' r='2.3' fill='%23FFF'/%3E%3Cpath d='M91 116 L109 116 L100 127 Z' fill='%23F2A03D' stroke='%23F2A03D' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=M+PLUS+1p:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  /* デザインシステム「3476 雪あかり」。このページはどこからもリンクしない・外へのリンクも置かない（2026-12-27） */
+  :root {
+    --bg: #F3F4FB; --surface: #FFFFFF; --sunk: #ECEEF8; --ink: #2A2D4A; --muted: #62668A; --line: #E2E3F0;
+    --accent: #4F63C2; --accent-soft: #E9ECFA; --red: #C0473A; --mint-soft: #E3F5F1; --mint-ink: #22695C;
+    --round: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+    color-scheme: light;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "M PLUS 1p", "Hiragino Sans", "Yu Gothic", sans-serif; font-size: 16px; line-height: 1.65; }
+  main { max-width: 640px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .paper { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 24px 16px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .head { display: grid; grid-template-columns: 1fr 104px; gap: 16px; align-items: start; }
+  h1 { font-family: var(--round); font-weight: 800; font-size: 24px; line-height: 1.35; margin: 0; text-wrap: balance; }
+  .score { border: 2px solid var(--ink); border-radius: 12px; text-align: center; height: 104px; display: flex; flex-direction: column; }
+  .score small { font-size: 12px; border-bottom: 1px solid var(--ink); padding: 0 4px; }
+  .score b { flex: 1; display: grid; place-items: center; font: 700 48px/1 "Barlow Condensed", "Arial Narrow", sans-serif; color: var(--red); }
+  .name { display: flex; align-items: baseline; gap: 12px; margin-top: 16px; padding-bottom: 24px; border-bottom: 2px solid var(--ink); }
+  .name label { font-weight: 700; white-space: nowrap; }
+  .name input { flex: 1; min-width: 0; font: inherit; color: inherit; border: 0; border-bottom: 1px solid var(--muted); border-radius: 0; background: none; padding: 8px 4px; }
+  .pt { font-size: 13px; color: var(--muted); font-weight: 400; white-space: nowrap; }
+
+  fieldset { position: relative; border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 24px 0; min-width: 0; }
+  legend { float: left; width: 100%; padding: 0; margin-bottom: 12px; font-weight: 700; }
+  legend .no { font-family: var(--round); color: var(--accent); margin-right: 8px; }
+  .opts { clear: both; display: grid; gap: 8px; }
+  .opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+  .opt input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .opt img { width: 36px; height: 36px; border-radius: 50%; }
+  .faces { display: flex; flex: none; } .faces img + img { margin-left: -10px; } .faces img { box-shadow: 0 0 0 2px var(--surface); }
+  .opt i { font-style: normal; color: var(--muted); font-weight: 400; }
+  .done .opt, .done .opt input { cursor: default; }
+  .done .opt.right { border-color: var(--mint-ink); background: var(--mint-soft); color: var(--mint-ink); font-weight: 700; }
+  .done .opt.right::after { content: "正解"; margin-left: auto; font-size: 13px; white-space: nowrap; }
+  .why { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+  /* 赤ペンの丸とバツ */
+  .pen { position: absolute; left: -10px; top: 8px; width: 64px; height: 64px; pointer-events: none; fill: none; stroke: var(--red); stroke-width: 4; stroke-linecap: round; opacity: .8; }
+  .pen path { stroke-dasharray: 200; animation: draw .45s ease-out both; animation-delay: var(--d, 0s); }
+  @keyframes draw { from { stroke-dashoffset: 200; } to { stroke-dashoffset: 0; } }
+
+  .btn { font: 700 16px/1.4 var(--round); width: 100%; min-height: 52px; border: 0; border-radius: 16px; padding: 12px 16px; cursor: pointer; background: var(--accent); color: #fff; }
+  .btn.sub { background: var(--accent-soft); color: var(--accent); }
+  .foot { padding-top: 24px; }
+  .left { margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+  .result { border: 2px solid var(--red); border-radius: 18px; padding: 16px; margin: 24px 0 0; color: var(--red); scroll-margin-top: 16px; }
+  .result h2 { font: 800 24px/1.35 var(--round); margin: 0; }
+  .result p { margin: 4px 0 0; color: var(--ink); }
+  #rp { color: var(--red); font-weight: 700; }
+  .rule { margin: 24px 0 0; padding: 16px; border-radius: 12px; background: var(--sunk); font-size: 14px; }
+  .rule h2 { font: 800 16px/1.4 var(--round); margin: 0 0 8px; }
+  .rule ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+  .penalty { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .penalty b { display: block; font: 800 16px/1.5 var(--round); color: var(--red); }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .copied { margin: 12px 0 0; white-space: pre-wrap; font: inherit; font-size: 14px; background: var(--sunk); border-radius: 12px; padding: 12px 16px; user-select: all; }
+  .fine { font-size: 12px; color: var(--muted); margin: 16px 0 0; }
+  @media (min-width: 600px) { .paper { padding: 32px; } .pen { left: -24px; } }
+  @media (prefers-reduced-motion: reduce) { .pen path { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <form class="paper" id="f" autocomplete="off">
+    <div class="head">
+      <h1>第2回<br>セカチャ講座<br>編成テスト</h1>
+      <div class="score"><small>100点満点</small><b id="score" aria-live="polite"></b></div>
+    </div>
+    <div class="name"><label for="nm">なまえ</label><input id="nm" maxlength="20"><span class="pt">今回は0点</span></div>
+    <section class="result" id="res" tabindex="-1" hidden><h2 id="rt"></h2><p id="rc"></p><p id="rp"></p></section>
+    <section class="rule" id="rule">
+      <h2>はじめる前に</h2>
+      <ul>
+        <li>第7世代の英雄までで考えます（エディス・ゴードン・ブラッドリーまで）。</li>
+        <li>自分も相手も同じ強さとします（兵士はT11・火晶8）。</li>
+        <li>比率は「盾:槍:弓」の順です。</li>
+        <li>集結は攻め、駐屯は守りです。</li>
+        <li>「平均的な育成」は、盾・槍・弓を同じくらい育てた人のことです。</li>
+      </ul>
+      <p class="penalty"><b>100点以外は、もれなくメントスコーラの罰ゲーム</b>やるなら外で。口の中ではやらないでください。</p>
+    </section>
+    <div id="qs"></div>
+    <div class="foot">
+      <button class="btn" id="go" type="submit">採点する</button>
+      <p class="left" id="left"></p>
+      <div class="acts" id="acts" hidden>
+        <button class="btn" id="cp" type="button">結果をコピー</button>
+        <button class="btn sub" id="again" type="button">もう一度</button>
+      </div>
+      <p class="copied" id="txt" hidden></p>
+    </div>
+  </form>
+  <p class="fine">答えは第7世代のものです（2026年12月）。編成と勝率は、動画のシミュレーション（ihanaさん）をもとにした「おすすめ」で、育ち方や相手で変わります。書いた名前はどこにも送られません。非公式のファンページです。</p>
+</main>
+<script>
+(function () {
+  var Q = [
+    { q: "槍を育てている人の集結。基本の3人は？", a: 2, o: [["ヘクトー・ミア・ブラッドリー", "hector mia bradley"], ["エディス・ノラ・ブラッドリー", "edith norah bradley"], ["エディス・ゴードン・グレッグ", "edith gordon greg"]], w: "2つめは駐屯の形、1つめは弓を育てている人の集結です。" },
+    { q: "エディス・ゴードン・グレッグの集結。平均的な育成なら比率は？（盾:槍:弓）", a: 0, o: [["60:35:5"], ["35:5:60"], ["20:20:60"]], w: "盾が耐えて、槍がダメージを出します。弓兵はほとんど入れません。盾と槍に特化しているなら45:55:0です。" },
+    { q: "平均的な育成の駐屯。「エディス・○○・ブラッドリー」の○○は？", a: 1, o: [["ミア", "mia"], ["ノラ", "norah"], ["レネ", "renee"]], w: "ノラは兵が多く残るのが強みです。比率は50:45:5。" },
+    { q: "弓を育てている人の集結。「ヘクトー・○○・ブラッドリー」の○○は？", a: 0, o: [["ミア", "mia"], ["ゴードン", "gordon"], ["フレンダー", "flender"]], w: "ミアの専用武器は、集結のときに攻撃力が上がります。比率は35:5:60くらいから。弓に特化した人は30:0:70の形もあります。" },
+    { q: "弓を育てている人の駐屯。「ヘクトー・○○・ブラッドリー」の○○は？", a: 2, o: [["ミア", "mia"], ["ゴードン", "gordon"], ["フレンダー", "flender"]], w: "フレンダーの専用武器は、防衛のときにHPが上がります。いなければジャスミンでも組めます。" },
+    { q: "専用武器のスキルが「集結」で発動するのは？", a: 1, o: [["エディス", "edith"], ["ゴードン", "gordon"], ["ブラッドリー", "bradley"]], w: "ゴードンは集結で殺傷力アップ。エディスとブラッドリーは防衛のときに発動します。" },
+    { q: "槍兵が与えるダメージが増える相手は？", a: 2, o: [["盾兵"], ["槍兵"], ["弓兵"]], w: "盾は槍に、槍は弓に、弓は盾に強い、の三すくみです。" },
+    { q: "槍兵が20%の確率でする「奇襲」とは？", a: 0, o: [["盾を飛びこえて、後ろの弓兵を攻撃する"], ["敵の盾兵を、しばらく動けなくする"], ["味方の盾兵を、少しだけ回復する"]], w: "弓が多い編成ほど、奇襲が痛手になります。" },
+    { q: "集結に乗る人のスキル。効くのは最大でいくつ？", a: 1, o: [["1つ"], ["4つ"], ["乗った人数ぶん"]], w: "乗る人は、先頭の英雄の第1遠征スキルだけが候補になり、そのうち上位4つまでが効きます。" },
+    { q: "同じ強さどうし。盾弓の集結で、盾槍の駐屯を攻めると？", a: 0, o: [["かなり不利"], ["ほぼ五分五分"], ["かなり有利"]], w: "シミュレーションでは勝率が約2%でした。相手の編成を見てから攻めましょう。" }
+  ];
+  var $ = function (id) { return document.getElementById(id); }, f = $("f"), last = "";
+  $("qs").innerHTML = Q.map(function (q, i) {
+    return '<fieldset id="q' + i + '"><legend><span class="no">第' + (i + 1) + '問</span>' + q.q + '</legend><div class="opts">' +
+      q.o.map(function (o, k) {
+        return '<label class="opt"><input type="radio" name="q' + i + '" value="' + k + '"><i>' + "①②③"[k] + "</i>" + (o[1] ? '<span class="faces">' + o[1].split(" ").map(function (h) { return '<img src="../../img/heroes/' + h + '.webp" alt="" width="36" height="36">'; }).join("") + "</span>" : "") + "<span>" + o[0] + "</span></label>";
+      }).join("") + '</div><p class="why" hidden>' + q.w + "</p></fieldset>";
+  }).join("");
+  function picked(i) { var e = f.querySelector('input[name="q' + i + '"]:checked'); return e ? +e.value : -1; }
+  function left() {
+    var n = Q.filter(function (_, i) { return picked(i) < 0; }).length;
+    $("left").textContent = n ? "あと" + n + "問。白紙でも出せます。" : "全部うまりました。";
+  }
+  function comment(s) {
+    if (s === 100) return ["満点", "もう教えることはありません。次回の先生をお願いします。"];
+    if (s >= 80) return ["合格", "集結の主を任せられます。"];
+    if (s >= 60) return ["合格", "あと少しです。まちがえた問題の解説だけ見ておきましょう。"];
+    if (s >= 30) return ["もう一歩", "解説を読んで、もう一度やると一気に伸びます。"];
+    if (s > 0) return ["赤点", "補習はセカチャで行います。"];
+    return ["0点", "全部はずすのも、なかなかできません。"];
+  }
+  f.addEventListener("change", left);
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (f.classList.contains("done")) return;
+    var name = $("nm").value.trim(), s = 0, marks = [];
+    Q.forEach(function (q, i) {
+      var c = picked(i), ok = c === q.a, box = $("q" + i);
+      if (ok) s += 10;
+      marks.push((i + 1) + (ok ? "○" : c < 0 ? "－" : "✕"));
+      box.querySelectorAll(".opt")[q.a].classList.add("right");
+      box.querySelector(".why").hidden = false;
+      box.insertAdjacentHTML("beforeend", '<svg class="pen" viewBox="0 0 64 64" role="img" aria-label="' + (ok ? "正解" : "不正解") + '" style="--d:' + (i * .1) + 's"><path d="' +
+        (ok ? "M34 6C16 5 5 18 7 34c2 15 15 24 29 22 14-2 23-14 21-28C55 14 44 5 28 8" : "M12 10L50 54M52 8L10 56") + '"/></svg>');
+    });
+    f.classList.add("done");
+    f.querySelectorAll("input").forEach(function (x) { x.disabled = true; });
+    var c = comment(s);
+    $("score").textContent = s; $("rt").textContent = c[0]; $("rc").textContent = c[1];
+    var pen = s === 100 ? "罰ゲーム：なし" : "罰ゲーム：メントスコーラ"; $("rp").textContent = pen;
+    last = "【第2回 セカチャ講座 編成テスト】\n" + (name || "名無し") + "：" + s + "点\n" + marks.slice(0, 5).join(" ") + "\n" + marks.slice(5).join(" ") + "\n講評：" + c[1] + "\n" + pen;
+    $("res").hidden = false; $("go").hidden = true; $("left").hidden = true; $("acts").hidden = false;
+    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    $("res").focus({ preventScroll: true });
+  });
+  $("cp").addEventListener("click", function () {
+    var b = this, show = function (t) { $("txt").textContent = last; $("txt").hidden = false; b.textContent = t; setTimeout(function () { b.textContent = "結果をコピー"; }, 2000); };
+    if (!navigator.clipboard) return show("下の文を長押し");
+    navigator.clipboard.writeText(last).then(function () { show("コピーしました"); }, function () { show("下の文を長押し"); });
+  });
+  $("again").addEventListener("click", function () {
+    var n = $("nm").value;
+    f.reset(); f.classList.remove("done"); $("nm").value = n;
+    f.querySelectorAll("input").forEach(function (x) { x.disabled = false; });
+    f.querySelectorAll(".pen").forEach(function (x) { x.remove(); });
+    f.querySelectorAll(".right").forEach(function (x) { x.classList.remove("right"); });
+    f.querySelectorAll(".why").forEach(function (x) { x.hidden = true; });
+    $("score").textContent = ""; $("res").hidden = $("acts").hidden = $("txt").hidden = true;
+    $("go").hidden = $("left").hidden = false; left(); window.scrollTo(0, 0);
+  });
+  left();
+})();
+</script>
+</body>
+</html>
