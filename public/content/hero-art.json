@@ -1,0 +1,244 @@
+{
+ "note": "英雄の全身の絵（背景を抜いた透明の webp）とスキルのアイコン。全身＝img/heroes/full/<id>.webp、スキル＝img/heroes/skills/<id>-<番号>.webp（公式サイトの並び順、上から1）。id・兵種・レア度は content/heroes.json と同じ。role＝公式サイトの札（combat＝赤い札、growth＝緑の札）。飾りに使うときも、ゲームの絵をロゴやヘッダーの主役にしない（デザイン方針）。",
+ "source": "Whiteout Survival 公式サイト（whiteoutsurvival.centurygames.com/ja）の英雄プレビューを本人がスクショ（2026-12-27）。背景は Claude が自動で抜いた（rembg・isnet-general-use）。",
+ "heroes": [
+  {
+   "id": "bahiti",
+   "ja": "バシティ",
+   "role": "combat",
+   "full": "img/heroes/full/bahiti.webp",
+   "size": [
+    459,
+    723
+   ],
+   "skills": [
+    "img/heroes/skills/bahiti-1.webp",
+    "img/heroes/skills/bahiti-2.webp",
+    "img/heroes/skills/bahiti-3.webp",
+    "img/heroes/skills/bahiti-4.webp",
+    "img/heroes/skills/bahiti-5.webp"
+   ]
+  },
+  {
+   "id": "sergey",
+   "ja": "セルゲイ",
+   "role": "combat",
+   "full": "img/heroes/full/sergey.webp",
+   "size": [
+    496,
+    739
+   ],
+   "skills": [
+    "img/heroes/skills/sergey-1.webp",
+    "img/heroes/skills/sergey-2.webp",
+    "img/heroes/skills/sergey-3.webp",
+    "img/heroes/skills/sergey-4.webp",
+    "img/heroes/skills/sergey-5.webp"
+   ]
+  },
+  {
+   "id": "lingxue",
+   "ja": "リンセツ",
+   "role": "growth",
+   "full": "img/heroes/full/lingxue.webp",
+   "size": [
+    790,
+    628
+   ],
+   "skills": [
+    "img/heroes/skills/lingxue-1.webp",
+    "img/heroes/skills/lingxue-2.webp",
+    "img/heroes/skills/lingxue-3.webp",
+    "img/heroes/skills/lingxue-4.webp",
+    "img/heroes/skills/lingxue-5.webp"
+   ]
+  },
+  {
+   "id": "jessie",
+   "ja": "ジェシー",
+   "role": "combat",
+   "full": "img/heroes/full/jessie.webp",
+   "size": [
+    597,
+    780
+   ],
+   "skills": [
+    "img/heroes/skills/jessie-1.webp",
+    "img/heroes/skills/jessie-2.webp",
+    "img/heroes/skills/jessie-3.webp",
+    "img/heroes/skills/jessie-4.webp",
+    "img/heroes/skills/jessie-5.webp"
+   ]
+  },
+  {
+   "id": "patrick",
+   "ja": "パトリック",
+   "role": "combat",
+   "full": "img/heroes/full/patrick.webp",
+   "size": [
+    615,
+    649
+   ],
+   "skills": [
+    "img/heroes/skills/patrick-1.webp",
+    "img/heroes/skills/patrick-2.webp",
+    "img/heroes/skills/patrick-3.webp",
+    "img/heroes/skills/patrick-4.webp",
+    "img/heroes/skills/patrick-5.webp"
+   ]
+  },
+  {
+   "id": "jeronimo",
+   "ja": "ジェロニモ",
+   "role": "combat",
+   "full": "img/heroes/full/jeronimo.webp",
+   "size": [
+    501,
+    725
+   ],
+   "skills": [
+    "img/heroes/skills/jeronimo-1.webp",
+    "img/heroes/skills/jeronimo-2.webp",
+    "img/heroes/skills/jeronimo-3.webp",
+    "img/heroes/skills/jeronimo-4.webp",
+    "img/heroes/skills/jeronimo-5.webp",
+    "img/heroes/skills/jeronimo-6.webp"
+   ]
+  },
+  {
+   "id": "charlie",
+   "ja": "チャーリー",
+   "role": "growth",
+   "full": "img/heroes/full/charlie.webp",
+   "size": [
+    498,
+    689
+   ],
+   "skills": [
+    "img/heroes/skills/charlie-1.webp",
+    "img/heroes/skills/charlie-2.webp",
+    "img/heroes/skills/charlie-3.webp",
+    "img/heroes/skills/charlie-4.webp"
+   ]
+  },
+  {
+   "id": "eugene",
+   "ja": "ユージーン",
+   "role": "growth",
+   "full": "img/heroes/full/eugene.webp",
+   "size": [
+    710,
+    707
+   ],
+   "skills": [
+    "img/heroes/skills/eugene-1.webp",
+    "img/heroes/skills/eugene-2.webp",
+    "img/heroes/skills/eugene-3.webp",
+    "img/heroes/skills/eugene-4.webp"
+   ]
+  },
+  {
+   "id": "zinman",
+   "ja": "ジンマン",
+   "role": "growth",
+   "full": "img/heroes/full/zinman.webp",
+   "size": [
+    549,
+    768
+   ],
+   "skills": [
+    "img/heroes/skills/zinman-1.webp",
+    "img/heroes/skills/zinman-2.webp",
+    "img/heroes/skills/zinman-3.webp",
+    "img/heroes/skills/zinman-4.webp",
+    "img/heroes/skills/zinman-5.webp",
+    "img/heroes/skills/zinman-6.webp"
+   ]
+  },
+  {
+   "id": "cloris",
+   "ja": "クラリス",
+   "role": "growth",
+   "full": "img/heroes/full/cloris.webp",
+   "size": [
+    527,
+    747
+   ],
+   "skills": [
+    "img/heroes/skills/cloris-1.webp",
+    "img/heroes/skills/cloris-2.webp",
+    "img/heroes/skills/cloris-3.webp",
+    "img/heroes/skills/cloris-4.webp"
+   ]
+  },
+  {
+   "id": "gina",
+   "ja": "ジーナ",
+   "role": "combat",
+   "full": "img/heroes/full/gina.webp",
+   "size": [
+    541,
+    766
+   ],
+   "skills": [
+    "img/heroes/skills/gina-1.webp",
+    "img/heroes/skills/gina-2.webp",
+    "img/heroes/skills/gina-3.webp",
+    "img/heroes/skills/gina-4.webp",
+    "img/heroes/skills/gina-5.webp"
+   ]
+  },
+  {
+   "id": "jasmine",
+   "ja": "ジャスミン",
+   "role": "combat",
+   "full": "img/heroes/full/jasmine.webp",
+   "size": [
+    491,
+    637
+   ],
+   "skills": [
+    "img/heroes/skills/jasmine-1.webp",
+    "img/heroes/skills/jasmine-2.webp",
+    "img/heroes/skills/jasmine-3.webp",
+    "img/heroes/skills/jasmine-4.webp",
+    "img/heroes/skills/jasmine-5.webp",
+    "img/heroes/skills/jasmine-6.webp"
+   ]
+  },
+  {
+   "id": "natalia",
+   "ja": "ナタリア",
+   "role": "combat",
+   "full": "img/heroes/full/natalia.webp",
+   "size": [
+    448,
+    816
+   ],
+   "skills": [
+    "img/heroes/skills/natalia-1.webp",
+    "img/heroes/skills/natalia-2.webp",
+    "img/heroes/skills/natalia-3.webp",
+    "img/heroes/skills/natalia-4.webp",
+    "img/heroes/skills/natalia-5.webp",
+    "img/heroes/skills/natalia-6.webp"
+   ]
+  },
+  {
+   "id": "smith",
+   "ja": "スミス",
+   "role": "growth",
+   "full": "img/heroes/full/smith.webp",
+   "size": [
+    739,
+    599
+   ],
+   "skills": [
+    "img/heroes/skills/smith-1.webp",
+    "img/heroes/skills/smith-2.webp",
+    "img/heroes/skills/smith-3.webp",
+    "img/heroes/skills/smith-4.webp"
+   ]
+  }
+ ]
+}
