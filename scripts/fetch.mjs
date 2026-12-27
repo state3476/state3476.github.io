@@ -275,6 +275,44 @@ async function updateSvs(frosty) {
     };
     log.push(`SvS 相手 #${opp}（${from}）: 記録 ${rows.length} 件`);
   });
+
+  // 相手と 3476 の上位15人（箱主になる人）の比較用（2026-12-27 追加）。
+  // 地底探検の上位15人をそれぞれ取る。相手の15人はくわしい情報（英雄・兵士・領主装備・戦力の内訳）も取り、
+  // data/players/<uid>.json に保存する（個人のページでそのまま見られる）。1日1回、相手が変わったときも取り直す。1回 約32回（1人2回）。
+  await part("相手の上位15人", async () => {
+    const opp = out.opp?.kid;
+    if (!opp) return;
+    if (out.opp.top?.kid === opp && Date.now() - Date.parse(out.opp.top.at || 0) < 20 * 3600e3) return;
+    if (budget < 80) { log.push("SvS 相手の上位15人: 回数が足りないので飛ばす"); return; }
+    const body = await api(`/states/${opp}?include=boards&limit=15`);
+    const bd = trimBoards(body?.boards ?? body?.state?.boards);
+    const lab = rowsOf(bd, "labyrinth").slice(0, 15), pw = rowsOf(bd, "personal_power");
+    const ids = lab.map((r) => r.uid).filter(Boolean);
+    const det = new Map();
+    if (ids.length) {
+      const r = await api(`/players?ids=${ids.join(",")}&id_type=uid&include=base,heroes,ranks,chief_gear,troops&max_age=86400`);
+      budget -= ids.length - 1; lastCallAt = Date.now() + (ids.length - 1) * 1000; // 1人1回
+      const st = await api(`/players/stats?ids=${ids.join(",")}&id_type=uid&max_age=86400`);
+      budget -= ids.length - 1; lastCallAt = Date.now() + (ids.length - 1) * 1000;
+      const stats = new Map(firstArray(st, ["players", "items"]).map((x) => [String(x.uid), x.stats ?? null]));
+      for (const o of firstArray(r, ["players", "items"])) {
+        const uid = String(o.uid ?? o.player?.uid ?? ""); if (!uid) continue;
+        const sp = slimPlayer(o);
+        det.set(uid, sp);
+        const file = path.join(PLAYERS, `${uid}.json`);
+        let old = null; try { old = JSON.parse(await fs.readFile(file, "utf8")); } catch {}
+        const hist = (old?.hist || []).filter((h) => h[0] !== today);
+        hist.push([today, sp.base.power ?? null, sp.ranks?.labyrinth ?? null, sp.base.furnace_level ?? null]);
+        await writeJSON(file, { updated_at: now, ...sp, stats: stats.get(uid) ?? old?.stats ?? null, hist: hist.slice(-90), first: old?.first ?? null, mv: old?.mv ?? [] });
+      }
+    }
+    out.opp.top = { kid: opp, at: now, rows: lab.map((x, i) => {
+      const sp = det.get(String(x.uid));
+      return { rank: x.rank ?? i + 1, uid: x.uid ?? null, name: x.nick_name ?? "", abbr: x.alliance_abbr ?? "", lab: x.score ?? null,
+        power: sp?.base?.power ?? pw.find((y) => y.uid === x.uid)?.score ?? null, furnace: sp?.base?.furnace_level ?? null, detail: !!sp };
+    }) };
+    log.push(`SvS 相手の上位15人: ${lab.length}人（くわしい情報 ${det.size}人）`);
+  });
   if (ok) { out.updated_at = now; await writeJSON(file, out); }
 }
 
