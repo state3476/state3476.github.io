@@ -291,9 +291,9 @@ async function updateSvs(frosty) {
     const ids = lab.map((r) => r.uid).filter(Boolean);
     const det = new Map();
     if (ids.length) {
-      const r = await api(`/players?ids=${ids.join(",")}&id_type=uid&include=base,heroes,ranks,chief_gear,troops&max_age=86400`);
+      const r = await api(`/players?ids=${ids.join(",")}&id_type=uid&include=base,heroes,ranks,chief_gear,troops&max_age=3600`);
       budget -= ids.length - 1; lastCallAt = Date.now() + (ids.length - 1) * 1000; // 1人1回
-      const st = await api(`/players/stats?ids=${ids.join(",")}&id_type=uid&max_age=86400`);
+      const st = await api(`/players/stats?ids=${ids.join(",")}&id_type=uid&max_age=3600`);
       budget -= ids.length - 1; lastCallAt = Date.now() + (ids.length - 1) * 1000;
       const stats = new Map(firstArray(st, ["players", "items"]).map((x) => [String(x.uid), x.stats ?? null]));
       for (const o of firstArray(r, ["players", "items"])) {
@@ -343,7 +343,7 @@ async function svsOnly() {
 
 // ---------- 個人の詳細（2026-12-24 追加） ----------
 // public/data/players/<uid>.json に1人ずつ、public/data/players/index.json に一覧。
-// 名簿（上位30同盟）の戦力の上位 players_daily 人（既定600）を、日本時間の1日1回だけ取る（2回目以降の実行では飛ばす）。
+// 名簿（上位30同盟）の戦力の上位 players_daily 人（既定600）を、前回から6時間以上たっていれば取る（2026-12-28 までは1日1回）。
 // /players?ids=（50人まで、1人1回）と /players/stats?ids=（同じ）。1分60回の制限に合わせて、50人ごとに約52秒あける。
 // 領主装備を非公開にしている人は hidden のまま（中身は保存しない）。
 const PLAYERS = path.join(DATA, "players");
@@ -374,7 +374,9 @@ async function updatePlayers(members) {
   const limitN = config.players_daily ?? 600;
   let idx = null;
   try { idx = JSON.parse(await fs.readFile(path.join(PLAYERS, "index.json"), "utf8")); } catch {}
-  if (idx?.date === today) { log.push("個人の詳細: 今日は取得済み"); return; }
+  // 2026-12-28: 1日1回 → 前回から6時間たっていれば取る（地底探検などの反映が1日遅れていたため）。
+  // max_age も 86400（1日前のデータでよい）→ 3600 にして、Whiteout Stats に新しいデータを取りに行かせる（API の説明：既定 3600。全体の更新は最短2時間ごと）。
+  if (idx?.updated_at && Date.now() - Date.parse(idx.updated_at) < (config.players_every_hours ?? 6) * 3600e3) { log.push("個人の詳細: 前回から6時間たっていないので飛ばす"); return; }
   if (budget < limitN * 2 + 200) { log.push(`個人の詳細: 回数が足りないので飛ばす（残り ${budget}）`); return; }
   let db = null;
   try { db = JSON.parse(await fs.readFile(PEOPLE, "utf8")); } catch {}
@@ -388,9 +390,9 @@ async function updatePlayers(members) {
   let shown = false;
   for (let i = 0; i < list.length; i += 50) {
     const part = list.slice(i, i + 50), ids = part.map((m) => m.uid).join(",");
-    const r = await api(`/players?ids=${ids}&id_type=uid&include=base,heroes,ranks,chief_gear,troops&max_age=86400`);
+    const r = await api(`/players?ids=${ids}&id_type=uid&include=base,heroes,ranks,chief_gear,troops&max_age=3600`);
     budget -= part.length - 1; lastCallAt = Date.now() + (part.length - 1) * 1000; // 1人1回なので、人数ぶん待つ
-    const s = await api(`/players/stats?ids=${ids}&id_type=uid&max_age=86400`);
+    const s = await api(`/players/stats?ids=${ids}&id_type=uid&max_age=3600`);
     budget -= part.length - 1; lastCallAt = Date.now() + (part.length - 1) * 1000;
     const got = firstArray(r, ["players", "items"]), st = new Map(firstArray(s, ["players", "items"]).map((x) => [String(x.uid), x.stats ?? null]));
     if (!shown && got[0]) { console.log("個人の詳細の項目:", Object.keys(got[0]).join(","), "/ player:", Object.keys(got[0].player ?? {}).join(",")); shown = true; }
