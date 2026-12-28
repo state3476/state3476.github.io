@@ -52,6 +52,7 @@
   .done .opt, .done .opt input { cursor: default; }
   .done .opt.right { border-color: var(--mint-ink); background: var(--mint-soft); color: var(--mint-ink); font-weight: 700; }
   .done .opt.right::after { content: "正解"; margin-left: auto; font-size: 13px; white-space: nowrap; }
+  .why b, .step .say b { display: block; color: var(--ink); font-size: 16px; }
   .why { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
   /* 赤ペンの丸とバツ */
   .pen { position: absolute; left: -10px; top: 8px; width: 64px; height: 64px; pointer-events: none; fill: none; stroke: var(--red); stroke-width: 4; stroke-linecap: round; opacity: .8; }
@@ -66,6 +67,20 @@
   .result h2 { font: 800 24px/1.35 var(--round); margin: 0; }
   .result p { margin: 4px 0 0; color: var(--ink); }
   .result .ask { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+  .step { position: relative; margin-top: 24px; scroll-margin-top: 16px; outline: none; }
+  .step .cnt { margin: 0; font-size: 13px; font-weight: 700; color: var(--accent); }
+  .step h2 { font-size: 18px; line-height: 1.5; margin: 4px 0 16px; min-height: 54px; }
+  .step .ans { position: relative; padding: 16px 16px 16px 96px; border-radius: 12px; background: var(--sunk); min-height: 96px; display: flex; flex-direction: column; justify-content: center; }
+  .step .ans .pen { left: 16px; top: 50%; margin-top: -32px; }
+  .step .ans small { font-size: 13px; color: var(--muted); }
+  .step .ans strong { font-size: 18px; line-height: 1.4; color: var(--mint-ink); }
+  .step .say { margin: 16px 0; font-size: 15px; min-height: 124px; }
+  .skip { display: block; margin: 8px auto 0; padding: 8px 16px; min-height: 44px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+  .week { margin-top: 24px; padding: 16px; border-radius: 12px; background: var(--mint-soft); }
+  .week h2 { font: 800 19px/1.4 var(--round); margin: 0 0 8px; color: var(--mint-ink); }
+  .week dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; }
+  .week dt { font-weight: 700; white-space: nowrap; } .week dd { margin: 0; }
+  .checking #qs, .checking #rule, .checking .foot { display: none; }
   .rule { margin: 24px 0 0; padding: 16px; border-radius: 12px; background: var(--sunk); font-size: 14px; }
   .rule h2 { font: 800 16px/1.4 var(--round); margin: 0 0 8px; }
   .rule ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
@@ -86,6 +101,18 @@
     </div>
     <div class="name"><label for="nm">なまえ</label><input id="nm" maxlength="20"><span class="pt">今回は0点</span></div>
     <section class="result" id="res" tabindex="-1" hidden><h2 id="rt"></h2><p id="rc"></p><p class="ask">自分のために使うものを、点になる日に使う。それだけで王国の力にもなります。できる範囲で大丈夫です。</p></section>
+    <section class="step" id="step" tabindex="-1" hidden>
+      <p class="cnt" id="sc"></p>
+      <h2 id="sq"></h2>
+      <div class="ans" id="sa"></div>
+      <p class="say" id="ss" aria-live="polite"></p>
+      <button class="btn" id="nx" type="button">次の答え</button>
+      <button class="skip" id="sk" type="button">点数だけ見る</button>
+    </section>
+    <section class="week" id="week" hidden>
+      <h2>今週はこれだけ</h2>
+      <dl><dt>月曜</dt><dd>3万点で太陽コイン</dd><dt>火・水</dt><dd>専門家の印、学識の書、ルーレット</dd><dt>水曜</dt><dd>体力を使って巨獣と野獣の狩り</dd><dt>木曜</dt><dd>兵士の訓練を終わらせる、ミスリル</dd></dl>
+    </section>
     <section class="rule" id="rule">
       <h2>はじめる前に</h2>
       <ul>
@@ -93,7 +120,7 @@
         <li>準備は、2つの王国の点くらべです。</li>
         <li>報酬の数は2026年12月に調べたものです。王国の世代で変わることがあります。</li>
       </ul>
-      <p class="penalty">勘で答えて大丈夫です。解説だけ読んでも役に立ちます。</p>
+      <p class="penalty">勘で答えて大丈夫です。点数は、最後の答え合わせで1問ずつ分かります。</p>
     </section>
     <div id="qs"></div>
     <div class="foot">
@@ -111,28 +138,31 @@
 <script>
 (function () {
   var Q = [
-    { h: "がんばると、自分が得すること", q: "準備でとった個人のポイント報酬。王国が負けたらどうなる？", a: 1, o: [["半分になる"], ["とった分は全部もらえる"], ["もらえない"]], w: "決まった点に届けば、その日のうちに自分のものです。王国の勝ち負けは関係ありません。" },
-    { q: "月曜の個人報酬、1つめは何点でもらえる？", a: 0, o: [["3万点"], ["10万点"], ["20万点"]], w: "建築の加速なら約17時間ぶん、火晶なら15個で届きます。3万・10万・20万点の3つ全部で、太陽コイン17枚に、ダイヤ3,000個や火晶ももらえます。" },
-    { q: "ためた太陽コインは、何に使える？", a: 2, o: [["VIPを上げる"], ["ほかの人にあげる"], ["火晶や学識の書と交換"]], w: "SvS専用の「最強王国ショップ」で使います。ほかにも、英雄の欠片、領主宝石の素材、共通の専門家の印、スキルブック、加速アイテムなどがあります。勝った王国の人だけが交換できる商品もあります。" },
-    { h: "王国が勝つと、負けると", q: "準備で負けたとき、土曜の王城戦の場所は？", a: 0, o: [["自分の王国"], ["相手の王国"], ["くじで決まる"]], w: "攻められる側になり、自分の王城を守る戦いになります。勝てば相手の王国で攻める側になり、治療と徴兵のボーナスもつきます。" },
-    { q: "準備も戦闘も勝った王国と、どちらも負けた王国。全員がもらう太陽コインの差は、1人あたり？", a: 1, o: [["5枚"], ["55枚"], ["500枚"]], w: "勝つと30枚＋50枚、負けると10枚＋15枚。差の55枚は、火晶なら27個ぶんです。毎回のことなので、少しずつ開いていきます。" },
-    { q: "準備も戦闘も負けると、自分の王国はどうなる？", a: 2, o: [["何も変わらない"], ["次のSvSに出られない"], ["相手の至高執政官が治める"]], w: "約2週間、建築や研究を助ける執政官スキルを、自分たちの都合で使えなくなります。準備で勝っておけば、この形にはなりません。" },
-    { h: "むりなく点をかせぐコツ", q: "「専門家の印」を使うと、点にもなるのは何曜日？", a: 1, o: [["月曜と火曜"], ["火曜と水曜"], ["木曜と金曜"]], w: "1個6,000点。「学識の書」も同じ2日に1冊60点です。「共通の印」は対象外と書かれているので、使う前に表示を見てください。" },
-    { q: "領主体力をためておいて、巨獣と野獣を狩る日は？", a: 1, o: [["火曜"], ["水曜"], ["金曜"]], w: "野獣は1体で9,000〜12,000点。課金しなくてもかせげる日です。" },
-    { q: "同じことをしても、準備の点が多くもらえるようになる専門家は？", a: 2, o: [["シリル"], ["ロムルス"], ["ヴァレリア"]], w: "スキル「出撃準備」の効果です。土曜の戦闘でも、攻撃・防御・殺傷力・HPを上げてくれます。" },
-    { q: "その「出撃準備」。準備の点は最大でどれだけ増える？", a: 1, o: [["10%"], ["20%"], ["50%"]], w: "1レベルにつき2%。毎日の個人報酬も最大3段階増えるので、自分も得をします。" }
+    { h: "がんばると、自分が得すること", q: "準備でとった個人のポイント報酬。王国が負けたらどうなる？", a: 1, o: [["半分になる"], ["とった分は全部もらえる"], ["もらえない"]], b: "王国が負けても減りません。", w: "決まった点に届けば、その日のうちに自分のものです。" },
+    { q: "月曜の個人報酬、1つめは何点でもらえる？", a: 0, o: [["3万点"], ["10万点"], ["20万点"]], b: "まずは3万点。", w: "建築の加速なら約17時間ぶん、火晶なら15個で届きます。20万点までの3つ全部で、太陽コイン17枚です。" },
+    { q: "ためた太陽コインは、何に使える？", a: 2, o: [["VIPを上げる"], ["ほかの人にあげる"], ["火晶や学識の書と交換"]], b: "SvS専用の「最強王国ショップ」で使います。", w: "英雄の欠片、領主宝石の素材、共通の専門家の印、加速アイテムなどもあります。勝った王国だけの商品もあります。" },
+    { h: "王国が勝つと、負けると", q: "準備で負けたとき、土曜の王城戦の場所は？", a: 0, o: [["自分の王国"], ["相手の王国"], ["くじで決まる"]], b: "負けると、守る側になります。", w: "勝てば相手の王国で攻める側になり、治療と徴兵のボーナスもつきます。" },
+    { q: "準備も戦闘も勝った王国と、どちらも負けた王国。全員がもらう太陽コインの差は、1人あたり？", a: 1, o: [["5枚"], ["55枚"], ["500枚"]], b: "1人55枚、火晶なら27個ぶん。", w: "勝つと30枚＋50枚、負けると10枚＋15枚。毎回少しずつ開いていきます。" },
+    { q: "準備も戦闘も負けると、自分の王国はどうなる？", a: 2, o: [["何も変わらない"], ["次のSvSに出られない"], ["相手の至高執政官が治める"]], b: "約2週間、執政官スキルを自由に使えません。", w: "建築や研究を助ける力です。準備で勝っておけば、この形にはなりません。" },
+    { h: "むりなく点をかせぐコツ", q: "「専門家の印」を使うと、点にもなるのは何曜日？", a: 1, o: [["月曜と火曜"], ["火曜と水曜"], ["木曜と金曜"]], b: "火曜と水曜まで、とっておきましょう。", w: "1個6,000点。学識の書も同じ2日に1冊60点です。「共通の印」は対象外と書かれているので、使う前に表示を見てください。" },
+    { q: "領主体力をためておいて、巨獣と野獣を狩る日は？", a: 1, o: [["火曜"], ["水曜"], ["金曜"]], b: "狩りの点が入るのは水曜だけ。", w: "野獣は1体で9,000〜12,000点。課金しなくてもかせげる日です。" },
+    { q: "同じことをしても、準備の点が多くもらえるようになる専門家は？", a: 2, o: [["シリル"], ["ロムルス"], ["ヴァレリア"]], b: "スキル「出撃準備」の効果です。", w: "土曜の戦闘でも、攻撃・防御・殺傷力・HPを上げてくれます。" },
+    { q: "その「出撃準備」。準備の点は最大でどれだけ増える？", a: 1, o: [["10%"], ["20%"], ["50%"]], b: "1レベルにつき2%。", w: "毎日の個人報酬も最大3段階増えるので、自分も得をします。" }
   ];
   var $ = function (id) { return document.getElementById(id); }, f = $("f"), last = "";
   $("qs").innerHTML = Q.map(function (q, i) {
     return (q.h ? '<h2 class="part">' + q.h + '</h2>' : '') + '<fieldset id="q' + i + '"><legend><span class="no">第' + (i + 1) + '問</span>' + q.q + '</legend><div class="opts">' +
       q.o.map(function (o, k) {
         return '<label class="opt"><input type="radio" name="q' + i + '" value="' + k + '"><i>' + "①②③"[k] + "</i>" + (o[1] ? '<span class="faces">' + o[1].split(" ").map(function (h) { return '<img src="../../img/heroes/' + h + '.webp" alt="" width="36" height="36">'; }).join("") + "</span>" : "") + "<span>" + o[0] + "</span></label>";
-      }).join("") + '</div><p class="why" hidden>' + q.w + "</p></fieldset>";
+      }).join("") + '</div><p class="why" hidden><b>' + q.b + "</b>" + q.w + "</p></fieldset>";
   }).join("");
   function picked(i) { var e = f.querySelector('input[name="q' + i + '"]:checked'); return e ? +e.value : -1; }
   function left() {
     var n = Q.filter(function (_, i) { return picked(i) < 0; }).length;
     $("left").textContent = n ? "あと" + n + "問。白紙でも出せます。" : "全部うまりました。";
+  }
+  function pen(ok, d) {
+    return '<svg class="pen" viewBox="0 0 64 64" role="img" aria-label="' + (ok ? "正解" : "不正解") + '" style="--d:' + d + 's"><path d="' + (ok ? "M34 6C16 5 5 18 7 34c2 15 15 24 29 22 14-2 23-14 21-28C55 14 44 5 28 8" : "M12 10L50 54M52 8L10 56") + '"/></svg>';
   }
   function comment(s) {
     if (s === 100) return ["満点", "準備フェーズの先生をお願いします。"];
@@ -152,17 +182,35 @@
       marks.push((i + 1) + (ok ? "○" : c < 0 ? "－" : "✕"));
       box.querySelectorAll(".opt")[q.a].classList.add("right");
       box.querySelector(".why").hidden = false;
-      box.insertAdjacentHTML("beforeend", '<svg class="pen" viewBox="0 0 64 64" role="img" aria-label="' + (ok ? "正解" : "不正解") + '" style="--d:' + (i * .1) + 's"><path d="' +
-        (ok ? "M34 6C16 5 5 18 7 34c2 15 15 24 29 22 14-2 23-14 21-28C55 14 44 5 28 8" : "M12 10L50 54M52 8L10 56") + '"/></svg>');
+      box.insertAdjacentHTML("beforeend", pen(ok, 0));
     });
-    f.classList.add("done");
+    f.classList.add("done", "checking");
     f.querySelectorAll("input").forEach(function (x) { x.disabled = true; });
     var c = comment(s);
-    $("score").textContent = s; $("rt").textContent = c[0]; $("rc").textContent = c[1];
     last = "【第3回 セカチャ講座 準備フェーズ編】\n" + (name || "名無し") + "：" + s + "点\n" + marks.slice(0, 5).join(" ") + "\n" + marks.slice(5).join(" ") + "\n講評：" + c[1];
-    $("res").hidden = false; $("go").hidden = true; $("left").hidden = true; $("acts").hidden = false;
-    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    $("res").focus({ preventScroll: true });
+    $("go").hidden = true; $("left").hidden = true; $("acts").hidden = false;
+    var k = -1, run = 0;
+    function finish() {
+      f.classList.remove("checking"); $("step").hidden = true;
+      $("score").textContent = s; $("rt").textContent = c[0]; $("rc").textContent = c[1];
+      $("res").hidden = $("week").hidden = false;
+      window.scrollTo(0, 0); $("res").focus({ preventScroll: true });
+    }
+    function next() {
+      if (++k >= Q.length) return finish();
+      var q = Q[k], m = picked(k), ok = m === q.a;
+      if (ok) run += 10;
+      $("score").textContent = run;
+      $("sc").textContent = "答え合わせ " + (k + 1) + " / " + Q.length;
+      $("sq").textContent = q.q;
+      $("sa").innerHTML = pen(ok, 0) + "<small>正解</small><strong>" + q.o[q.a][0] + "</strong>" + (ok ? "" : "<small>あなたの答え：" + (m < 0 ? "白紙" : q.o[m][0]) + "</small>");
+      $("ss").innerHTML = "<b>" + q.b + "</b>" + q.w;
+      $("nx").textContent = k === Q.length - 1 ? "結果を見る" : "次の答え";
+      $("sk").hidden = k === Q.length - 1;
+    }
+    $("nx").onclick = next; $("sk").onclick = finish;
+    $("step").hidden = false; next();
+    window.scrollTo(0, 0); $("step").focus({ preventScroll: true });
   });
   $("cp").addEventListener("click", function () {
     var b = this, show = function (t) { $("txt").textContent = last; $("txt").hidden = false; b.textContent = t; setTimeout(function () { b.textContent = "結果をコピー"; }, 2000); };
@@ -171,7 +219,7 @@
   });
   $("again").addEventListener("click", function () {
     var n = $("nm").value;
-    f.reset(); f.classList.remove("done"); $("nm").value = n;
+    f.reset(); f.classList.remove("done", "checking"); $("week").hidden = true; $("nm").value = n;
     f.querySelectorAll("input").forEach(function (x) { x.disabled = false; });
     f.querySelectorAll(".pen").forEach(function (x) { x.remove(); });
     f.querySelectorAll(".right").forEach(function (x) { x.classList.remove("right"); });
