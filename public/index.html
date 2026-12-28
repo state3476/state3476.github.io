@@ -2288,7 +2288,7 @@ function svsWeekHtml(plan, ph, svs, man) {
         ${has ? `<div class="swvs"><div class="us"><small>#3476</small><b class="num">${jp(us)}</b></div><div><small>#${esc(opp ?? "相手")}</small><b class="num">${jp(them)}</b></div></div>
           <div class="share"><span style="width:${us / (us + them) * 100}%"></span></div>${dayChips}
           <p class="swsub">${dt && dt.state_score != null ? `今日 ${jp(dt.state_score)} 対 ${jp(dt.opponent_score)}・` : ""}準備の終わりまで <b class="num" data-to="${plan.battleAt.getTime()}">${leftText(plan.battleAt - Date.now())}</b></p>`
-          : `<p class="swsub">点数は Whiteout Stats に記録が出ると、ここに出ます。準備の終わりまで <b class="num" data-to="${plan.battleAt.getTime()}">${leftText(plan.battleAt - Date.now())}</b></p>`}
+          : `<p class="swsub"><b>まだ点数が出ていません。</b>点数のもと（Whiteout Stats）にまだ記録がなく、出しだい自動でここに出ます${at ? `（最後に確かめた時刻 ${esc(md(new Date(new Date(at).getTime() + 9 * 3600e3).toISOString().slice(0, 10)).text)} ${hm(new Date(at))}）` : ""}。準備の終わりまで <b class="num" data-to="${plan.battleAt.getTime()}">${leftText(plan.battleAt - Date.now())}</b></p>`}
       </section>
       <section class="sw3 card">
         <p class="swl">${SVG('<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>')}今夜やっておくこと<span class="dim">　あしたは${nx === SVS_EVE_WAR ? "戦闘日" : `「${esc(nx.name)}」`}</span></p>
