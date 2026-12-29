@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>建造の時間と資源｜3476 王国ポータル</title>
+<meta name="description" content="施設を上げるのにかかる時間と資源の目安（火晶10まで）。バフを合わせて計算できます。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 10 160 170'%3E%3Cpath d='M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z' fill='%23F08A3C'/%3E%3Cellipse cx='40' cy='124' rx='14' ry='23' transform='rotate(-22 40 124)' fill='%23FFC93A'/%3E%3Cellipse cx='160' cy='124' rx='14' ry='23' transform='rotate(22 160 124)' fill='%23FFC93A'/%3E%3Cellipse cx='100' cy='112' rx='66' ry='64' fill='%23FFD95A'/%3E%3Cellipse cx='100' cy='134' rx='42' ry='34' fill='%23FFE68C'/%3E%3Cpath d='M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z' fill='%238FD3C7'/%3E%3Cellipse cx='64' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='136' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='78' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Cellipse cx='122' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Ccircle cx='80' cy='101' r='2.3' fill='%23FFF'/%3E%3Ccircle cx='124' cy='101' r='2.3' fill='%23FFF'/%3E%3Cpath d='M91 116 L109 116 L100 127 Z' fill='%23F2A03D' stroke='%23F2A03D' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=M+PLUS+1p:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  /* デザインシステム「3476 雪あかり」（2026-12-14） */
+  :root {
+    --bg: #F3F4FB;
+    --surface: #FFFFFF;
+    --sunk: #ECEEF8;
+    --ink: #2A2D4A;
+    --muted: #62668A;
+    --line: #E2E3F0;
+    --band: #FFFFFF;
+    --band-ink: #2A2D4A;
+    --band-muted: #62668A;
+    --accent: #4F63C2;
+    --accent-soft: #E9ECFA;
+    --on-accent: #FFFFFF;
+    --flame: #F29A76;
+    --flame-soft: #FDEDE6;
+    --flame-ink: #A2492A;
+    --mint: #8FD3C7;
+    --mint-soft: #E3F5F1;
+    --mint-ink: #22695C;
+    --ok: #2E7D57;
+    --down: #C0473A;
+    --r-sm: 12px; --r-md: 18px; --r-lg: 24px;
+    --font-round: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+    color-scheme: light;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "M PLUS 1p", "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 15px; line-height: 1.65;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .num { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; }
+
+  /* ヘッダー */
+  /* ヘッダー：氷のライン・淡い氷色・雪の結晶・雪のふち／メニューボタンで開くメニュー（2026-12-19） */
+  :root { --snow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 0H120V6Q110 11 100 6T80 6T60 6T40 6T20 6T0 6Z' fill='%23fff'/%3E%3C/svg%3E"); }
+  header.band { position: relative; z-index: 20; color: var(--ink); padding-top: env(safe-area-inset-top, 0px); border-top: 4px solid #9ED8FF;
+    background: #FFFFFF; }
+  header.band::after { content: ""; position: absolute; left: 0; right: 0; bottom: -11px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 0H120V6Q110 11 100 6T80 6T60 6T40 6T20 6T0 6Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 120px 12px repeat-x; pointer-events: none; }
+  header.band .in { max-width: 1100px; margin: 0 auto; padding: 12px 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='56' viewBox='0 0 70 56'%3E%3Cg stroke='%23CFE6FA' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M20 6v20M10 16h20M13 9l14 14M27 9L13 23'/%3E%3Cpath d='M54 26v12M48 32h12M50 28l8 8M58 28l-8 8'/%3E%3C/g%3E%3Ccircle cx='40' cy='10' r='2' fill='%23CFE6FA'/%3E%3C/svg%3E") right 148px top -2px / 70px 56px no-repeat; }
+  .brandrow { display: flex; align-items: center; gap: 8px; }
+  @media (max-width: 480px) { header.band .in { background: none; } } /* スマホは雪の結晶を出さない（文字と重なるため） */
+  .piyo { width: 34px; height: 34px; flex: none; }
+  .brandbox { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; flex: 1 1 auto; }
+  .brand { font-family: var(--font-round); font-weight: 800; font-size: 18px; color: #1B3F8F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand:hover { text-decoration: none; }
+  .brand .num { font-size: 18px; font-weight: 800; margin-right: 6px; font-family: var(--font-round); }
+  .brandsub { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #3F74B5; }
+  .menubtn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 14px;
+    background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; box-shadow: 0 0 0 4px rgba(91,111,208,.18); cursor: pointer; }
+  .menubtn svg { width: 20px; height: 20px; }
+  .menu { position: absolute; left: 0; right: 0; top: 100%; padding: 4px 16px 20px; background: #FFFFFF; box-shadow: 0 22px 24px -14px rgba(14,58,134,.28); }
+  .menu::after { content: ""; position: absolute; left: 0; right: 0; bottom: -11px; height: 12px; background: inherit; pointer-events: none;
+    -webkit-mask: var(--snow-mask) 0 0 / 120px 12px repeat-x; mask: var(--snow-mask) 0 0 / 120px 12px repeat-x; }
+  header.band.is-open::after { opacity: 0; }
+  .menu[hidden], .menu-dim[hidden] { display: none !important; }
+  .menu-dim { position: fixed; inset: 0; z-index: 10; background: rgba(14,58,134,.35); }
+  nav.tabs { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  nav.tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 84px; padding: 8px; border-radius: 18px;
+    background: #F4F6FC; color: var(--ink); font-size: 13px; font-weight: 700; text-align: center; border: 1px solid #E6EAF6; }
+  nav.tabs a:hover { text-decoration: none; box-shadow: 0 0 0 2px var(--accent-soft); }
+  nav.tabs a svg { width: 26px; height: 26px; }
+  nav.tabs a[aria-current=page] { background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; box-shadow: 0 0 0 4px rgba(91,111,208,.18); }
+  .menu .updated { display: block; max-width: 1100px; margin: 12px auto 0; font-size: 12px; color: var(--muted); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 24px 64px; }
+  h1 { font-family: var(--font-round); font-weight: 800; font-size: 24px; margin: 0 0 4px; line-height: 1.35; }
+  h2 { font-family: var(--font-round); font-weight: 800; font-size: 19px; margin: 32px 0 8px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h2 small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .lead { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+  .dim { color: var(--muted); font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; margin: 16px 0 8px; }
+  .stats div { padding: 12px 16px; box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); }
+  .stats dt { font-size: 12px; color: var(--muted); }
+  .stats dd { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+  .note { font-size: 13px; color: var(--muted); padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); margin: 8px 0 16px; }
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 24px 16px; border: 1px dashed var(--line); border-radius: var(--r-lg); background: var(--surface); margin: 12px 0 16px; }
+  .empty svg { width: 80px; height: 80px; }
+  .empty b { font-size: 15px; color: var(--ink); }
+  .empty span { font-size: 13px; color: var(--muted); }
+  details.more-info summary { cursor: pointer; color: var(--accent); font-size: 13px; margin: 4px 0 8px; }
+  details.more-info .note { margin-top: 0; }
+  .note b { color: var(--ink); }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 8px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { font-size: 12px; font-weight: 500; color: var(--muted); background: var(--sunk); }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable[aria-sort=descending]::after { content: " ▼"; font-size: 9px; }
+  th.sortable[aria-sort=ascending]::after { content: " ▲"; font-size: 9px; }
+  td.r, th.r { text-align: right; }
+  td.wrap { white-space: normal; min-width: 7.5em; }
+  td .num { font-size: 16px; }
+  tbody tr:hover { background: color-mix(in srgb, var(--accent-soft) 40%, transparent); }
+  .rk { color: var(--muted); width: 3em; }
+  h1 .tag { font-size: 1.05em; }
+  .tag { font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 15px; letter-spacing: .02em; }
+
+  .bar { display: grid; grid-template-columns: minmax(80px, 1fr) 5.4em; align-items: center; gap: 12px; min-width: 180px; }
+  .bar i { display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar i b { display: block; height: 100%; background: var(--accent); }
+  .bar > span { text-align: right; }
+
+  .delta { font-size: 12px; }
+  .delta.up { color: var(--ok); }
+  .delta.down { color: var(--down); }
+
+  .pill { display: inline-block; font-size: 12px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); line-height: 1.7; }
+  .pill.r5 { border-color: var(--flame); background: var(--flame-soft); color: var(--flame-ink); font-weight: 700; }
+  .pill.r4 { border-color: var(--accent); color: var(--accent); }
+
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+  .seg button { font: inherit; font-size: 13px; padding: 8px 16px; min-height: 36px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .seg button[aria-selected=true] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+  .toolsrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 0 12px; }
+  input[type=search] { font: inherit; padding: 8px 16px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); width: min(280px, 100%); }
+  button.more { font: inherit; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); cursor: pointer; margin-top: 12px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+  .chip { display: inline-flex; gap: 8px; align-items: baseline; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; color: var(--ink); }
+  .chip .num { font-size: 16px; font-weight: 700; }
+  a.chip:hover { text-decoration: none; border-color: var(--accent); }
+  details.faclist summary { cursor: pointer; color: var(--accent); font-size: 14px; margin: 4px 0 12px; }
+  /* 日程 */
+  .events { display: grid; gap: 12px; }
+  .ev { display: grid; grid-template-columns: 7.5em 1fr; gap: 16px; padding: 12px 16px; align-items: start; }
+  .ev .when { font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .ev .when b { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 26px; color: var(--ink); font-weight: 700; }
+  .ev h3 { margin: 0; font-family: var(--font-round); font-size: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .ev p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .ev.now { border: 2px solid var(--flame); }
+  .live { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; padding: 1px 12px; border-radius: 999px; background: var(--flame-soft); color: var(--flame-ink); }
+  .kind { font-size: 12px; font-weight: 700; padding: 1px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  details.past summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 16px 0 12px; }
+
+  /* ルール・ツール */
+  .rules { display: grid; gap: 12px; }
+  .rules section { padding: 16px 16px; }
+  .rules h3 { margin: 0 0 8px; font-family: var(--font-round); font-size: 16px; display: flex; gap: 8px; align-items: center; }
+  .rules ul { margin: 0; padding-left: 1.3em; }
+  .rules li { margin: 2px 0; }
+  .status { font-size: 12px; padding: 1px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
+  .status.ok { border-color: var(--ok); color: var(--ok); }
+  .toolgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .tool { padding: 16px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .tool h3 { margin: 0; font-family: var(--font-round); font-size: 16px; }
+  .tool p { margin: 0; font-size: 13px; color: var(--muted); flex: 1; }
+  .tool .go { margin-top: 8px; font-size: 14px; }
+  .tool.off { opacity: .65; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 24px; }
+  footer { max-width: 1100px; margin: 0 auto; padding: 0 24px 40px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 560px) {
+    main { padding: 16px 16px 56px; }
+    header.band .in { padding: 12px 16px; }
+    .ev { grid-template-columns: 1fr; gap: 4px; }
+    .ev .when b { display: inline; margin-right: 8px; }
+    th, td { padding: 8px 8px; }
+    .bar { grid-template-columns: 1fr; min-width: 0; }
+    .bar i { display: none; }
+    .hsp { display: none; }
+  }
+  /* ---------- 執政官ページ ---------- */
+  .conf { display: inline-block; font-size: 11px; font-weight: 700; padding: 0 8px; border-radius: 999px; line-height: 1.8; white-space: nowrap; vertical-align: middle; }
+  .conf.hi { background: var(--mint-soft); color: var(--mint-ink); }
+  .conf.mid { background: var(--accent-soft); color: var(--accent); }
+  .conf.lo { background: var(--flame-soft); color: var(--flame-ink); }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .flow li { padding: 16px; position: relative; }
+  .flow li b { display: block; font-family: var(--font-round); font-size: 15px; margin: 8px 0 2px; }
+  .flow li span { font-size: 13px; color: var(--muted); }
+  .flow .ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-family: var(--font-round); }
+
+  .roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .role { padding: 16px 16px; display: grid; gap: 8px; }
+  .role h3 { margin: 0; font-family: var(--font-round); font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .role h3 i { font-style: normal; font-size: 20px; }
+  .role .fx { font-size: 14px; }
+  .role .fx .num { font-size: 18px; font-weight: 700; }
+  .role .sup { font-size: 12px; color: var(--muted); }
+  .role .use { font-size: 13px; padding: 8px 12px; border-radius: var(--r-sm); background: var(--sunk); }
+
+  .howto { counter-reset: h; list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .howto li { counter-increment: h; display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 12px 16px; align-items: start; }
+  .howto li::before { content: counter(h); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 800; font-family: var(--font-round); }
+  .howto b { font-family: var(--font-round); }
+  .howto small { display: block; color: var(--muted); font-size: 12px; }
+  .tip { font-size: 13px; padding: 12px 16px; border-radius: var(--r-md); background: var(--mint-soft); color: var(--mint-ink); margin: 12px 0 0; }
+
+  .week { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .day { padding: 12px 12px 12px; display: grid; gap: 8px; align-content: start; }
+  .day h3 { margin: 0; font-family: var(--font-round); font-size: 14px; }
+  .day h3 small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); font-family: inherit; }
+  .day .theme { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .chip2 { display: block; font-size: 12px; padding: 3px 8px; border-radius: var(--r-sm); line-height: 1.4; }
+  .chip2.sk { background: var(--flame-soft); color: var(--flame-ink); font-weight: 700; }
+  .chip2.of { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .day.battle { border: 2px solid var(--flame); }
+  .day.own { border: 2px solid var(--mint); }
+  .conf.own { background: var(--mint); color: #fff; }
+  .wk[hidden] { display: none !important; }
+  .week7 { grid-template-columns: repeat(7, 1fr); }
+  @media (max-width: 1000px) { .week7 { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 560px) { .week7 { grid-template-columns: 1fr 1fr; } }
+
+  .clockbox, .calc { padding: 16px 16px; }
+  .clocks { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .clocks > div:not(.arrow) { display: grid; padding: 8px 16px; border-radius: var(--r-md); background: var(--sunk); min-width: 9.5em; }
+  .clocks .lbl { font-size: 12px; color: var(--muted); }
+  .clocks b { font-size: 34px; line-height: 1.1; }
+  .clocks .d { font-size: 12px; color: var(--muted); }
+  .clocks .arrow { font-size: 13px; color: var(--muted); font-weight: 700; }
+  .pts { margin: 12px 0 0; padding-left: 1.2em; font-size: 14px; }
+  .pts li { margin: 3px 0; }
+  .conv, .calc .row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin-top: 12px; }
+  .calc .row { margin-top: 0; }
+  .conv label, .calc label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+  .conv select, .conv input, .calc select, .calc input { font: inherit; font-size: 15px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); }
+  .conv output { font-size: 24px; font-weight: 700; padding-bottom: 2px; }
+  .calc button { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); cursor: pointer; }
+  .calc .out { margin-top: 12px; display: grid; gap: 8px; }
+  .calc .res { display: grid; grid-template-columns: 7.5em 1fr; gap: 2px 12px; padding: 12px 16px; border-radius: var(--r-md); background: var(--sunk); font-size: 14px; align-items: baseline; }
+  .calc .res b { font-size: 20px; }
+  .calc .res .when2 { color: var(--muted); font-size: 12px; }
+  .calc .res.main { background: var(--mint-soft); }
+  .local { padding: 16px 16px; border: 2px dashed var(--line); border-radius: var(--r-md); background: var(--surface); }
+  .local p { margin: 0; font-size: 13px; color: var(--muted); }
+  .sources { font-size: 12px; color: var(--muted); padding-left: 1.2em; }
+  .sources li { margin: 2px 0; }
+  details.srcbox { margin: 32px 0 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+  details.srcbox summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-round); font-weight: 700; font-size: 15px; color: var(--accent); }
+  details.srcbox summary::-webkit-details-marker { display: none; }
+  details.srcbox summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+  details.srcbox[open] summary::before { transform: rotate(45deg); }
+  details.srcbox .sources { margin: 8px 0 0; }
+
+  @media (max-width: 860px) {
+    .week { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .calc .res { grid-template-columns: 1fr; }
+    .clocks .arrow { display: none; }
+    .flow { grid-template-columns: 1fr; }
+    .week { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ===== あしらい（2026-12-18 追加。らぶ64 を参考に。デザインシステム「雪あかり」のあしらいのルール） ===== */
+  :root { --grad-btn: linear-gradient(180deg, #5B6FD0, #4458B8); --grad-now: linear-gradient(180deg, #BA563D, #A2492A); --halo: 0 0 0 4px rgba(91,111,208,.18); }
+  /* ページの頭の帯：ホワサバ風（氷の青・雪の縁・氷の惑星。2026-12-18／12-22 A案：枠線なし、雪がページへとけこむ、絵は帯からはみ出す） */
+  main > h1:first-child { position: relative; z-index: 1; margin: 16px 0 16px; padding: 20px 124px 30px 18px; min-height: 104px; border-radius: 22px 22px 0 0; color: #FFFFFF;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 10 Q15 3 30 10 T60 10 T90 10 T120 10 V20 H0Z' fill='%23F3F4FB'/%3E%3C/svg%3E") left bottom / 120px 20px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); text-shadow: 0 2px 0 rgba(8,32,80,.35); }
+  main > h1:first-child::after { content: ""; position: absolute; right: 12px; top: -16px; width: 100px; height: 100px; pointer-events: none;
+    background: var(--band-img, url("/img/planet.webp")) center / contain no-repeat; filter: drop-shadow(0 0 12px rgba(158,216,255,.75)); }
+  main > h1:first-child:has(+ .lead) { margin-bottom: 0; padding-bottom: 4px; min-height: 0; border-radius: 22px 22px 0 0; box-shadow: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); }
+  main > h1:first-child + .lead { position: relative; margin: 0 0 24px; padding: 4px 124px 34px 18px; min-height: 52px; border-radius: 0; color: #FFFFFF; font-size: 13px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 10 Q15 3 30 10 T60 10 T90 10 T120 10 V20 H0Z' fill='%23F3F4FB'/%3E%3C/svg%3E") left bottom / 120px 20px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); }
+  main > h1:first-child .num { color: #FFFFFF; }
+  @media (max-width: 560px) { main > h1:first-child, main > h1:first-child + .lead { padding-right: 96px; } main > h1:first-child::after { width: 84px; height: 84px; top: -12px; right: 10px; } }
+  /* ページごとの絵：img/band/<ページ名>.webp を置いて下に1行足す（例：body[data-page="ranking"] { --band-img: url("/img/band/ranking.webp"); }） */
+  body[data-page="officials"] { --band-img: url("/img/band/officials.webp"); }
+  body[data-page="officials"] main > h1:first-child::after { border-radius: 50%; box-shadow: 0 0 0 4px #FFFFFF, 0 8px 18px rgba(14,58,134,.35); filter: none; }
+  /* 見出しの前の小さなアイコン（雪の結晶） */
+  main h2::before { content: ""; flex: none; align-self: center; width: 28px; height: 28px; border-radius: 9px;
+    background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234F63C2' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5'/%3E%3C/svg%3E") center / 16px no-repeat; }
+  main h2 { gap: 8px 12px; }
+  /* ボタン（グラデーション＋光の輪） */
+  button.more, .calc button, #nowBtn, .tool .go a {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 0; border-radius: 16px;
+    background: var(--grad-btn); color: #FFFFFF; font-weight: 700; box-shadow: var(--halo); text-decoration: none; cursor: pointer; }
+  button.more:hover, .calc button:hover, #nowBtn:hover, .tool .go a:hover { filter: brightness(1.06); text-decoration: none; }
+  .tool .go a { min-height: 44px; font-size: 14px; }
+  nav.tabs a[aria-current=page], .seg button[aria-selected=true] { background: var(--grad-btn); border-color: transparent; color: #FFFFFF; box-shadow: var(--halo); }
+  /* カード：ごく薄い下の影 */
+  .card { box-shadow: 0 1px 0 var(--line); }
+  /* 大事な言葉のマーカー */
+  .mk { background: linear-gradient(transparent 60%, #FDDCCB 60%); font-weight: 700; }
+
+  /* ===== ふわっと動く（さりげなく。2026-12-19 調整：ゆっくり・やわらかく、閉じるときも） ===== */
+  @keyframes fuwa-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes fuwa-down { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+  @keyframes fuwa-up-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-8px); } }
+  @keyframes fuwa-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fuwa-fade-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes fuwa-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  main > h1:first-child, main > h1:first-child + .lead { animation: fuwa-in .7s cubic-bezier(.22, 1, .36, 1) both; }
+  main > h1:first-child::after { animation: fuwa-float 7s ease-in-out infinite; }
+  main > h1:first-child ~ * { animation: fuwa-fade .7s ease-out .15s both; }
+  .menu { animation: fuwa-down .45s cubic-bezier(.22, 1, .36, 1); }
+  .menu-dim { animation: fuwa-fade .45s ease-out; }
+  .menu.closing { animation: fuwa-up-out .3s ease-in forwards; }
+  .menu-dim.closing { animation: fuwa-fade-out .3s ease-in forwards; }
+  nav.tabs a { animation: fuwa-in .55s cubic-bezier(.22, 1, .36, 1) both; }
+  nav.tabs a:nth-child(2) { animation-delay: .03s; } nav.tabs a:nth-child(3) { animation-delay: .06s; } nav.tabs a:nth-child(4) { animation-delay: .09s; }
+  nav.tabs a:nth-child(5) { animation-delay: .12s; } nav.tabs a:nth-child(6) { animation-delay: .15s; } nav.tabs a:nth-child(n+7) { animation-delay: .18s; }
+  .menu.closing nav.tabs a { animation: none; }
+  header.band::after { transition: opacity .3s ease; }
+  .menubtn, button.more, .calc button, #nowBtn, .tool .go a, nav.tabs a, .card { transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease, filter .25s ease, background-color .25s ease; }
+  .menubtn:active, button.more:active, .calc button:active, #nowBtn:active, .tool .go a:active, nav.tabs a:active { transform: scale(.97); }
+  a.card:hover { transform: translateY(-2px); }
+
+  /* ===== PC（幅1024px以上）：メニューを最初から文字で並べる（2026-12-19） ===== */
+  @media (min-width: 1024px) {
+    .menubtn, .menu-dim { display: none !important; }
+    header.band .in { background-position: left 300px top -2px; }
+    .menu, .menu[hidden] { display: flex !important; align-items: center; position: absolute; top: 0; bottom: 0; left: auto; right: max(16px, calc((100% - 1100px) / 2 + 16px));
+      padding: 0; background: none; box-shadow: none; animation: none !important; }
+    .menu::after, .menu .updated { display: none; }
+    nav.tabs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: none; margin: 0; }
+    nav.tabs a { flex-direction: row; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--ink);
+      font-size: 14px; font-weight: 700; animation: none !important; }
+    nav.tabs a svg { display: none; }
+    nav.tabs a:hover { background: #ECEEF8; box-shadow: none; }
+    nav.tabs a[aria-current=page] { background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; box-shadow: 0 0 0 4px rgba(91,111,208,.18); }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  /* ---------- 2026-12-22 グロナビ5つ・上のタブ・今週・SvS の準備・戦績・はじめての人へ ---------- */
+  .subnav { max-width: 1100px; margin: 0 auto; padding: 16px 24px 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .subnav::-webkit-scrollbar { display: none; }
+  .subnav[hidden] { display: none; }
+  .subnav a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .subnav a:hover { border-color: var(--accent); text-decoration: none; }
+  .subnav a[aria-current=page] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .subnav:not([hidden]) + main { padding-top: 12px; }
+  @media (max-width: 560px) { .subnav { padding: 12px 16px 0; } }
+</style>
+<script src="../../gc.js" defer></script>
+</head>
+<body data-page="tools">
+<header class="band">
+  <div class="in">
+    <div class="brandrow">
+      <svg class="piyo" viewBox="20 10 160 170" aria-hidden="true"><path d="M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z" fill="#F08A3C"/><ellipse cx="40" cy="124" rx="14" ry="23" transform="rotate(-22 40 124)" fill="#FFC93A"/><ellipse cx="160" cy="124" rx="14" ry="23" transform="rotate(22 160 124)" fill="#FFC93A"/><ellipse cx="100" cy="112" rx="66" ry="64" fill="#FFD95A"/><ellipse cx="100" cy="134" rx="42" ry="34" fill="#FFE68C"/><path d="M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z" fill="#8FD3C7"/><ellipse cx="64" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="136" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="78" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><ellipse cx="122" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><circle cx="80" cy="101" r="2.3" fill="#FFF"/><circle cx="124" cy="101" r="2.3" fill="#FFF"/><path d="M91 116 L109 116 L100 127 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/></svg>
+      <span class="brandbox"><a class="brand" href="../../#/"><span class="num">3476</span>王国ポータル</a><span class="brandsub">WHITEOUT STATE 3476</span></span>
+      <button type="button" class="menubtn" id="menubtn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>メニュー</button>
+    </div>
+  </div>
+  <div class="menu" id="menu" hidden>
+    <nav class="tabs" id="tabs">
+        <a href="../../#/">ホーム</a>
+        <a href="../../#/prep" aria-current="page">備える</a>
+        <a href="../../wars/">戦う</a>
+        <a href="../../#/power">王国</a>
+        <a href="../../#/start">はじめての人へ</a>
+      </nav>
+    
+  </div>
+</header>
+<div class="menu-dim" id="menudim" hidden></div>
+<script>
+// メニュー：ボタンで開閉、項目に絵を付ける（2026-12-19）
+(() => {
+  const P = { pack: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', sprout: '<path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 10c0-4 3-6 8-6 0 4-3 6-8 6z"/>', vs: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', map: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>', crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>', flame: '<path d="M12 3c1 4 6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
+    shield: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>', move: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>', tool: '<path d="M14.5 6.5a4 4 0 0 0 5 5L13 18l-3 3-4-4 3-3 6.5-6.5a4 4 0 0 0-1-1z"/>',
+    home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3.3-6 6.5-6s6 2 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.3 1.6 4.6 4.5"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+    link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>' };
+  const KEY = [["ホーム", "home"], ["備える", "pack"], ["戦う", "vs"], ["王国", "map"], ["はじめて", "sprout"], ["王国間", "vs"], ["勢力図", "map"], ["ランキング", "crown"], ["日程", "cal"], ["霜竜", "flame"], ["執政官", "shield"], ["移民", "move"], ["ルール", "book"], ["ツール", "tool"],
+    ["ホーム", "home"], ["名簿", "people"], ["編成", "flag"], ["攻略", "star"]];
+  const nav = document.getElementById("tabs"), menu = document.getElementById("menu"), btn = document.getElementById("menubtn"), dim = document.getElementById("menudim");
+  const deco = () => nav.querySelectorAll("a").forEach(a => {
+    if (a.querySelector("svg")) return;
+    const k = (KEY.find(([w]) => a.textContent.includes(w)) || [, "link"])[1];
+    a.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`);
+  });
+  deco(); new MutationObserver(deco).observe(nav, { childList: true });
+  const head = btn.closest("header");
+  const label = open => btn.innerHTML = open
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>とじる'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>メニュー';
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let timer = 0;
+  const set = open => {
+    clearTimeout(timer);
+    btn.setAttribute("aria-expanded", open); label(open);
+    if (open) {
+      menu.classList.remove("closing"); dim.classList.remove("closing");
+      menu.hidden = false; dim.hidden = false; head.classList.add("is-open");
+    } else if (!menu.hidden) {
+      menu.classList.add("closing"); dim.classList.add("closing"); head.classList.remove("is-open");
+      timer = setTimeout(() => { menu.hidden = true; dim.hidden = true; menu.classList.remove("closing"); dim.classList.remove("closing"); }, calm.matches ? 0 : 300);
+    }
+  };
+  btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
+  dim.addEventListener("click", () => set(false));
+  nav.addEventListener("click", e => { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") { set(false); btn.focus(); } });
+})();
+</script>
+
+<style>
+  /* 建造の時間と資源（2026-12-30） */
+  .bc { display: grid; gap: 16px; }
+  .bc-sum { position: sticky; top: 8px; z-index: 5; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; padding: 8px 16px; border: 2px solid var(--accent); }
+  .bc-sum small { display: block; font-size: 12px; color: var(--muted); }
+  .bc-sum b { font-size: 18px; color: var(--ink); }
+  .bc-sum .fin b { color: var(--accent); }
+  .bc-start { margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .bc-start input { font: inherit; font-size: 14px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .bc .bc-start button, .bc-mini { min-height: 0; box-shadow: none; background-image: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); cursor: pointer; }
+  .bc-hd { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+  .bc-hd .tag { flex: none; white-space: nowrap; font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: var(--accent); color: #fff; }
+  .bc-hd b { font-size: 15px; } .bc-hd small { font-size: 12px; color: var(--muted); }
+  .bc-card { padding: 16px; }
+  .bc-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 12px; border-radius: 12px; background: var(--sunk); margin-bottom: 8px; }
+  .bc-row select { width: 100%; font: inherit; font-size: 14px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .bc-row .lab { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .bc-row .lab span b { color: var(--ink); }
+  .bc-row .acts { display: flex; gap: 4px; flex: none; }
+  .bc-row .lab > span:first-child { min-width: 0; }
+  .bc-row .acts button { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; min-width: 32px; height: 32px; padding: 0 8px; white-space: nowrap; font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .bc-row .acts button:disabled { opacity: .4; cursor: default; }
+  .bc-add { display: flex; gap: 8px; flex-wrap: wrap; }
+  .bc-add button { border: 0; border-radius: 999px; padding: 12px 16px; font: inherit; font-size: 14px; font-weight: 700; color: #fff; background: var(--grad-btn, var(--accent)); cursor: pointer; }
+  .bc-add button.sub { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
+  .bc-res { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .bc-res div { padding: 8px 12px; border-radius: 12px; background: var(--sunk); }
+  .bc-res small { display: block; font-size: 12px; color: var(--muted); } .bc-res b { font-size: 16px; color: var(--ink); }
+  .bc-res .fc { background: var(--flame-soft); } .bc-res .fc b { color: var(--flame-ink); }
+  .bc-bd { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+  .bc-bd li { padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; }
+  .bc-bd .t { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; }
+  .bc-bd .s { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .bc-cp { border: 0; border-radius: 999px; padding: 12px 16px; font: inherit; font-size: 15px; font-weight: 700; color: #fff; background: var(--grad-btn, var(--accent)); cursor: pointer; width: 100%; }
+  .bc-cp.ok { background: var(--ok); }
+  .bc-in { background: var(--sunk); border-style: dashed; }
+  .bc-in .bc-hd .tag { background: var(--muted); }
+  .bc-bf { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  .bc-bf .full { grid-column: 1 / -1; }
+  .bc-bf label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink); }
+  .bc-bf label small { font-weight: 400; color: var(--muted); }
+  .bc-bf select, .bc-bf input[type=number] { font: inherit; font-size: 14px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); width: 100%; }
+  .bc-sl { display: grid; grid-template-columns: 1fr 72px; gap: 8px; align-items: center; }
+  .bc-sl input[type=range] { width: 100%; accent-color: var(--accent); }
+  .bc-tg { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 700; }
+  .bc-tg small { display: block; font-weight: 400; color: var(--muted); }
+  .bc-tg button { border: 1px solid var(--line); background: var(--sunk); border-radius: 999px; padding: 4px 16px; font: inherit; font-size: 13px; font-weight: 800; color: var(--muted); cursor: pointer; }
+  .bc-tg button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .bc-note { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+  @media (max-width: 520px) { .bc-row { grid-template-columns: 1fr 1fr; } .bc-row .b { grid-column: 1 / -1; } .bc-bf { grid-template-columns: 1fr; } .bc-res { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 860px) { .bc { grid-template-columns: 1fr 1fr; align-items: start; } .bc-sum, .bc-list { grid-column: 1 / -1; } }
+</style>
+<nav class="subnav" aria-label="このまとまりのページ"><a href="../../#/prep">SvS の準備</a><a href="../../officials/">執政官バフ</a><a href="../../#/heroes">英雄</a><a href="../../#/quiz">セカチャテスト</a><a href="../../#/tools" aria-current="page">ツール</a></nav>
+<main>
+  <h1>建造の時間と資源</h1>
+  <p class="lead">施設を上げるのにかかる時間と資源の目安です。火晶10（FC10）まで。バフは一度合わせれば、この端末に残ります。</p>
+  <div class="bc">
+    <section class="card bc-sum" aria-live="polite">
+      <div><small>建てる時間の合計</small><b id="sumTime">--</b></div>
+      <div class="fin"><small>全部終わる予定</small><b id="sumFin">--</b></div>
+    </section>
+    <section class="card bc-card bc-list">
+      <div class="bc-hd"><span class="tag">建物</span><b>上げる建物とレベル</b></div>
+      <div id="rows"></div>
+      <div class="bc-add"><button type="button" id="addBtn">＋ 建物を足す</button><button type="button" class="sub" id="clearBtn">全部消す</button></div>
+      <div class="bc-start"><span>始める日時</span><input type="datetime-local" id="startTime"><button type="button" id="nowBtn">いま</button></div>
+    </section>
+    <section class="card bc-card">
+      <div class="bc-hd"><span class="tag">結果</span><b>必要な資源と内訳</b></div>
+      <div class="bc-res" id="res"></div>
+      <ul class="bc-bd" id="bd"></ul>
+      <button type="button" class="bc-cp" id="cpBtn">結果をコピー</button>
+      <p class="bc-note">「全部終わる予定」は、建物ごとに同時に建てたとき（いちばん長い建物が終わる時刻）です。建造の列が足りないときは、合計の時間を目安にしてください。</p>
+    </section>
+    <section class="card bc-card bc-in">
+      <div class="bc-hd"><span class="tag">設定</span><small>自分のバフ。最初に1回合わせれば、次からはそのまま使えます</small></div>
+      <div class="bc-bf">
+        <label class="full">研究（工具改良）<small>建造速度 %、最大27.8</small>
+          <span class="bc-sl"><input type="range" id="researchR" min="0" max="27.8" step="0.1"><input type="number" id="research" min="0" max="27.8" step="0.1" inputmode="decimal"></span></label>
+        <label class="full">暁の島（樫の木の酒場＋歓喜の泉）<small>建造速度 %、最大10</small>
+          <span class="bc-sl"><input type="range" id="islandR" min="0" max="10" step="0.1"><input type="number" id="island" min="0" max="10" step="0.1" inputmode="decimal"></span></label>
+        <label>同盟の科学技術（工具レベルアップ）<select id="alliance"><option value="0">なし</option><option value="5">Ⅰだけ（+5%）</option><option value="10">Ⅰ・Ⅱ（+10%）</option></select></label>
+        <label>工程ステーション（建築）<select id="station"><option value="0">なし</option><option value="5">Lv1（+5%）</option><option value="8">Lv3（+8%）</option><option value="13">Lv1＋Lv3（+13%）</option></select></label>
+        <label>VIP<select id="vip"><option value="0">VIP1〜3</option><option value="10">VIP4〜8（+10%）</option><option value="20">VIP9〜（+20%）</option></select></label>
+        <label>副執政官<select id="vice"><option value="0">なし</option><option value="10">+10%</option><option value="15">+15%</option></select></label>
+        <label>ジンマン（遠征スキル）<small>建造速度と資源が同じ%</small><select id="zinman"></select></label>
+        <label>洞窟ハイエナ（ペットスキル）<select id="hyena"></select></label>
+        <label>アグネス（専門家スキル）<small>1回の建造ごとに時間を短縮</small><select id="agnes"></select></label>
+        <div class="full" style="display:grid;gap:8px">
+          <div class="bc-tg"><span>領主指令（建造加速）<small>建造時間 −20%</small></span><button type="button" id="order" aria-pressed="false">OFF</button></div>
+          <div class="bc-tg"><span>執政官スキル（商業主義）<small>建造速度 +10%</small></span><button type="button" id="pres" aria-pressed="false">OFF</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <details class="srcbox"><summary>計算のしかたと出典</summary>
+    <ul>
+      <li>時間＝もとの時間 ÷（1＋建造速度の合計）。領主指令はそのあとで 20% 短くし、アグネスは1レベルごとに決まった時間を引きます。ゲームの表示とは少しずれることがあります。</li>
+      <li>資源はジンマンの%だけ減らします。火晶・精錬火晶は減りません。</li>
+      <li>建物のデータ：火晶8までは実際の数字、火晶8-1〜10は公式の攻略 wiki（whiteoutsurvival.wiki、2026年8月）。大溶鉱炉の30-1〜FC10の合計（火晶11,610・精錬火晶870）は heaven-guardian.com の表と一致。槍兵舎・弓兵舎は盾兵舎と同じ数字です。</li>
+      <li>建造速度：VIP4〜で+10%・VIP9〜で+20%、同盟の工具レベルアップⅠ・Ⅱで合計+10%、領主指令は時間 20% 短縮、アグネスは2〜8時間（altema.jp「建造速度の上げ方」）。洞窟ハイエナ 5・7・9・12・15%、ジンマン 3〜15%、副執政官 10%（heaven-guardian.com）。</li>
+    </ul>
+  </details>
+</main>
+<script>
+"use strict";
+(() => {
+const DATA = [{"building_id":"B001","level_index":1,"level_code":"30-1","time_sec":604800,"meat":67000000,"wood":67000000,"coal":13000000,"iron":3300000,"fire_crystal":132,"refined_fire_crystal":0},{"building_id":"B001","level_index":2,"level_code":"30-2","time_sec":604800,"meat":67000000,"wood":67000000,"coal":13000000,"iron":3300000,"fire_crystal":132,"refined_fire_crystal":0},{"building_id":"B001","level_index":3,"level_code":"30-3","time_sec":604800,"meat":67000000,"wood":67000000,"coal":13000000,"iron":3300000,"fire_crystal":132,"refined_fire_crystal":0},{"building_id":"B001","level_index":4,"level_code":"30-4","time_sec":604800,"meat":67000000,"wood":67000000,"coal":13000000,"iron":3300000,"fire_crystal":132,"refined_fire_crystal":0},{"building_id":"B001","level_index":100,"level_code":"FC1","time_sec":604800,"meat":67000000,"wood":67000000,"coal":13000000,"iron":3300000,"fire_crystal":132,"refined_fire_crystal":0},{"building_id":"B001","level_index":101,"level_code":"FC1-1","time_sec":777600,"meat":72000000,"wood":72000000,"coal":14000000,"iron":3600000,"fire_crystal":158,"refined_fire_crystal":0},{"building_id":"B001","level_index":102,"level_code":"FC1-2","time_sec":777600,"meat":72000000,"wood":72000000,"coal":14000000,"iron":3600000,"fire_crystal":158,"refined_fire_crystal":0},{"building_id":"B001","level_index":103,"level_code":"FC1-3","time_sec":777600,"meat":72000000,"wood":72000000,"coal":14000000,"iron":3600000,"fire_crystal":158,"refined_fire_crystal":0},{"building_id":"B001","level_index":104,"level_code":"FC1-4","time_sec":777600,"meat":72000000,"wood":72000000,"coal":14000000,"iron":3600000,"fire_crystal":158,"refined_fire_crystal":0},{"building_id":"B001","level_index":200,"level_code":"FC2","time_sec":777600,"meat":72000000,"wood":72000000,"coal":14000000,"iron":3600000,"fire_crystal":158,"refined_fire_crystal":0},{"building_id":"B001","level_index":201,"level_code":"FC2-1","time_sec":950400,"meat":79000000,"wood":79000000,"coal":15000000,"iron":3900000,"fire_crystal":238,"refined_fire_crystal":0},{"building_id":"B001","level_index":202,"level_code":"FC2-2","time_sec":950400,"meat":79000000,"wood":79000000,"coal":15000000,"iron":3900000,"fire_crystal":238,"refined_fire_crystal":0},{"building_id":"B001","level_index":203,"level_code":"FC2-3","time_sec":950400,"meat":79000000,"wood":79000000,"coal":15000000,"iron":3900000,"fire_crystal":238,"refined_fire_crystal":0},{"building_id":"B001","level_index":204,"level_code":"FC2-4","time_sec":950400,"meat":79000000,"wood":79000000,"coal":15000000,"iron":3900000,"fire_crystal":238,"refined_fire_crystal":0},{"building_id":"B001","level_index":300,"level_code":"FC3","time_sec":950400,"meat":79000000,"wood":79000000,"coal":15000000,"iron":3900000,"fire_crystal":238,"refined_fire_crystal":0},{"building_id":"B001","level_index":301,"level_code":"FC3-1","time_sec":1036800,"meat":82000000,"wood":82000000,"coal":16000000,"iron":4100000,"fire_crystal":280,"refined_fire_crystal":0},{"building_id":"B001","level_index":302,"level_code":"FC3-2","time_sec":1036800,"meat":82000000,"wood":82000000,"coal":16000000,"iron":4100000,"fire_crystal":280,"refined_fire_crystal":0},{"building_id":"B001","level_index":303,"level_code":"FC3-3","time_sec":1036800,"meat":82000000,"wood":82000000,"coal":16000000,"iron":4100000,"fire_crystal":280,"refined_fire_crystal":0},{"building_id":"B001","level_index":304,"level_code":"FC3-4","time_sec":1036800,"meat":82000000,"wood":82000000,"coal":16000000,"iron":4100000,"fire_crystal":280,"refined_fire_crystal":0},{"building_id":"B001","level_index":400,"level_code":"FC4","time_sec":1036800,"meat":82000000,"wood":82000000,"coal":16000000,"iron":4100000,"fire_crystal":280,"refined_fire_crystal":0},{"building_id":"B001","level_index":401,"level_code":"FC4-1","time_sec":1209600,"meat":84000000,"wood":84000000,"coal":16000000,"iron":4200000,"fire_crystal":335,"refined_fire_crystal":0},{"building_id":"B001","level_index":402,"level_code":"FC4-2","time_sec":1209600,"meat":84000000,"wood":84000000,"coal":16000000,"iron":4200000,"fire_crystal":335,"refined_fire_crystal":0},{"building_id":"B001","level_index":403,"level_code":"FC4-3","time_sec":1209600,"meat":84000000,"wood":84000000,"coal":16000000,"iron":4200000,"fire_crystal":335,"refined_fire_crystal":0},{"building_id":"B001","level_index":404,"level_code":"FC4-4","time_sec":1209600,"meat":84000000,"wood":84000000,"coal":16000000,"iron":4200000,"fire_crystal":335,"refined_fire_crystal":0},{"building_id":"B001","level_index":500,"level_code":"FC5","time_sec":1209600,"meat":84000000,"wood":84000000,"coal":16000000,"iron":4200000,"fire_crystal":335,"refined_fire_crystal":0},{"building_id":"B001","level_index":501,"level_code":"FC5-1","time_sec":1296000,"meat":96000000,"wood":96000000,"coal":19000000,"iron":4800000,"fire_crystal":200,"refined_fire_crystal":10},{"building_id":"B001","level_index":502,"level_code":"FC5-2","time_sec":1296000,"meat":96000000,"wood":96000000,"coal":19000000,"iron":4800000,"fire_crystal":200,"refined_fire_crystal":10},{"building_id":"B001","level_index":503,"level_code":"FC5-3","time_sec":1296000,"meat":96000000,"wood":96000000,"coal":19000000,"iron":4800000,"fire_crystal":200,"refined_fire_crystal":10},{"building_id":"B001","level_index":504,"level_code":"FC5-4","time_sec":1296000,"meat":96000000,"wood":96000000,"coal":19000000,"iron":4800000,"fire_crystal":200,"refined_fire_crystal":10},{"building_id":"B001","level_index":600,"level_code":"FC6","time_sec":1296000,"meat":96000000,"wood":96000000,"coal":19000000,"iron":4800000,"fire_crystal":100,"refined_fire_crystal":20},{"building_id":"B001","level_index":601,"level_code":"FC6-1","time_sec":1555200,"meat":100000000,"wood":100000000,"coal":21000000,"iron":5400000,"fire_crystal":240,"refined_fire_crystal":15},{"building_id":"B001","level_index":602,"level_code":"FC6-2","time_sec":1555200,"meat":100000000,"wood":100000000,"coal":21000000,"iron":5400000,"fire_crystal":240,"refined_fire_crystal":15},{"building_id":"B001","level_index":603,"level_code":"FC6-3","time_sec":1555200,"meat":100000000,"wood":100000000,"coal":21000000,"iron":5400000,"fire_crystal":240,"refined_fire_crystal":15},{"building_id":"B001","level_index":604,"level_code":"FC6-4","time_sec":1555200,"meat":100000000,"wood":100000000,"coal":21000000,"iron":5400000,"fire_crystal":240,"refined_fire_crystal":15},{"building_id":"B001","level_index":700,"level_code":"FC7","time_sec":1555200,"meat":100000000,"wood":100000000,"coal":21000000,"iron":5400000,"fire_crystal":120,"refined_fire_crystal":30},{"building_id":"B001","level_index":701,"level_code":"FC7-1","time_sec":1728000,"meat":130000000,"wood":130000000,"coal":26000000,"iron":6600000,"fire_crystal":240,"refined_fire_crystal":20},{"building_id":"B001","level_index":702,"level_code":"FC7-2","time_sec":1728000,"meat":130000000,"wood":130000000,"coal":26000000,"iron":6600000,"fire_crystal":240,"refined_fire_crystal":20},{"building_id":"B001","level_index":703,"level_code":"FC7-3","time_sec":1728000,"meat":130000000,"wood":130000000,"coal":26000000,"iron":6600000,"fire_crystal":240,"refined_fire_crystal":20},{"building_id":"B001","level_index":704,"level_code":"FC7-4","time_sec":1728000,"meat":130000000,"wood":130000000,"coal":26000000,"iron":6600000,"fire_crystal":240,"refined_fire_crystal":20},{"building_id":"B001","level_index":800,"level_code":"FC8","time_sec":1728000,"meat":130000000,"wood":130000000,"coal":26000000,"iron":6600000,"fire_crystal":120,"refined_fire_crystal":40},{"building_id":"B001","level_index":801,"level_code":"FC8-1","time_sec":1123200,"meat":140000000,"wood":140000000,"coal":29000000,"iron":7200000,"fire_crystal":280,"refined_fire_crystal":30},{"building_id":"B001","level_index":802,"level_code":"FC8-2","time_sec":1123200,"meat":140000000,"wood":140000000,"coal":29000000,"iron":7200000,"fire_crystal":280,"refined_fire_crystal":30},{"building_id":"B001","level_index":803,"level_code":"FC8-3","time_sec":1123200,"meat":140000000,"wood":140000000,"coal":29000000,"iron":7200000,"fire_crystal":280,"refined_fire_crystal":30},{"building_id":"B001","level_index":804,"level_code":"FC8-4","time_sec":1123200,"meat":140000000,"wood":140000000,"coal":29000000,"iron":7200000,"fire_crystal":280,"refined_fire_crystal":30},{"building_id":"B001","level_index":900,"level_code":"FC9","time_sec":1123200,"meat":140000000,"wood":140000000,"coal":29000000,"iron":7200000,"fire_crystal":140,"refined_fire_crystal":60},{"building_id":"B001","level_index":901,"level_code":"FC9-1","time_sec":1728000,"meat":160000000,"wood":160000000,"coal":33000000,"iron":8400000,"fire_crystal":350,"refined_fire_crystal":70},{"building_id":"B001","level_index":902,"level_code":"FC9-2","time_sec":1728000,"meat":160000000,"wood":160000000,"coal":33000000,"iron":8400000,"fire_crystal":350,"refined_fire_crystal":70},{"building_id":"B001","level_index":903,"level_code":"FC9-3","time_sec":1728000,"meat":160000000,"wood":160000000,"coal":33000000,"iron":8400000,"fire_crystal":350,"refined_fire_crystal":70},{"building_id":"B001","level_index":904,"level_code":"FC9-4","time_sec":1728000,"meat":160000000,"wood":160000000,"coal":33000000,"iron":8400000,"fire_crystal":350,"refined_fire_crystal":70},{"building_id":"B001","level_index":1000,"level_code":"FC10","time_sec":1728000,"meat":160000000,"wood":160000000,"coal":33000000,"iron":8400000,"fire_crystal":175,"refined_fire_crystal":140},{"building_id":"B002","level_index":1,"level_code":"30-1","time_sec":399120,"meat":13000000,"wood":13000000,"coal":2700000,"iron":679000,"fire_crystal":33,"refined_fire_crystal":0},{"building_id":"B002","level_index":2,"level_code":"30-2","time_sec":399120,"meat":13000000,"wood":13000000,"coal":2700000,"iron":679000,"fire_crystal":33,"refined_fire_crystal":0},{"building_id":"B002","level_index":3,"level_code":"30-3","time_sec":399120,"meat":13000000,"wood":13000000,"coal":2700000,"iron":679000,"fire_crystal":33,"refined_fire_crystal":0},{"building_id":"B002","level_index":4,"level_code":"30-4","time_sec":399120,"meat":13000000,"wood":13000000,"coal":2700000,"iron":679000,"fire_crystal":33,"refined_fire_crystal":0},{"building_id":"B002","level_index":100,"level_code":"FC1","time_sec":399120,"meat":13000000,"wood":13000000,"coal":2700000,"iron":679000,"fire_crystal":33,"refined_fire_crystal":0},{"building_id":"B002","level_index":101,"level_code":"FC1-1","time_sec":513180,"meat":14000000,"wood":14000000,"coal":2900000,"iron":720000,"fire_crystal":39,"refined_fire_crystal":0},{"building_id":"B002","level_index":102,"level_code":"FC1-2","time_sec":513180,"meat":14000000,"wood":14000000,"coal":2900000,"iron":720000,"fire_crystal":39,"refined_fire_crystal":0},{"building_id":"B002","level_index":103,"level_code":"FC1-3","time_sec":513180,"meat":14000000,"wood":14000000,"coal":2900000,"iron":720000,"fire_crystal":39,"refined_fire_crystal":0},{"building_id":"B002","level_index":104,"level_code":"FC1-4","time_sec":513180,"meat":14000000,"wood":14000000,"coal":2900000,"iron":720000,"fire_crystal":39,"refined_fire_crystal":0},{"building_id":"B002","level_index":200,"level_code":"FC2","time_sec":513180,"meat":14000000,"wood":14000000,"coal":2900000,"iron":720000,"fire_crystal":39,"refined_fire_crystal":0},{"building_id":"B002","level_index":201,"level_code":"FC2-1","time_sec":627240,"meat":15000000,"wood":15000000,"coal":3100000,"iron":790000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B002","level_index":202,"level_code":"FC2-2","time_sec":627240,"meat":15000000,"wood":15000000,"coal":3100000,"iron":790000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B002","level_index":203,"level_code":"FC2-3","time_sec":627240,"meat":15000000,"wood":15000000,"coal":3100000,"iron":790000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B002","level_index":204,"level_code":"FC2-4","time_sec":627240,"meat":15000000,"wood":15000000,"coal":3100000,"iron":790000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B002","level_index":300,"level_code":"FC3","time_sec":627240,"meat":15000000,"wood":15000000,"coal":3100000,"iron":790000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B002","level_index":301,"level_code":"FC3-1","time_sec":684240,"meat":16000000,"wood":16000000,"coal":3200000,"iron":820000,"fire_crystal":70,"refined_fire_crystal":0},{"building_id":"B002","level_index":302,"level_code":"FC3-2","time_sec":684240,"meat":16000000,"wood":16000000,"coal":3200000,"iron":820000,"fire_crystal":70,"refined_fire_crystal":0},{"building_id":"B002","level_index":303,"level_code":"FC3-3","time_sec":684240,"meat":16000000,"wood":16000000,"coal":3200000,"iron":820000,"fire_crystal":70,"refined_fire_crystal":0},{"building_id":"B002","level_index":304,"level_code":"FC3-4","time_sec":684240,"meat":16000000,"wood":16000000,"coal":3200000,"iron":820000,"fire_crystal":70,"refined_fire_crystal":0},{"building_id":"B002","level_index":400,"level_code":"FC4","time_sec":684240,"meat":16000000,"wood":16000000,"coal":3200000,"iron":820000,"fire_crystal":70,"refined_fire_crystal":0},{"building_id":"B002","level_index":401,"level_code":"FC4-1","time_sec":798300,"meat":16000000,"wood":16000000,"coal":3300000,"iron":840000,"fire_crystal":83,"refined_fire_crystal":0},{"building_id":"B002","level_index":402,"level_code":"FC4-2","time_sec":798300,"meat":16000000,"wood":16000000,"coal":3300000,"iron":840000,"fire_crystal":83,"refined_fire_crystal":0},{"building_id":"B002","level_index":403,"level_code":"FC4-3","time_sec":798300,"meat":16000000,"wood":16000000,"coal":3300000,"iron":840000,"fire_crystal":83,"refined_fire_crystal":0},{"building_id":"B002","level_index":404,"level_code":"FC4-4","time_sec":798300,"meat":16000000,"wood":16000000,"coal":3300000,"iron":840000,"fire_crystal":83,"refined_fire_crystal":0},{"building_id":"B002","level_index":500,"level_code":"FC5","time_sec":798300,"meat":16000000,"wood":16000000,"coal":3300000,"iron":840000,"fire_crystal":83,"refined_fire_crystal":0},{"building_id":"B002","level_index":501,"level_code":"FC5-1","time_sec":855360,"meat":19000000,"wood":19000000,"coal":3800000,"iron":960000,"fire_crystal":50,"refined_fire_crystal":2},{"building_id":"B002","level_index":502,"level_code":"FC5-2","time_sec":855360,"meat":19000000,"wood":19000000,"coal":3800000,"iron":960000,"fire_crystal":50,"refined_fire_crystal":2},{"building_id":"B002","level_index":503,"level_code":"FC5-3","time_sec":855360,"meat":19000000,"wood":19000000,"coal":3800000,"iron":960000,"fire_crystal":50,"refined_fire_crystal":2},{"building_id":"B002","level_index":504,"level_code":"FC5-4","time_sec":855360,"meat":19000000,"wood":19000000,"coal":3800000,"iron":960000,"fire_crystal":50,"refined_fire_crystal":2},{"building_id":"B002","level_index":600,"level_code":"FC6","time_sec":855360,"meat":19000000,"wood":19000000,"coal":3800000,"iron":960000,"fire_crystal":25,"refined_fire_crystal":5},{"building_id":"B002","level_index":601,"level_code":"FC6-1","time_sec":1026420,"meat":21000000,"wood":21000000,"coal":4300000,"iron":1000000,"fire_crystal":60,"refined_fire_crystal":3},{"building_id":"B002","level_index":602,"level_code":"FC6-2","time_sec":1026420,"meat":21000000,"wood":21000000,"coal":4300000,"iron":1000000,"fire_crystal":60,"refined_fire_crystal":3},{"building_id":"B002","level_index":603,"level_code":"FC6-3","time_sec":1026420,"meat":21000000,"wood":21000000,"coal":4300000,"iron":1000000,"fire_crystal":60,"refined_fire_crystal":3},{"building_id":"B002","level_index":604,"level_code":"FC6-4","time_sec":1026420,"meat":21000000,"wood":21000000,"coal":4300000,"iron":1000000,"fire_crystal":60,"refined_fire_crystal":3},{"building_id":"B002","level_index":700,"level_code":"FC7","time_sec":1026420,"meat":21000000,"wood":21000000,"coal":4300000,"iron":1000000,"fire_crystal":30,"refined_fire_crystal":7},{"building_id":"B002","level_index":701,"level_code":"FC7-1","time_sec":1140480,"meat":26000000,"wood":26000000,"coal":5300000,"iron":1300000,"fire_crystal":60,"refined_fire_crystal":5},{"building_id":"B002","level_index":702,"level_code":"FC7-2","time_sec":1140480,"meat":26000000,"wood":26000000,"coal":5300000,"iron":1300000,"fire_crystal":60,"refined_fire_crystal":5},{"building_id":"B002","level_index":703,"level_code":"FC7-3","time_sec":1140480,"meat":26000000,"wood":26000000,"coal":5300000,"iron":1300000,"fire_crystal":60,"refined_fire_crystal":5},{"building_id":"B002","level_index":704,"level_code":"FC7-4","time_sec":1140480,"meat":26000000,"wood":26000000,"coal":5300000,"iron":1300000,"fire_crystal":60,"refined_fire_crystal":5},{"building_id":"B002","level_index":800,"level_code":"FC8","time_sec":1140480,"meat":26000000,"wood":26000000,"coal":5300000,"iron":1300000,"fire_crystal":30,"refined_fire_crystal":10},{"building_id":"B002","level_index":801,"level_code":"FC8-1","time_sec":741300,"meat":29000000,"wood":29000000,"coal":5800000,"iron":1400000,"fire_crystal":70,"refined_fire_crystal":7},{"building_id":"B002","level_index":802,"level_code":"FC8-2","time_sec":741300,"meat":29000000,"wood":29000000,"coal":5800000,"iron":1400000,"fire_crystal":70,"refined_fire_crystal":7},{"building_id":"B002","level_index":803,"level_code":"FC8-3","time_sec":741300,"meat":29000000,"wood":29000000,"coal":5800000,"iron":1400000,"fire_crystal":70,"refined_fire_crystal":7},{"building_id":"B002","level_index":804,"level_code":"FC8-4","time_sec":741300,"meat":29000000,"wood":29000000,"coal":5800000,"iron":1400000,"fire_crystal":70,"refined_fire_crystal":7},{"building_id":"B002","level_index":900,"level_code":"FC9","time_sec":741300,"meat":29000000,"wood":29000000,"coal":5800000,"iron":1400000,"fire_crystal":35,"refined_fire_crystal":15},{"building_id":"B002","level_index":901,"level_code":"FC9-1","time_sec":1140480,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":87,"refined_fire_crystal":17},{"building_id":"B002","level_index":902,"level_code":"FC9-2","time_sec":1140480,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":87,"refined_fire_crystal":17},{"building_id":"B002","level_index":903,"level_code":"FC9-3","time_sec":1140480,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":87,"refined_fire_crystal":17},{"building_id":"B002","level_index":904,"level_code":"FC9-4","time_sec":1140480,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":87,"refined_fire_crystal":17},{"building_id":"B002","level_index":1000,"level_code":"FC10","time_sec":1140480,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":43,"refined_fire_crystal":35},{"building_id":"B003","level_index":1,"level_code":"30-1","time_sec":90720,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B003","level_index":2,"level_code":"30-2","time_sec":90720,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B003","level_index":3,"level_code":"30-3","time_sec":90720,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B003","level_index":4,"level_code":"30-4","time_sec":90720,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B003","level_index":100,"level_code":"FC1","time_sec":90720,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B003","level_index":101,"level_code":"FC1-1","time_sec":116640,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B003","level_index":102,"level_code":"FC1-2","time_sec":116640,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B003","level_index":103,"level_code":"FC1-3","time_sec":116640,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B003","level_index":104,"level_code":"FC1-4","time_sec":116640,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B003","level_index":200,"level_code":"FC2","time_sec":116640,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B003","level_index":201,"level_code":"FC2-1","time_sec":142560,"meat":27000000,"wood":27000000,"coal":5500000,"iron":1300000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B003","level_index":202,"level_code":"FC2-2","time_sec":142560,"meat":27000000,"wood":27000000,"coal":5500000,"iron":1300000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B003","level_index":203,"level_code":"FC2-3","time_sec":142560,"meat":27000000,"wood":27000000,"coal":5500000,"iron":1300000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B003","level_index":204,"level_code":"FC2-4","time_sec":142560,"meat":27000000,"wood":27000000,"coal":5500000,"iron":1300000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B003","level_index":300,"level_code":"FC3","time_sec":142560,"meat":27000000,"wood":27000000,"coal":5500000,"iron":1300000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B003","level_index":301,"level_code":"FC3-1","time_sec":155520,"meat":28000000,"wood":28000000,"coal":5700000,"iron":1400000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B003","level_index":302,"level_code":"FC3-2","time_sec":155520,"meat":28000000,"wood":28000000,"coal":5700000,"iron":1400000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B003","level_index":303,"level_code":"FC3-3","time_sec":155520,"meat":28000000,"wood":28000000,"coal":5700000,"iron":1400000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B003","level_index":304,"level_code":"FC3-4","time_sec":155520,"meat":28000000,"wood":28000000,"coal":5700000,"iron":1400000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B003","level_index":400,"level_code":"FC4","time_sec":155520,"meat":28000000,"wood":28000000,"coal":5700000,"iron":1400000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B003","level_index":401,"level_code":"FC4-1","time_sec":181440,"meat":29000000,"wood":29000000,"coal":5900000,"iron":1400000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B003","level_index":402,"level_code":"FC4-2","time_sec":181440,"meat":29000000,"wood":29000000,"coal":5900000,"iron":1400000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B003","level_index":403,"level_code":"FC4-3","time_sec":181440,"meat":29000000,"wood":29000000,"coal":5900000,"iron":1400000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B003","level_index":404,"level_code":"FC4-4","time_sec":181440,"meat":29000000,"wood":29000000,"coal":5900000,"iron":1400000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B003","level_index":500,"level_code":"FC5","time_sec":181440,"meat":29000000,"wood":29000000,"coal":5900000,"iron":1400000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B003","level_index":501,"level_code":"FC5-1","time_sec":194400,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B003","level_index":502,"level_code":"FC5-2","time_sec":194400,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B003","level_index":503,"level_code":"FC5-3","time_sec":194400,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B003","level_index":504,"level_code":"FC5-4","time_sec":194400,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B003","level_index":600,"level_code":"FC6","time_sec":194400,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":45,"refined_fire_crystal":9},{"building_id":"B003","level_index":601,"level_code":"FC6-1","time_sec":233280,"meat":38000000,"wood":38000000,"coal":7600000,"iron":1900000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B003","level_index":602,"level_code":"FC6-2","time_sec":233280,"meat":38000000,"wood":38000000,"coal":7600000,"iron":1900000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B003","level_index":603,"level_code":"FC6-3","time_sec":233280,"meat":38000000,"wood":38000000,"coal":7600000,"iron":1900000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B003","level_index":604,"level_code":"FC6-4","time_sec":233280,"meat":38000000,"wood":38000000,"coal":7600000,"iron":1900000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B003","level_index":700,"level_code":"FC7","time_sec":233280,"meat":38000000,"wood":38000000,"coal":7600000,"iron":1900000,"fire_crystal":54,"refined_fire_crystal":13},{"building_id":"B003","level_index":701,"level_code":"FC7-1","time_sec":259200,"meat":46000000,"wood":46000000,"coal":9300000,"iron":2300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B003","level_index":702,"level_code":"FC7-2","time_sec":259200,"meat":46000000,"wood":46000000,"coal":9300000,"iron":2300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B003","level_index":703,"level_code":"FC7-3","time_sec":259200,"meat":46000000,"wood":46000000,"coal":9300000,"iron":2300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B003","level_index":704,"level_code":"FC7-4","time_sec":259200,"meat":46000000,"wood":46000000,"coal":9300000,"iron":2300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B003","level_index":800,"level_code":"FC8","time_sec":259200,"meat":46000000,"wood":46000000,"coal":9300000,"iron":2300000,"fire_crystal":54,"refined_fire_crystal":19},{"building_id":"B003","level_index":801,"level_code":"FC8-1","time_sec":168480,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B003","level_index":802,"level_code":"FC8-2","time_sec":168480,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B003","level_index":803,"level_code":"FC8-3","time_sec":168480,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B003","level_index":804,"level_code":"FC8-4","time_sec":168480,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B003","level_index":900,"level_code":"FC9","time_sec":168480,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":63,"refined_fire_crystal":27},{"building_id":"B003","level_index":901,"level_code":"FC9-1","time_sec":259200,"meat":59000000,"wood":59000000,"coal":11000000,"iron":2900000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B003","level_index":902,"level_code":"FC9-2","time_sec":259200,"meat":59000000,"wood":59000000,"coal":11000000,"iron":2900000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B003","level_index":903,"level_code":"FC9-3","time_sec":259200,"meat":59000000,"wood":59000000,"coal":11000000,"iron":2900000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B003","level_index":904,"level_code":"FC9-4","time_sec":259200,"meat":59000000,"wood":59000000,"coal":11000000,"iron":2900000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B003","level_index":1000,"level_code":"FC10","time_sec":259200,"meat":59000000,"wood":59000000,"coal":11000000,"iron":2900000,"fire_crystal":78,"refined_fire_crystal":63},{"building_id":"B004","level_index":1,"level_code":"30-1","time_sec":90720,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B004","level_index":2,"level_code":"30-2","time_sec":90720,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B004","level_index":3,"level_code":"30-3","time_sec":90720,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B004","level_index":4,"level_code":"30-4","time_sec":90720,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B004","level_index":100,"level_code":"FC1","time_sec":90720,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B004","level_index":101,"level_code":"FC1-1","time_sec":116640,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B004","level_index":102,"level_code":"FC1-2","time_sec":116640,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B004","level_index":103,"level_code":"FC1-3","time_sec":116640,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B004","level_index":104,"level_code":"FC1-4","time_sec":116640,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B004","level_index":200,"level_code":"FC2","time_sec":116640,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B004","level_index":201,"level_code":"FC2-1","time_sec":142560,"meat":27000000,"wood":27000000,"coal":5500000,"iron":1300000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B004","level_index":202,"level_code":"FC2-2","time_sec":142560,"meat":27000000,"wood":27000000,"coal":5500000,"iron":1300000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B004","level_index":203,"level_code":"FC2-3","time_sec":142560,"meat":27000000,"wood":27000000,"coal":5500000,"iron":1300000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B004","level_index":204,"level_code":"FC2-4","time_sec":142560,"meat":27000000,"wood":27000000,"coal":5500000,"iron":1300000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B004","level_index":300,"level_code":"FC3","time_sec":142560,"meat":27000000,"wood":27000000,"coal":5500000,"iron":1300000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B004","level_index":301,"level_code":"FC3-1","time_sec":155520,"meat":28000000,"wood":28000000,"coal":5700000,"iron":1400000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B004","level_index":302,"level_code":"FC3-2","time_sec":155520,"meat":28000000,"wood":28000000,"coal":5700000,"iron":1400000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B004","level_index":303,"level_code":"FC3-3","time_sec":155520,"meat":28000000,"wood":28000000,"coal":5700000,"iron":1400000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B004","level_index":304,"level_code":"FC3-4","time_sec":155520,"meat":28000000,"wood":28000000,"coal":5700000,"iron":1400000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B004","level_index":400,"level_code":"FC4","time_sec":155520,"meat":28000000,"wood":28000000,"coal":5700000,"iron":1400000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B004","level_index":401,"level_code":"FC4-1","time_sec":181440,"meat":29000000,"wood":29000000,"coal":5900000,"iron":1400000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B004","level_index":402,"level_code":"FC4-2","time_sec":181440,"meat":29000000,"wood":29000000,"coal":5900000,"iron":1400000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B004","level_index":403,"level_code":"FC4-3","time_sec":181440,"meat":29000000,"wood":29000000,"coal":5900000,"iron":1400000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B004","level_index":404,"level_code":"FC4-4","time_sec":181440,"meat":29000000,"wood":29000000,"coal":5900000,"iron":1400000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B004","level_index":500,"level_code":"FC5","time_sec":181440,"meat":29000000,"wood":29000000,"coal":5900000,"iron":1400000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B004","level_index":501,"level_code":"FC5-1","time_sec":194400,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B004","level_index":502,"level_code":"FC5-2","time_sec":194400,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B004","level_index":503,"level_code":"FC5-3","time_sec":194400,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B004","level_index":504,"level_code":"FC5-4","time_sec":194400,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B004","level_index":600,"level_code":"FC6","time_sec":194400,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":45,"refined_fire_crystal":9},{"building_id":"B004","level_index":601,"level_code":"FC6-1","time_sec":233280,"meat":38000000,"wood":38000000,"coal":7600000,"iron":1900000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B004","level_index":602,"level_code":"FC6-2","time_sec":233280,"meat":38000000,"wood":38000000,"coal":7600000,"iron":1900000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B004","level_index":603,"level_code":"FC6-3","time_sec":233280,"meat":38000000,"wood":38000000,"coal":7600000,"iron":1900000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B004","level_index":604,"level_code":"FC6-4","time_sec":233280,"meat":38000000,"wood":38000000,"coal":7600000,"iron":1900000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B004","level_index":700,"level_code":"FC7","time_sec":233280,"meat":38000000,"wood":38000000,"coal":7600000,"iron":1900000,"fire_crystal":54,"refined_fire_crystal":13},{"building_id":"B004","level_index":701,"level_code":"FC7-1","time_sec":259200,"meat":46000000,"wood":46000000,"coal":9300000,"iron":2300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B004","level_index":702,"level_code":"FC7-2","time_sec":259200,"meat":46000000,"wood":46000000,"coal":9300000,"iron":2300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B004","level_index":703,"level_code":"FC7-3","time_sec":259200,"meat":46000000,"wood":46000000,"coal":9300000,"iron":2300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B004","level_index":704,"level_code":"FC7-4","time_sec":259200,"meat":46000000,"wood":46000000,"coal":9300000,"iron":2300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B004","level_index":800,"level_code":"FC8","time_sec":259200,"meat":46000000,"wood":46000000,"coal":9300000,"iron":2300000,"fire_crystal":54,"refined_fire_crystal":19},{"building_id":"B004","level_index":801,"level_code":"FC8-1","time_sec":168480,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B004","level_index":802,"level_code":"FC8-2","time_sec":168480,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B004","level_index":803,"level_code":"FC8-3","time_sec":168480,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B004","level_index":804,"level_code":"FC8-4","time_sec":168480,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B004","level_index":900,"level_code":"FC9","time_sec":168480,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":63,"refined_fire_crystal":27},{"building_id":"B004","level_index":901,"level_code":"FC9-1","time_sec":259200,"meat":59000000,"wood":59000000,"coal":11000000,"iron":2900000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B004","level_index":902,"level_code":"FC9-2","time_sec":259200,"meat":59000000,"wood":59000000,"coal":11000000,"iron":2900000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B004","level_index":903,"level_code":"FC9-3","time_sec":259200,"meat":59000000,"wood":59000000,"coal":11000000,"iron":2900000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B004","level_index":904,"level_code":"FC9-4","time_sec":259200,"meat":59000000,"wood":59000000,"coal":11000000,"iron":2900000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B004","level_index":1000,"level_code":"FC10","time_sec":259200,"meat":59000000,"wood":59000000,"coal":11000000,"iron":2900000,"fire_crystal":78,"refined_fire_crystal":63},{"building_id":"B005","level_index":1,"level_code":"30-1","time_sec":90720,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B005","level_index":2,"level_code":"30-2","time_sec":90720,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B005","level_index":3,"level_code":"30-3","time_sec":90720,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B005","level_index":4,"level_code":"30-4","time_sec":90720,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B005","level_index":100,"level_code":"FC1","time_sec":90720,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":59,"refined_fire_crystal":0},{"building_id":"B005","level_index":101,"level_code":"FC1-1","time_sec":116640,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B005","level_index":102,"level_code":"FC1-2","time_sec":116640,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B005","level_index":103,"level_code":"FC1-3","time_sec":116640,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B005","level_index":104,"level_code":"FC1-4","time_sec":116640,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B005","level_index":200,"level_code":"FC2","time_sec":116640,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B005","level_index":201,"level_code":"FC2-1","time_sec":142560,"meat":27000000,"wood":27000000,"coal":5500000,"iron":1300000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B005","level_index":202,"level_code":"FC2-2","time_sec":142560,"meat":27000000,"wood":27000000,"coal":5500000,"iron":1300000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B005","level_index":203,"level_code":"FC2-3","time_sec":142560,"meat":27000000,"wood":27000000,"coal":5500000,"iron":1300000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B005","level_index":204,"level_code":"FC2-4","time_sec":142560,"meat":27000000,"wood":27000000,"coal":5500000,"iron":1300000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B005","level_index":300,"level_code":"FC3","time_sec":142560,"meat":27000000,"wood":27000000,"coal":5500000,"iron":1300000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B005","level_index":301,"level_code":"FC3-1","time_sec":155520,"meat":28000000,"wood":28000000,"coal":5700000,"iron":1400000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B005","level_index":302,"level_code":"FC3-2","time_sec":155520,"meat":28000000,"wood":28000000,"coal":5700000,"iron":1400000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B005","level_index":303,"level_code":"FC3-3","time_sec":155520,"meat":28000000,"wood":28000000,"coal":5700000,"iron":1400000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B005","level_index":304,"level_code":"FC3-4","time_sec":155520,"meat":28000000,"wood":28000000,"coal":5700000,"iron":1400000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B005","level_index":400,"level_code":"FC4","time_sec":155520,"meat":28000000,"wood":28000000,"coal":5700000,"iron":1400000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B005","level_index":401,"level_code":"FC4-1","time_sec":181440,"meat":29000000,"wood":29000000,"coal":5900000,"iron":1400000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B005","level_index":402,"level_code":"FC4-2","time_sec":181440,"meat":29000000,"wood":29000000,"coal":5900000,"iron":1400000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B005","level_index":403,"level_code":"FC4-3","time_sec":181440,"meat":29000000,"wood":29000000,"coal":5900000,"iron":1400000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B005","level_index":404,"level_code":"FC4-4","time_sec":181440,"meat":29000000,"wood":29000000,"coal":5900000,"iron":1400000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B005","level_index":500,"level_code":"FC5","time_sec":181440,"meat":29000000,"wood":29000000,"coal":5900000,"iron":1400000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B005","level_index":501,"level_code":"FC5-1","time_sec":194400,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B005","level_index":502,"level_code":"FC5-2","time_sec":194400,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B005","level_index":503,"level_code":"FC5-3","time_sec":194400,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B005","level_index":504,"level_code":"FC5-4","time_sec":194400,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B005","level_index":600,"level_code":"FC6","time_sec":194400,"meat":33000000,"wood":33000000,"coal":6700000,"iron":1600000,"fire_crystal":45,"refined_fire_crystal":9},{"building_id":"B005","level_index":601,"level_code":"FC6-1","time_sec":233280,"meat":38000000,"wood":38000000,"coal":7600000,"iron":1900000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B005","level_index":602,"level_code":"FC6-2","time_sec":233280,"meat":38000000,"wood":38000000,"coal":7600000,"iron":1900000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B005","level_index":603,"level_code":"FC6-3","time_sec":233280,"meat":38000000,"wood":38000000,"coal":7600000,"iron":1900000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B005","level_index":604,"level_code":"FC6-4","time_sec":233280,"meat":38000000,"wood":38000000,"coal":7600000,"iron":1900000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B005","level_index":700,"level_code":"FC7","time_sec":233280,"meat":38000000,"wood":38000000,"coal":7600000,"iron":1900000,"fire_crystal":54,"refined_fire_crystal":13},{"building_id":"B005","level_index":701,"level_code":"FC7-1","time_sec":259200,"meat":46000000,"wood":46000000,"coal":9300000,"iron":2300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B005","level_index":702,"level_code":"FC7-2","time_sec":259200,"meat":46000000,"wood":46000000,"coal":9300000,"iron":2300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B005","level_index":703,"level_code":"FC7-3","time_sec":259200,"meat":46000000,"wood":46000000,"coal":9300000,"iron":2300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B005","level_index":704,"level_code":"FC7-4","time_sec":259200,"meat":46000000,"wood":46000000,"coal":9300000,"iron":2300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B005","level_index":800,"level_code":"FC8","time_sec":259200,"meat":46000000,"wood":46000000,"coal":9300000,"iron":2300000,"fire_crystal":54,"refined_fire_crystal":19},{"building_id":"B005","level_index":801,"level_code":"FC8-1","time_sec":168480,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B005","level_index":802,"level_code":"FC8-2","time_sec":168480,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B005","level_index":803,"level_code":"FC8-3","time_sec":168480,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B005","level_index":804,"level_code":"FC8-4","time_sec":168480,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B005","level_index":900,"level_code":"FC9","time_sec":168480,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":63,"refined_fire_crystal":27},{"building_id":"B005","level_index":901,"level_code":"FC9-1","time_sec":259200,"meat":59000000,"wood":59000000,"coal":11000000,"iron":2900000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B005","level_index":902,"level_code":"FC9-2","time_sec":259200,"meat":59000000,"wood":59000000,"coal":11000000,"iron":2900000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B005","level_index":903,"level_code":"FC9-3","time_sec":259200,"meat":59000000,"wood":59000000,"coal":11000000,"iron":2900000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B005","level_index":904,"level_code":"FC9-4","time_sec":259200,"meat":59000000,"wood":59000000,"coal":11000000,"iron":2900000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B005","level_index":1000,"level_code":"FC10","time_sec":259200,"meat":59000000,"wood":59000000,"coal":11000000,"iron":2900000,"fire_crystal":78,"refined_fire_crystal":63},{"building_id":"B006","level_index":1,"level_code":"30-1","time_sec":72570,"meat":20000000,"wood":20000000,"coal":4000000,"iron":1000000,"fire_crystal":26,"refined_fire_crystal":0},{"building_id":"B006","level_index":2,"level_code":"30-2","time_sec":72570,"meat":20000000,"wood":20000000,"coal":4000000,"iron":1000000,"fire_crystal":26,"refined_fire_crystal":0},{"building_id":"B006","level_index":3,"level_code":"30-3","time_sec":72570,"meat":20000000,"wood":20000000,"coal":4000000,"iron":1000000,"fire_crystal":26,"refined_fire_crystal":0},{"building_id":"B006","level_index":4,"level_code":"30-4","time_sec":72570,"meat":20000000,"wood":20000000,"coal":4000000,"iron":1000000,"fire_crystal":26,"refined_fire_crystal":0},{"building_id":"B006","level_index":100,"level_code":"FC1","time_sec":72570,"meat":20000000,"wood":20000000,"coal":4000000,"iron":1000000,"fire_crystal":26,"refined_fire_crystal":0},{"building_id":"B006","level_index":101,"level_code":"FC1-1","time_sec":93300,"meat":21000000,"wood":21000000,"coal":4300000,"iron":1000000,"fire_crystal":31,"refined_fire_crystal":0},{"building_id":"B006","level_index":102,"level_code":"FC1-2","time_sec":93300,"meat":21000000,"wood":21000000,"coal":4300000,"iron":1000000,"fire_crystal":31,"refined_fire_crystal":0},{"building_id":"B006","level_index":103,"level_code":"FC1-3","time_sec":93300,"meat":21000000,"wood":21000000,"coal":4300000,"iron":1000000,"fire_crystal":31,"refined_fire_crystal":0},{"building_id":"B006","level_index":104,"level_code":"FC1-4","time_sec":93300,"meat":21000000,"wood":21000000,"coal":4300000,"iron":1000000,"fire_crystal":31,"refined_fire_crystal":0},{"building_id":"B006","level_index":200,"level_code":"FC2","time_sec":93300,"meat":21000000,"wood":21000000,"coal":4300000,"iron":1000000,"fire_crystal":31,"refined_fire_crystal":0},{"building_id":"B006","level_index":201,"level_code":"FC2-1","time_sec":114000,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":47,"refined_fire_crystal":0},{"building_id":"B006","level_index":202,"level_code":"FC2-2","time_sec":114000,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":47,"refined_fire_crystal":0},{"building_id":"B006","level_index":203,"level_code":"FC2-3","time_sec":114000,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":47,"refined_fire_crystal":0},{"building_id":"B006","level_index":204,"level_code":"FC2-4","time_sec":114000,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":47,"refined_fire_crystal":0},{"building_id":"B006","level_index":300,"level_code":"FC3","time_sec":114000,"meat":23000000,"wood":23000000,"coal":4700000,"iron":1100000,"fire_crystal":47,"refined_fire_crystal":0},{"building_id":"B006","level_index":301,"level_code":"FC3-1","time_sec":124380,"meat":24000000,"wood":24000000,"coal":4900000,"iron":1200000,"fire_crystal":56,"refined_fire_crystal":0},{"building_id":"B006","level_index":302,"level_code":"FC3-2","time_sec":124380,"meat":24000000,"wood":24000000,"coal":4900000,"iron":1200000,"fire_crystal":56,"refined_fire_crystal":0},{"building_id":"B006","level_index":303,"level_code":"FC3-3","time_sec":124380,"meat":24000000,"wood":24000000,"coal":4900000,"iron":1200000,"fire_crystal":56,"refined_fire_crystal":0},{"building_id":"B006","level_index":304,"level_code":"FC3-4","time_sec":124380,"meat":24000000,"wood":24000000,"coal":4900000,"iron":1200000,"fire_crystal":56,"refined_fire_crystal":0},{"building_id":"B006","level_index":400,"level_code":"FC4","time_sec":124380,"meat":24000000,"wood":24000000,"coal":4900000,"iron":1200000,"fire_crystal":56,"refined_fire_crystal":0},{"building_id":"B006","level_index":401,"level_code":"FC4-1","time_sec":145860,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":67,"refined_fire_crystal":0},{"building_id":"B006","level_index":402,"level_code":"FC4-2","time_sec":145860,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":67,"refined_fire_crystal":0},{"building_id":"B006","level_index":403,"level_code":"FC4-3","time_sec":145860,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":67,"refined_fire_crystal":0},{"building_id":"B006","level_index":404,"level_code":"FC4-4","time_sec":145860,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":67,"refined_fire_crystal":0},{"building_id":"B006","level_index":500,"level_code":"FC5","time_sec":145860,"meat":25000000,"wood":25000000,"coal":5000000,"iron":1200000,"fire_crystal":67,"refined_fire_crystal":0},{"building_id":"B006","level_index":501,"level_code":"FC5-1","time_sec":155520,"meat":29000000,"wood":29000000,"coal":5800000,"iron":1400000,"fire_crystal":40,"refined_fire_crystal":2},{"building_id":"B006","level_index":502,"level_code":"FC5-2","time_sec":155520,"meat":29000000,"wood":29000000,"coal":5800000,"iron":1400000,"fire_crystal":40,"refined_fire_crystal":2},{"building_id":"B006","level_index":503,"level_code":"FC5-3","time_sec":155520,"meat":29000000,"wood":29000000,"coal":5800000,"iron":1400000,"fire_crystal":40,"refined_fire_crystal":2},{"building_id":"B006","level_index":504,"level_code":"FC5-4","time_sec":155520,"meat":29000000,"wood":29000000,"coal":5800000,"iron":1400000,"fire_crystal":40,"refined_fire_crystal":2},{"building_id":"B006","level_index":600,"level_code":"FC6","time_sec":155520,"meat":29000000,"wood":29000000,"coal":5800000,"iron":1400000,"fire_crystal":20,"refined_fire_crystal":4},{"building_id":"B006","level_index":601,"level_code":"FC6-1","time_sec":186600,"meat":32000000,"wood":32000000,"coal":6500000,"iron":1500000,"fire_crystal":48,"refined_fire_crystal":3},{"building_id":"B006","level_index":602,"level_code":"FC6-2","time_sec":186600,"meat":32000000,"wood":32000000,"coal":6500000,"iron":1500000,"fire_crystal":48,"refined_fire_crystal":3},{"building_id":"B006","level_index":603,"level_code":"FC6-3","time_sec":186600,"meat":32000000,"wood":32000000,"coal":6500000,"iron":1500000,"fire_crystal":48,"refined_fire_crystal":3},{"building_id":"B006","level_index":604,"level_code":"FC6-4","time_sec":186600,"meat":32000000,"wood":32000000,"coal":6500000,"iron":1500000,"fire_crystal":48,"refined_fire_crystal":3},{"building_id":"B006","level_index":700,"level_code":"FC7","time_sec":186600,"meat":32000000,"wood":32000000,"coal":6500000,"iron":1500000,"fire_crystal":24,"refined_fire_crystal":6},{"building_id":"B006","level_index":701,"level_code":"FC7-1","time_sec":207360,"meat":39000000,"wood":39000000,"coal":7900000,"iron":1900000,"fire_crystal":48,"refined_fire_crystal":4},{"building_id":"B006","level_index":702,"level_code":"FC7-2","time_sec":207360,"meat":39000000,"wood":39000000,"coal":7900000,"iron":1900000,"fire_crystal":48,"refined_fire_crystal":4},{"building_id":"B006","level_index":703,"level_code":"FC7-3","time_sec":207360,"meat":39000000,"wood":39000000,"coal":7900000,"iron":1900000,"fire_crystal":48,"refined_fire_crystal":4},{"building_id":"B006","level_index":704,"level_code":"FC7-4","time_sec":207360,"meat":39000000,"wood":39000000,"coal":7900000,"iron":1900000,"fire_crystal":48,"refined_fire_crystal":4},{"building_id":"B006","level_index":800,"level_code":"FC8","time_sec":207360,"meat":39000000,"wood":39000000,"coal":7900000,"iron":1900000,"fire_crystal":24,"refined_fire_crystal":8},{"building_id":"B006","level_index":801,"level_code":"FC8-1","time_sec":134760,"meat":43000000,"wood":43000000,"coal":8700000,"iron":2100000,"fire_crystal":56,"refined_fire_crystal":6},{"building_id":"B006","level_index":802,"level_code":"FC8-2","time_sec":134760,"meat":43000000,"wood":43000000,"coal":8700000,"iron":2100000,"fire_crystal":56,"refined_fire_crystal":6},{"building_id":"B006","level_index":803,"level_code":"FC8-3","time_sec":134760,"meat":43000000,"wood":43000000,"coal":8700000,"iron":2100000,"fire_crystal":56,"refined_fire_crystal":6},{"building_id":"B006","level_index":804,"level_code":"FC8-4","time_sec":134760,"meat":43000000,"wood":43000000,"coal":8700000,"iron":2100000,"fire_crystal":56,"refined_fire_crystal":6},{"building_id":"B006","level_index":900,"level_code":"FC9","time_sec":134760,"meat":43000000,"wood":43000000,"coal":8700000,"iron":2100000,"fire_crystal":28,"refined_fire_crystal":12},{"building_id":"B006","level_index":901,"level_code":"FC9-1","time_sec":207360,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":70,"refined_fire_crystal":14},{"building_id":"B006","level_index":902,"level_code":"FC9-2","time_sec":207360,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":70,"refined_fire_crystal":14},{"building_id":"B006","level_index":903,"level_code":"FC9-3","time_sec":207360,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":70,"refined_fire_crystal":14},{"building_id":"B006","level_index":904,"level_code":"FC9-4","time_sec":207360,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":70,"refined_fire_crystal":14},{"building_id":"B006","level_index":1000,"level_code":"FC10","time_sec":207360,"meat":50000000,"wood":50000000,"coal":10000000,"iron":2500000,"fire_crystal":35,"refined_fire_crystal":28},{"building_id":"B007","level_index":1,"level_code":"30-1","time_sec":84660,"meat":16000000,"wood":16000000,"coal":3300000,"iron":840000,"fire_crystal":26,"refined_fire_crystal":0},{"building_id":"B007","level_index":2,"level_code":"30-2","time_sec":84660,"meat":16000000,"wood":16000000,"coal":3300000,"iron":840000,"fire_crystal":26,"refined_fire_crystal":0},{"building_id":"B007","level_index":3,"level_code":"30-3","time_sec":84660,"meat":16000000,"wood":16000000,"coal":3300000,"iron":840000,"fire_crystal":26,"refined_fire_crystal":0},{"building_id":"B007","level_index":4,"level_code":"30-4","time_sec":84660,"meat":16000000,"wood":16000000,"coal":3300000,"iron":840000,"fire_crystal":26,"refined_fire_crystal":0},{"building_id":"B007","level_index":100,"level_code":"FC1","time_sec":84660,"meat":16000000,"wood":16000000,"coal":3300000,"iron":840000,"fire_crystal":26,"refined_fire_crystal":0},{"building_id":"B007","level_index":101,"level_code":"FC1-1","time_sec":108840,"meat":18000000,"wood":18000000,"coal":3600000,"iron":900000,"fire_crystal":31,"refined_fire_crystal":0},{"building_id":"B007","level_index":102,"level_code":"FC1-2","time_sec":108840,"meat":18000000,"wood":18000000,"coal":3600000,"iron":900000,"fire_crystal":31,"refined_fire_crystal":0},{"building_id":"B007","level_index":103,"level_code":"FC1-3","time_sec":108840,"meat":18000000,"wood":18000000,"coal":3600000,"iron":900000,"fire_crystal":31,"refined_fire_crystal":0},{"building_id":"B007","level_index":104,"level_code":"FC1-4","time_sec":108840,"meat":18000000,"wood":18000000,"coal":3600000,"iron":900000,"fire_crystal":31,"refined_fire_crystal":0},{"building_id":"B007","level_index":200,"level_code":"FC2","time_sec":108840,"meat":18000000,"wood":18000000,"coal":3600000,"iron":900000,"fire_crystal":31,"refined_fire_crystal":0},{"building_id":"B007","level_index":201,"level_code":"FC2-1","time_sec":133020,"meat":19000000,"wood":19000000,"coal":3900000,"iron":990000,"fire_crystal":47,"refined_fire_crystal":0},{"building_id":"B007","level_index":202,"level_code":"FC2-2","time_sec":133020,"meat":19000000,"wood":19000000,"coal":3900000,"iron":990000,"fire_crystal":47,"refined_fire_crystal":0},{"building_id":"B007","level_index":203,"level_code":"FC2-3","time_sec":133020,"meat":19000000,"wood":19000000,"coal":3900000,"iron":990000,"fire_crystal":47,"refined_fire_crystal":0},{"building_id":"B007","level_index":204,"level_code":"FC2-4","time_sec":133020,"meat":19000000,"wood":19000000,"coal":3900000,"iron":990000,"fire_crystal":47,"refined_fire_crystal":0},{"building_id":"B007","level_index":300,"level_code":"FC3","time_sec":133020,"meat":19000000,"wood":19000000,"coal":3900000,"iron":990000,"fire_crystal":47,"refined_fire_crystal":0},{"building_id":"B007","level_index":301,"level_code":"FC3-1","time_sec":145140,"meat":20000000,"wood":20000000,"coal":4100000,"iron":1000000,"fire_crystal":56,"refined_fire_crystal":0},{"building_id":"B007","level_index":302,"level_code":"FC3-2","time_sec":145140,"meat":20000000,"wood":20000000,"coal":4100000,"iron":1000000,"fire_crystal":56,"refined_fire_crystal":0},{"building_id":"B007","level_index":303,"level_code":"FC3-3","time_sec":145140,"meat":20000000,"wood":20000000,"coal":4100000,"iron":1000000,"fire_crystal":56,"refined_fire_crystal":0},{"building_id":"B007","level_index":304,"level_code":"FC3-4","time_sec":145140,"meat":20000000,"wood":20000000,"coal":4100000,"iron":1000000,"fire_crystal":56,"refined_fire_crystal":0},{"building_id":"B007","level_index":400,"level_code":"FC4","time_sec":145140,"meat":20000000,"wood":20000000,"coal":4100000,"iron":1000000,"fire_crystal":56,"refined_fire_crystal":0},{"building_id":"B007","level_index":401,"level_code":"FC4-1","time_sec":169320,"meat":21000000,"wood":21000000,"coal":4200000,"iron":1000000,"fire_crystal":67,"refined_fire_crystal":0},{"building_id":"B007","level_index":402,"level_code":"FC4-2","time_sec":169320,"meat":21000000,"wood":21000000,"coal":4200000,"iron":1000000,"fire_crystal":67,"refined_fire_crystal":0},{"building_id":"B007","level_index":403,"level_code":"FC4-3","time_sec":169320,"meat":21000000,"wood":21000000,"coal":4200000,"iron":1000000,"fire_crystal":67,"refined_fire_crystal":0},{"building_id":"B007","level_index":404,"level_code":"FC4-4","time_sec":169320,"meat":21000000,"wood":21000000,"coal":4200000,"iron":1000000,"fire_crystal":67,"refined_fire_crystal":0},{"building_id":"B007","level_index":500,"level_code":"FC5","time_sec":169320,"meat":21000000,"wood":21000000,"coal":4200000,"iron":1000000,"fire_crystal":67,"refined_fire_crystal":0},{"building_id":"B007","level_index":501,"level_code":"FC5-1","time_sec":181440,"meat":24000000,"wood":24000000,"coal":4800000,"iron":1200000,"fire_crystal":40,"refined_fire_crystal":2},{"building_id":"B007","level_index":502,"level_code":"FC5-2","time_sec":181440,"meat":24000000,"wood":24000000,"coal":4800000,"iron":1200000,"fire_crystal":40,"refined_fire_crystal":2},{"building_id":"B007","level_index":503,"level_code":"FC5-3","time_sec":181440,"meat":24000000,"wood":24000000,"coal":4800000,"iron":1200000,"fire_crystal":40,"refined_fire_crystal":2},{"building_id":"B007","level_index":504,"level_code":"FC5-4","time_sec":181440,"meat":24000000,"wood":24000000,"coal":4800000,"iron":1200000,"fire_crystal":40,"refined_fire_crystal":2},{"building_id":"B007","level_index":600,"level_code":"FC6","time_sec":181440,"meat":24000000,"wood":24000000,"coal":4800000,"iron":1200000,"fire_crystal":20,"refined_fire_crystal":4},{"building_id":"B007","level_index":601,"level_code":"FC6-1","time_sec":217680,"meat":27000000,"wood":27000000,"coal":5400000,"iron":1300000,"fire_crystal":48,"refined_fire_crystal":3},{"building_id":"B007","level_index":602,"level_code":"FC6-2","time_sec":217680,"meat":27000000,"wood":27000000,"coal":5400000,"iron":1300000,"fire_crystal":48,"refined_fire_crystal":3},{"building_id":"B007","level_index":603,"level_code":"FC6-3","time_sec":217680,"meat":27000000,"wood":27000000,"coal":5400000,"iron":1300000,"fire_crystal":48,"refined_fire_crystal":3},{"building_id":"B007","level_index":604,"level_code":"FC6-4","time_sec":217680,"meat":27000000,"wood":27000000,"coal":5400000,"iron":1300000,"fire_crystal":48,"refined_fire_crystal":3},{"building_id":"B007","level_index":700,"level_code":"FC7","time_sec":217680,"meat":27000000,"wood":27000000,"coal":5400000,"iron":1300000,"fire_crystal":24,"refined_fire_crystal":6},{"building_id":"B007","level_index":701,"level_code":"FC7-1","time_sec":241920,"meat":33000000,"wood":33000000,"coal":6600000,"iron":1600000,"fire_crystal":48,"refined_fire_crystal":4},{"building_id":"B007","level_index":702,"level_code":"FC7-2","time_sec":241920,"meat":33000000,"wood":33000000,"coal":6600000,"iron":1600000,"fire_crystal":48,"refined_fire_crystal":4},{"building_id":"B007","level_index":703,"level_code":"FC7-3","time_sec":241920,"meat":33000000,"wood":33000000,"coal":6600000,"iron":1600000,"fire_crystal":48,"refined_fire_crystal":4},{"building_id":"B007","level_index":704,"level_code":"FC7-4","time_sec":241920,"meat":33000000,"wood":33000000,"coal":6600000,"iron":1600000,"fire_crystal":48,"refined_fire_crystal":4},{"building_id":"B007","level_index":800,"level_code":"FC8","time_sec":241920,"meat":33000000,"wood":33000000,"coal":6600000,"iron":1600000,"fire_crystal":24,"refined_fire_crystal":8},{"building_id":"B007","level_index":801,"level_code":"FC8-1","time_sec":157200,"meat":36000000,"wood":36000000,"coal":7200000,"iron":1800000,"fire_crystal":56,"refined_fire_crystal":6},{"building_id":"B007","level_index":802,"level_code":"FC8-2","time_sec":157200,"meat":36000000,"wood":36000000,"coal":7200000,"iron":1800000,"fire_crystal":56,"refined_fire_crystal":6},{"building_id":"B007","level_index":803,"level_code":"FC8-3","time_sec":157200,"meat":36000000,"wood":36000000,"coal":7200000,"iron":1800000,"fire_crystal":56,"refined_fire_crystal":6},{"building_id":"B007","level_index":804,"level_code":"FC8-4","time_sec":157200,"meat":36000000,"wood":36000000,"coal":7200000,"iron":1800000,"fire_crystal":56,"refined_fire_crystal":6},{"building_id":"B007","level_index":900,"level_code":"FC9","time_sec":157200,"meat":36000000,"wood":36000000,"coal":7200000,"iron":1800000,"fire_crystal":28,"refined_fire_crystal":12},{"building_id":"B007","level_index":901,"level_code":"FC9-1","time_sec":241920,"meat":42000000,"wood":42000000,"coal":8400000,"iron":2100000,"fire_crystal":70,"refined_fire_crystal":14},{"building_id":"B007","level_index":902,"level_code":"FC9-2","time_sec":241920,"meat":42000000,"wood":42000000,"coal":8400000,"iron":2100000,"fire_crystal":70,"refined_fire_crystal":14},{"building_id":"B007","level_index":903,"level_code":"FC9-3","time_sec":241920,"meat":42000000,"wood":42000000,"coal":8400000,"iron":2100000,"fire_crystal":70,"refined_fire_crystal":14},{"building_id":"B007","level_index":904,"level_code":"FC9-4","time_sec":241920,"meat":42000000,"wood":42000000,"coal":8400000,"iron":2100000,"fire_crystal":70,"refined_fire_crystal":14},{"building_id":"B007","level_index":1000,"level_code":"FC10","time_sec":241920,"meat":42000000,"wood":42000000,"coal":8400000,"iron":2100000,"fire_crystal":35,"refined_fire_crystal":28},{"building_id":"B008","level_index":100,"level_code":"FC1","time_sec":2,"meat":0,"wood":0,"coal":0,"iron":0,"fire_crystal":0,"refined_fire_crystal":0},{"building_id":"B008","level_index":101,"level_code":"FC1-1","time_sec":155520,"meat":36000000,"wood":36000000,"coal":7200000,"iron":1800000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B008","level_index":102,"level_code":"FC1-2","time_sec":155520,"meat":36000000,"wood":36000000,"coal":7200000,"iron":1800000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B008","level_index":103,"level_code":"FC1-3","time_sec":155520,"meat":36000000,"wood":36000000,"coal":7200000,"iron":1800000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B008","level_index":104,"level_code":"FC1-4","time_sec":155520,"meat":36000000,"wood":36000000,"coal":7200000,"iron":1800000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B008","level_index":200,"level_code":"FC2","time_sec":155520,"meat":36000000,"wood":36000000,"coal":7200000,"iron":1800000,"fire_crystal":71,"refined_fire_crystal":0},{"building_id":"B008","level_index":201,"level_code":"FC2-1","time_sec":190080,"meat":39000000,"wood":39000000,"coal":7900000,"iron":1900000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B008","level_index":202,"level_code":"FC2-2","time_sec":190080,"meat":39000000,"wood":39000000,"coal":7900000,"iron":1900000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B008","level_index":203,"level_code":"FC2-3","time_sec":190080,"meat":39000000,"wood":39000000,"coal":7900000,"iron":1900000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B008","level_index":204,"level_code":"FC2-4","time_sec":190080,"meat":39000000,"wood":39000000,"coal":7900000,"iron":1900000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B008","level_index":300,"level_code":"FC3","time_sec":190080,"meat":39000000,"wood":39000000,"coal":7900000,"iron":1900000,"fire_crystal":107,"refined_fire_crystal":0},{"building_id":"B008","level_index":301,"level_code":"FC3-1","time_sec":207360,"meat":41000000,"wood":41000000,"coal":8200000,"iron":2000000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B008","level_index":302,"level_code":"FC3-2","time_sec":207360,"meat":41000000,"wood":41000000,"coal":8200000,"iron":2000000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B008","level_index":303,"level_code":"FC3-3","time_sec":207360,"meat":41000000,"wood":41000000,"coal":8200000,"iron":2000000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B008","level_index":304,"level_code":"FC3-4","time_sec":207360,"meat":41000000,"wood":41000000,"coal":8200000,"iron":2000000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B008","level_index":400,"level_code":"FC4","time_sec":207360,"meat":41000000,"wood":41000000,"coal":8200000,"iron":2000000,"fire_crystal":126,"refined_fire_crystal":0},{"building_id":"B008","level_index":401,"level_code":"FC4-1","time_sec":241920,"meat":42000000,"wood":42000000,"coal":8200000,"iron":2100000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B008","level_index":402,"level_code":"FC4-2","time_sec":241920,"meat":42000000,"wood":42000000,"coal":8200000,"iron":2100000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B008","level_index":403,"level_code":"FC4-3","time_sec":241920,"meat":42000000,"wood":42000000,"coal":8200000,"iron":2100000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B008","level_index":404,"level_code":"FC4-4","time_sec":241920,"meat":42000000,"wood":42000000,"coal":8200000,"iron":2100000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B008","level_index":500,"level_code":"FC5","time_sec":241920,"meat":42000000,"wood":42000000,"coal":8200000,"iron":2100000,"fire_crystal":150,"refined_fire_crystal":0},{"building_id":"B008","level_index":501,"level_code":"FC5-1","time_sec":259200,"meat":48000000,"wood":48000000,"coal":9600000,"iron":2400000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B008","level_index":502,"level_code":"FC5-2","time_sec":259200,"meat":48000000,"wood":48000000,"coal":9600000,"iron":2400000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B008","level_index":503,"level_code":"FC5-3","time_sec":259200,"meat":48000000,"wood":48000000,"coal":9600000,"iron":2400000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B008","level_index":504,"level_code":"FC5-4","time_sec":259200,"meat":48000000,"wood":48000000,"coal":9600000,"iron":2400000,"fire_crystal":90,"refined_fire_crystal":4},{"building_id":"B008","level_index":600,"level_code":"FC6","time_sec":259200,"meat":48000000,"wood":48000000,"coal":9600000,"iron":2400000,"fire_crystal":45,"refined_fire_crystal":9},{"building_id":"B008","level_index":601,"level_code":"FC6-1","time_sec":311040,"meat":54000000,"wood":54000000,"coal":10000000,"iron":2700000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B008","level_index":602,"level_code":"FC6-2","time_sec":311040,"meat":54000000,"wood":54000000,"coal":10000000,"iron":2700000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B008","level_index":603,"level_code":"FC6-3","time_sec":311040,"meat":54000000,"wood":54000000,"coal":10000000,"iron":2700000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B008","level_index":604,"level_code":"FC6-4","time_sec":311040,"meat":54000000,"wood":54000000,"coal":10000000,"iron":2700000,"fire_crystal":108,"refined_fire_crystal":6},{"building_id":"B008","level_index":700,"level_code":"FC7","time_sec":311040,"meat":54000000,"wood":54000000,"coal":10000000,"iron":2700000,"fire_crystal":54,"refined_fire_crystal":13},{"building_id":"B008","level_index":701,"level_code":"FC7-1","time_sec":345600,"meat":66000000,"wood":66000000,"coal":13000000,"iron":3300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B008","level_index":702,"level_code":"FC7-2","time_sec":345600,"meat":66000000,"wood":66000000,"coal":13000000,"iron":3300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B008","level_index":703,"level_code":"FC7-3","time_sec":345600,"meat":66000000,"wood":66000000,"coal":13000000,"iron":3300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B008","level_index":704,"level_code":"FC7-4","time_sec":345600,"meat":66000000,"wood":66000000,"coal":13000000,"iron":3300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B008","level_index":800,"level_code":"FC8","time_sec":345600,"meat":66000000,"wood":66000000,"coal":13000000,"iron":3300000,"fire_crystal":108,"refined_fire_crystal":9},{"building_id":"B008","level_index":801,"level_code":"FC8-1","time_sec":224640,"meat":72000000,"wood":72000000,"coal":14000000,"iron":3600000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B008","level_index":802,"level_code":"FC8-2","time_sec":224640,"meat":72000000,"wood":72000000,"coal":14000000,"iron":3600000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B008","level_index":803,"level_code":"FC8-3","time_sec":224640,"meat":72000000,"wood":72000000,"coal":14000000,"iron":3600000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B008","level_index":804,"level_code":"FC8-4","time_sec":224640,"meat":72000000,"wood":72000000,"coal":14000000,"iron":3600000,"fire_crystal":126,"refined_fire_crystal":13},{"building_id":"B008","level_index":900,"level_code":"FC9","time_sec":224640,"meat":72000000,"wood":72000000,"coal":14000000,"iron":3600000,"fire_crystal":63,"refined_fire_crystal":27},{"building_id":"B008","level_index":901,"level_code":"FC9-1","time_sec":345600,"meat":84000000,"wood":84000000,"coal":16000000,"iron":7200000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B008","level_index":902,"level_code":"FC9-2","time_sec":345600,"meat":84000000,"wood":84000000,"coal":16000000,"iron":7200000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B008","level_index":903,"level_code":"FC9-3","time_sec":345600,"meat":84000000,"wood":84000000,"coal":16000000,"iron":7200000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B008","level_index":904,"level_code":"FC9-4","time_sec":345600,"meat":84000000,"wood":84000000,"coal":16000000,"iron":7200000,"fire_crystal":157,"refined_fire_crystal":31},{"building_id":"B008","level_index":1000,"level_code":"FC10","time_sec":345600,"meat":84000000,"wood":84000000,"coal":16000000,"iron":7200000,"fire_crystal":78,"refined_fire_crystal":63}];
+const NAMES = { B001: "大溶鉱炉", B002: "大使館", B003: "盾兵の兵舎", B004: "槍兵の兵舎", B005: "弓兵の兵舎", B006: "司令部", B007: "軍医所", B008: "戦争学園" };
+const ORDER = ["B001", "B002", "B006", "B003", "B004", "B005", "B007", "B008"];
+const RES = [["meat", "肉"], ["wood", "木"], ["coal", "石炭"], ["iron", "鉄"], ["fire_crystal", "火晶", 1], ["refined_fire_crystal", "精錬火晶", 1]];
+const LV5 = { zinman: [0, 3, 6, 9, 12, 15], hyena: [0, 5, 7, 9, 12, 15], agnes: [0, 2, 3, 4, 6, 8] };
+const KEY = "building-calc";
+const $ = id => document.getElementById(id);
+const by = {};
+for (const r of DATA) (by[r.building_id] ||= []).push(r);
+for (const k in by) by[k].sort((a, b) => a.level_index - b.level_index);
+// 最初のレベルの前（例：大溶鉱炉30）も選べるように、建物ごとに「始まり」を足す
+const START = { B008: "建てる前" };
+const levels = id => [{ i: by[id][0].level_index - 1, c: START[id] || prevCode(by[id][0].level_code) }, ...by[id].map(r => ({ i: r.level_index, c: r.level_code }))];
+function prevCode(c) { const m = c.match(/^(\d+)-1$/); return m ? m[1] : "はじめ"; }
+const codeOf = (id, i) => levels(id).find(x => x.i === Number(i))?.c ?? String(i);
+
+let st = { rows: [{ b: "", s: "", e: "" }], buff: {} };
+try { const sv = JSON.parse(localStorage.getItem(KEY) || "{}"); if (sv.buff) st.buff = sv.buff; if (Array.isArray(sv.rows) && sv.rows.length) st.rows = sv.rows.filter(r => !r.b || by[r.b]); } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ buff: st.buff, rows: st.rows })); } catch {} };
+
+// ---- 設定 ----
+for (const k of ["zinman", "hyena", "agnes"]) LV5[k].forEach((v, i) => $(k).add(new Option(i ? `Lv${i}（${k === "agnes" ? `−${v}時間` : `+${v}%`}）` : "なし", i)));
+const NUMS = { research: 27.8, island: 10 };
+function applyBuff() {
+  const b = st.buff;
+  for (const k in NUMS) { const v = clamp(b[k], NUMS[k]); $(k).value = v; $(k + "R").value = v; }
+  for (const k of ["alliance", "station", "vip", "vice", "zinman", "hyena", "agnes"]) $(k).value = b[k] ?? 0;
+  for (const k of ["order", "pres"]) tog(k, !!b[k]);
+}
+const clamp = (v, mx) => Math.min(mx, Math.max(0, Number(v) || 0));
+function tog(id, on) { const x = $(id); x.setAttribute("aria-pressed", on); x.textContent = on ? "ON" : "OFF"; }
+function readBuff() {
+  const b = {};
+  for (const k in NUMS) b[k] = clamp($(k).value, NUMS[k]);
+  for (const k of ["alliance", "station", "vip", "vice", "zinman", "hyena", "agnes"]) b[k] = Number($(k).value) || 0;
+  for (const k of ["order", "pres"]) b[k] = $(k).getAttribute("aria-pressed") === "true";
+  st.buff = b; save(); return b;
+}
+for (const k in NUMS) {
+  $(k + "R").addEventListener("input", () => { $(k).value = $(k + "R").value; calc(); });
+  $(k).addEventListener("input", () => { $(k + "R").value = clamp($(k).value, NUMS[k]); calc(); });
+  $(k).addEventListener("change", () => { $(k).value = clamp($(k).value, NUMS[k]); calc(); });
+}
+for (const k of ["alliance", "station", "vip", "vice", "zinman", "hyena", "agnes"]) $(k).addEventListener("change", calc);
+for (const k of ["order", "pres"]) $(k).addEventListener("click", () => { tog(k, $(k).getAttribute("aria-pressed") !== "true"); calc(); });
+
+// ---- 建物 ----
+function renderRows() {
+  const box = $("rows");
+  box.innerHTML = st.rows.map((r, n) => `<div class="bc-row" data-n="${n}">
+    <div class="lab"><span>${r.b && r.s !== "" && r.e !== "" ? `<b>${NAMES[r.b]}</b> ${codeOf(r.b, r.s)} → ${codeOf(r.b, r.e)}` : "建物を選んでください"}</span>
+      <span class="acts"><button type="button" data-a="up" ${n ? "" : "disabled"} aria-label="上へ">↑</button><button type="button" data-a="down" ${n < st.rows.length - 1 ? "" : "disabled"} aria-label="下へ">↓</button><button type="button" data-a="dup">複製</button><button type="button" data-a="del">削除</button></span></div>
+    <select class="b" aria-label="建物"><option value="">建物</option>${ORDER.filter(id => by[id]).map(id => `<option value="${id}"${id === r.b ? " selected" : ""}>${NAMES[id]}</option>`).join("")}</select>
+    <select class="s" aria-label="いまのレベル"${r.b ? "" : " disabled"}>${r.b ? levels(r.b).slice(0, -1).map(x => `<option value="${x.i}"${String(x.i) === String(r.s) ? " selected" : ""}>いま ${x.c}</option>`).join("") : "<option>いまのレベル</option>"}</select>
+    <select class="e" aria-label="上げたいレベル"${r.b ? "" : " disabled"}>${r.b ? levels(r.b).filter(x => x.i > Number(r.s)).map(x => `<option value="${x.i}"${String(x.i) === String(r.e) ? " selected" : ""}>→ ${x.c}</option>`).join("") : "<option>上げたいレベル</option>"}</select>
+  </div>`).join("");
+  box.querySelectorAll(".bc-row").forEach(div => {
+    const n = Number(div.dataset.n), r = st.rows[n];
+    div.querySelector(".b").onchange = e => {
+      r.b = e.target.value;
+      if (r.b) { const L = levels(r.b); r.s = String(L[0].i); r.e = String(L[1].i); } else { r.s = r.e = ""; }
+      renderRows(); calc();
+    };
+    div.querySelector(".s").onchange = e => {
+      r.s = e.target.value;
+      if (!(Number(r.e) > Number(r.s))) r.e = String(levels(r.b).find(x => x.i > Number(r.s)).i);
+      renderRows(); calc();
+    };
+    div.querySelector(".e").onchange = e => { r.e = e.target.value; renderRows(); calc(); };
+    div.querySelectorAll("[data-a]").forEach(btn => btn.onclick = () => {
+      const a = btn.dataset.a;
+      if (a === "del") { st.rows.splice(n, 1); if (!st.rows.length) st.rows.push({ b: "", s: "", e: "" }); }
+      if (a === "dup") st.rows.splice(n + 1, 0, { ...r });
+      if (a === "up" || a === "down") { const t = n + (a === "up" ? -1 : 1); [st.rows[n], st.rows[t]] = [st.rows[t], st.rows[n]]; }
+      renderRows(); calc();
+    });
+  });
+}
+$("addBtn").onclick = () => { st.rows.push({ b: "", s: "", e: "" }); renderRows(); calc(); };
+let clearArm = 0;
+$("clearBtn").onclick = () => {
+  if (Date.now() - clearArm > 3000) { clearArm = Date.now(); $("clearBtn").textContent = "もう一度押すと消えます"; setTimeout(() => { $("clearBtn").textContent = "全部消す"; }, 3000); return; }
+  st.rows = [{ b: "", s: "", e: "" }]; clearArm = 0; $("clearBtn").textContent = "全部消す"; renderRows(); calc();
+};
+
+// ---- 計算 ----
+const pad = n => String(n).padStart(2, "0");
+const dur = s => { if (s <= 0) return "0分"; const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return `${d ? d + "日" : ""}${h ? h + "時間" : ""}${m ? m + "分" : (d || h) ? "" : "1分未満"}`; };
+const dt = d => `${d.getMonth() + 1}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const amt = n => n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "K" : String(Math.round(n));
+const localInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function calc() {
+  const b = readBuff(); save();
+  const speed = (b.research + b.island + b.alliance + b.station + b.vip + b.vice + LV5.zinman[b.zinman] + LV5.hyena[b.hyena] + (b.pres ? 10 : 0)) / 100;
+  const cut = 1 - LV5.zinman[b.zinman] / 100, agn = LV5.agnes[b.agnes] * 3600, order = b.order ? 0.8 : 1;
+  const tot = { time: 0 }; RES.forEach(([k]) => tot[k] = 0);
+  const items = [];
+  for (const r of st.rows) {
+    if (!r.b || r.s === "" || r.e === "") continue;
+    const s = Number(r.s), e = Number(r.e), it = { time: 0 }; RES.forEach(([k]) => it[k] = 0);
+    for (const x of by[r.b].filter(x => x.level_index > s && x.level_index <= e)) {
+      it.time += Math.max(0, x.time_sec * order / (1 + speed) - agn);
+      for (const [k, , fixed] of RES) it[k] += (x[k] || 0) * (fixed ? 1 : cut);
+    }
+    if (!it.time && !it.meat) continue;
+    for (const k in it) tot[k] += it[k];
+    items.push({ name: NAMES[r.b], range: `${codeOf(r.b, s)} → ${codeOf(r.b, e)}`, ...it });
+  }
+  const sv = $("startTime").value, start = sv ? new Date(sv) : null, max = Math.max(0, ...items.map(x => x.time));
+  $("sumTime").textContent = items.length ? dur(tot.time) : "--";
+  $("sumFin").textContent = items.length && start ? dt(new Date(start.getTime() + max * 1000)) : "--";
+  $("res").innerHTML = RES.map(([k, l, fixed]) => `<div class="${fixed ? "fc" : ""}"><small>${l}</small><b class="num">${fixed ? Math.round(tot[k]).toLocaleString() : amt(tot[k])}</b></div>`).join("");
+  $("bd").innerHTML = items.length ? items.map(x => `<li><div class="t"><span>${x.name}（${x.range}）</span><span class="num">${dur(x.time)}</span></div>
+    <div class="s">${RES.filter(([k]) => x[k]).map(([k, l, f]) => `${l} ${f ? Math.round(x[k]).toLocaleString() : amt(x[k])}`).join("・")}${start ? `　終わる予定 ${dt(new Date(start.getTime() + x.time * 1000))}` : ""}</div></li>`).join("")
+    : `<li class="s">建物と、いま・上げたいレベルを選ぶと、ここに出ます。</li>`;
+  $("cpBtn").dataset.text = items.length ? [
+    "【建造の目安】",
+    ...items.map(x => `${x.name}（${x.range}）${dur(x.time)}${start ? `（${dt(new Date(start.getTime() + x.time * 1000))} 終わり）` : ""}`),
+    `合計 ${dur(tot.time)}`,
+    "【必要な資源】",
+    RES.filter(([k]) => tot[k]).map(([k, l, f]) => `${l} ${f ? Math.round(tot[k]).toLocaleString() : amt(tot[k])}`).join(" / "),
+  ].join("\n") : "";
+}
+$("cpBtn").onclick = async () => {
+  const t = $("cpBtn").dataset.text, btn = $("cpBtn");
+  if (!t) return;
+  try { await navigator.clipboard.writeText(t); btn.textContent = "コピーしました"; btn.classList.add("ok"); window.gcEvent?.("building-copy"); }
+  catch { prompt("この文をコピーしてください", t); }
+  setTimeout(() => { btn.textContent = "結果をコピー"; btn.classList.remove("ok"); }, 1600);
+};
+$("startTime").value = localInput(new Date());
+$("startTime").addEventListener("change", calc);
+$("nowBtn").onclick = () => { $("startTime").value = localInput(new Date()); calc(); };
+applyBuff(); renderRows(); calc();
+})();
+</script>
+
+<footer>非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。　<a href="../../#/tools">ツール</a>　<a href="../../#/sitemap">サイトマップ</a></footer>
+<style>
+  /* ===== ぴよ：場面に合わせて出す（2026-12-22）＋大きいぴよ（2026-12-24：まとまりごとの衣装） ===== */
+  .piyo-pop { position: absolute; z-index: 2; display: flex; align-items: flex-end; gap: 2px; pointer-events: none; }
+  .piyo-pop svg { width: 56px; height: 56px; flex: none; transform-origin: 50% 90%; animation: piyo-sway 3.6s ease-in-out infinite; }
+  .piyo-pop b { order: -1; margin-bottom: 36px; padding: 2px 8px; border-radius: 10px 10px 2px 10px; background: #FFFFFF; border: 1px solid #F7C9B5; color: #A2492A; font-size: 11px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px rgba(14,58,134,.12); }
+  .piyo-pop.at-tr { top: -32px; right: 4px; }
+  .piyo-pop.at-side { top: 0; right: -52px; }
+  .piyo-foot { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; font-family: var(--font-round); font-weight: 700; font-size: 13px; color: #3F74B5; }
+  .piyo-foot svg { width: 56px; height: 50px; animation: piyo-sway 4s ease-in-out infinite; transform-origin: 50% 90%; }
+  /* 大きいぴよ：ページの頭の帯の下に1回だけ。衣装はまとまり（ホーム／備える／戦う／王国／はじめて）で変わる */
+  .piyo-hero { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; margin: -24px 0 16px 4px; pointer-events: none; animation: piyo-in .7s cubic-bezier(.22,1,.36,1) both; }
+  .piyo-hero svg { width: 120px; height: 106px; flex: none; transform-origin: 50% 95%; animation: piyo-hop 5s ease-in-out 1s infinite; filter: drop-shadow(0 4px 8px rgba(14,58,134,.10)); }
+  .piyo-hero p { position: relative; margin: 16px 0 0; padding: 8px 16px; background: #FFFFFF; border: 2px solid #CFE0F7; border-radius: 16px; font-family: var(--font-round); font-weight: 700; font-size: 15px; line-height: 1.5; color: #24356F; text-wrap: balance; word-break: keep-all; box-shadow: 0 4px 12px rgba(14,58,134,.08); }
+  .piyo-hero p::before { content: ""; position: absolute; left: -9px; top: 50%; width: 14px; height: 14px; margin-top: -7px; background: #FFFFFF; border-left: 2px solid #CFE0F7; border-bottom: 2px solid #CFE0F7; transform: rotate(45deg); }
+  .piyo-hero[data-g="war"] p { border-color: #F7C9B5; color: #8A3418; }
+  .piyo-hero[data-g="war"] p::before { border-color: #F7C9B5; }
+  @media (min-width: 1024px) { .piyo-hero svg { width: 148px; height: 130px; } .piyo-hero p { font-size: 16px; } }
+  @keyframes piyo-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  @keyframes piyo-in { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes piyo-hop { 0%, 84%, 100% { transform: translateY(0); } 88% { transform: translateY(-8px) rotate(-2deg); } 92% { transform: translateY(0); } 95% { transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .piyo-pop svg, .piyo-foot svg, .piyo-hero, .piyo-hero svg { animation: none; } }
+</style>
+<script>
+// ぴよ：場面（TPO）に合わせて出す。表情・季節の小物・まとまりごとの衣装つき
+(() => {
+  // ぴよの部品（viewBox 0 0 220 200。体の中心 100,112）
+  const P = {
+    tuft: '<path d="M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z" fill="#F08A3C"/>',
+    wingL: '<ellipse cx="40" cy="124" rx="14" ry="23" transform="rotate(-22 40 124)" fill="#FFC93A"/>',
+    wingR: '<ellipse cx="160" cy="124" rx="14" ry="23" transform="rotate(22 160 124)" fill="#FFC93A"/>',
+    waveL: '<ellipse cx="34" cy="92" rx="13" ry="24" transform="rotate(-48 34 92)" fill="#FFC93A"/>',
+    upR: '<ellipse cx="166" cy="98" rx="13" ry="22" transform="rotate(30 166 98)" fill="#FFC93A"/>',
+    torso: '<ellipse cx="100" cy="112" rx="66" ry="64" fill="#FFD95A"/><ellipse cx="100" cy="134" rx="42" ry="34" fill="#FFE68C"/><ellipse cx="64" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="136" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/>',
+    scarf: '<path d="M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z" fill="#8FD3C7"/>',
+    feet: '<path d="M78 172 l-6 8 h14 z M122 172 l-6 8 h14 z" fill="#F2A03D"/>',
+    shadow: '<ellipse cx="100" cy="184" rx="58" ry="7" fill="#0E3A86" opacity=".12"/>',
+  };
+  const FACES = {
+    normal: '<ellipse cx="78" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><ellipse cx="122" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><circle cx="80" cy="101" r="2.3" fill="#FFF"/><circle cx="124" cy="101" r="2.3" fill="#FFF"/><path d="M91 116 L109 116 L100 127 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/>',
+    smile: '<path d="M70 106 q8 -10 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M114 106 q8 -10 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M90 115 L110 115 L100 124 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/><path d="M93 125 L107 125 L100 131 Z" fill="#E07F22"/>',
+    brave: '<path d="M66 90 L88 97" stroke="#3A2A22" stroke-width="4.5" stroke-linecap="round"/><path d="M134 90 L112 97" stroke="#3A2A22" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="78" cy="106" rx="6.5" ry="8" fill="#3A2A22"/><ellipse cx="122" cy="106" rx="6.5" ry="8" fill="#3A2A22"/><circle cx="80" cy="103" r="2.3" fill="#FFF"/><circle cx="124" cy="103" r="2.3" fill="#FFF"/><path d="M90 117 L110 117 L100 126 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/><path d="M93 127 L107 127 L100 133 Z" fill="#E07F22"/>',
+  };
+  // 衣装：back（体の後ろ）と front（体の前）
+  const OUTFIT = {
+    home:  { face: "smile", wings: ["waveL", "wingR"], back: "", front: "" },
+    prep:  { face: "normal", wings: ["wingL", "wingR"],
+      back: '<rect x="132" y="138" width="50" height="40" rx="5" fill="#B5824F"/><path d="M132 152 H182 M157 138 V178" stroke="#8A5E35" stroke-width="3"/><path d="M150 132 h14 l-2 8 h-10z" fill="#9DB7D6"/>',
+      front: '<path d="M44 86 Q46 38 100 36 Q154 38 156 86 Q100 74 44 86 Z" fill="#E8743B"/><path d="M42 84 Q100 70 158 84 L158 96 Q100 82 42 96 Z" fill="#FFE1C6"/><path d="M60 72 V50 M80 66 V42 M100 64 V38 M120 66 V42 M140 72 V50" stroke="#D2602A" stroke-width="3" opacity=".5"/><circle cx="100" cy="34" r="11" fill="#FFFFFF" stroke="#F0D9C8" stroke-width="2"/>'
+        + '<g transform="rotate(-8 60 150)"><rect x="34" y="122" width="48" height="58" rx="5" fill="#C99A63"/><rect x="39" y="130" width="38" height="46" rx="2" fill="#FFFFFF"/><rect x="50" y="118" width="16" height="8" rx="2" fill="#7F96AC"/><path d="M44 142 l4 4 7 -8 M44 156 l4 4 7 -8" stroke="#3BAA7A" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M59 143 h13 M59 157 h13 M44 170 h28" stroke="#C9D3E0" stroke-width="3" stroke-linecap="round"/></g>' },
+    war:   { face: "brave", wings: ["wingL", "upR"],
+      back: '<path d="M172 34 V182" stroke="#7A5A3A" stroke-width="5" stroke-linecap="round"/><path d="M174 36 Q196 40 214 50 Q196 60 174 68 Z" fill="#D2463A"/><path d="M186 46 l6 6 M192 46 l-6 6 M189 44 v10" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>',
+      front: '<path d="M40 92 Q40 40 100 38 Q160 40 160 92 Q100 80 40 92 Z" fill="#9FB4D0"/><path d="M38 90 Q100 76 162 90 L162 100 Q100 86 38 100 Z" fill="#6F86A8"/><path d="M100 40 V80" stroke="#7F96B8" stroke-width="5"/><path d="M92 38 Q100 10 112 18 Q108 28 108 38 Z" fill="#D2463A"/>'
+        + '<g><path d="M24 138 q22 -10 40 0 v18 q-2 18 -20 26 q-18 -8 -20 -26 z" fill="#4F63C2" stroke="#2F3F8F" stroke-width="3"/><path d="M44 140 v38 M28 152 h32" stroke="#FFD95A" stroke-width="3"/></g>' },
+    kingdom: { face: "smile", noTuft: true, wings: ["wingL", "wingR"],
+      back: '<path d="M46 116 Q24 172 44 186 L156 186 Q176 172 154 116 Z" fill="#C0392B"/><path d="M46 186 L156 186" stroke="#FFFFFF" stroke-width="6" stroke-dasharray="2 8" stroke-linecap="round"/>',
+      front: '<path d="M72 58 L76 28 L90 44 L100 22 L110 44 L124 28 L128 58 Q100 50 72 58 Z" fill="#E5B92E" stroke="#C9971A" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="46" r="4" fill="#D2463A"/><circle cx="84" cy="52" r="3" fill="#4F63C2"/><circle cx="116" cy="52" r="3" fill="#4F63C2"/>' },
+    start: { face: "smile", noTuft: true, wings: ["waveL", "wingR"],
+      back: '',
+      front: '<path d="M100 40 V24" stroke="#3BAA7A" stroke-width="4" stroke-linecap="round"/><path d="M100 28 C88 14 74 18 76 28 C84 32 94 32 100 28 Z" fill="#5BC68E"/><path d="M100 26 C110 10 126 12 124 24 C116 30 106 30 100 26 Z" fill="#5BC68E"/>' },
+  };
+  function piyoArt(kind) {
+    const o = OUTFIT[kind] || OUTFIT.home;
+    return `<svg viewBox="10 8 210 184" aria-hidden="true">${P.shadow}${o.back}${P[o.wings[0]]}${P[o.wings[1]]}${P.feet}${o.noTuft ? "" : P.tuft}${P.torso}${P.scarf}${FACES[o.face]}${o.front}</svg>`;
+  }
+  // 季節の小物（日本時間の日付で切り替え）
+  const jst = new Date(Date.now() + 9 * 3600e3), md = (jst.getUTCMonth() + 1) * 100 + jst.getUTCDate(), hour = jst.getUTCHours();
+  const SEASON = md >= 1220 && md <= 1225
+    ? '<path d="M112 58 L150 66 L156 24 Z" fill="#D2463A"/><ellipse cx="131" cy="62" rx="22" ry="7" transform="rotate(12 131 62)" fill="#FFFFFF" stroke="#E6E9EE" stroke-width="2"/><circle cx="156" cy="23" r="7" fill="#FFFFFF" stroke="#E6E9EE" stroke-width="2"/>'
+    : md >= 101 && md <= 107
+    ? '<path d="M100 158 C84 144 70 150 76 162 C80 170 92 166 100 158 Z" fill="#D2463A"/><path d="M100 158 C116 144 130 150 124 162 C120 170 108 166 100 158 Z" fill="#FFFFFF" stroke="#E6C9C5" stroke-width="2"/><circle cx="100" cy="158" r="6" fill="#E5B92E"/>'
+    : '';
+  // 小さいぴよ（表情だけ変える）
+  const small = face => `<svg viewBox="10 8 210 184" aria-hidden="true">${P.wingL}${P.wingR}${P.feet}${P.tuft}${P.torso}${P.scarf}${FACES[face] || FACES.normal}${face === "sleepy" ? '<path d="M150 56 L162 56 L150 68 L162 68" stroke="#7F96AC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' : ""}${SEASON}</svg>`;
+  FACES.surprised = '<circle cx="78" cy="104" r="9" fill="#3A2A22"/><circle cx="122" cy="104" r="9" fill="#3A2A22"/><circle cx="81" cy="100" r="3" fill="#FFF"/><circle cx="125" cy="100" r="3" fill="#FFF"/><ellipse cx="100" cy="123" rx="8" ry="9" fill="#F2A03D"/><ellipse cx="100" cy="124" rx="4" ry="5" fill="#C8641E"/>';
+  FACES.sleepy = '<path d="M70 104 q8 6 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M114 104 q8 6 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M92 117 L108 117 L100 126 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/>';
+  // ロゴの横のぴよにも季節の小物
+  if (SEASON) document.querySelectorAll("svg.piyo").forEach(s => { if (!s.dataset.season) { s.insertAdjacentHTML("beforeend", SEASON); s.dataset.season = 1; } });
+  // ページのいちばん下
+  const foot = document.querySelector("footer");
+  if (foot && !foot.querySelector(".piyo-foot")) foot.insertAdjacentHTML("afterbegin", `<span class="piyo-foot">${small(hour < 6 ? "sleepy" : "smile")}${hour < 6 ? "おやすみなさい。また来てね" : "また来てね"}</span>`);
+
+  // 大きいぴよ：ページ → まとまり（衣装）とひとこと
+  const PAGES = {
+    // 王国ポータル
+    home: ["home", "今週もがんばろう！"],
+    prep: ["prep", "ためて、一気に使おう！"], tools: ["prep", "便利な道具、そろってるよ"], officials: ["prep", "バフの時間をそろえよう"],
+    wars: ["war", "みんなで勝ちにいこう！"], svs: ["war", "相手を知って、勝ちにいこう！"], events: ["war", "次の戦い、もうすぐだよ"], dragon: ["war", "竜の時間、集合〜！"], rally: ["war", "着弾をそろえて、一気に！"],
+    power: ["kingdom", "3476 のいまを見てみよう"], alliance: ["kingdom", "同盟のみんなの顔ぶれだよ"], ranking: ["kingdom", "みんながんばってる！"], record: ["kingdom", "今週伸びたのはだれかな？"], player: ["kingdom", "強さのひみつを見てみよう"], map: ["kingdom", "王国の地図だよ"], rules: ["kingdom", "ルールを守って、なかよくね"],
+    start: ["start", "ようこそ 3476 へ！"], migration: ["start", "新しい仲間、大かんげい！"],
+    // 同盟サイト
+    members: ["kingdom", "同盟のなかまたちだよ"], formations: ["war", "この編成でいこう！"], guides: ["prep", "迷ったらここを見てね"], area: ["war", "持ち場をおぼえておこう"],
+  };
+  const isAlliance = /同盟サイト/.test(document.title + (document.querySelector("header")?.textContent || ""));
+  const pageKey = () => {
+    let k = document.body.dataset.page || "home";
+    if (k === "home" && isAlliance) return "ahome";
+    if (k === "officials" && /まとめ|王国間/.test(document.querySelector("main h1")?.textContent || "")) return "wars";
+    if (location.pathname.includes("/wars/")) return "wars";
+    if (location.pathname.includes("/tools/rally/")) return "rally";
+    return k;
+  };
+  PAGES.ahome = ["home", "いらっしゃい！"];
+  const main = document.querySelector("main");
+  const hero = () => {
+    if (!main) return;
+    const h1 = main.querySelector(":scope > h1:first-child");
+    const have = main.querySelector(".piyo-hero");
+    const key = pageKey(), def = PAGES[key];
+    if (!h1 || !def) { if (have) have.remove(); return; }
+    // 戦いが終わったあとは、ねぎらう
+    const line = def[0] === "war" && /終わりました/.test(main.textContent) ? "おつかれさま！次も勝とう" : def[1];
+    if (have && have.dataset.k === key && have.dataset.line === line) return;
+    if (have) have.remove();
+    const anchor = h1.nextElementSibling?.classList.contains("lead") ? h1.nextElementSibling : h1;
+    anchor.insertAdjacentHTML("afterend", `<div class="piyo-hero" data-g="${def[0]}" data-k="${key}" data-line="${line}">${piyoArt(def[0])}<p>${line}</p></div>`);
+  };
+
+  // 場面の1回（上から順に、最初に見つかった1か所だけ）
+  const SCENES = [
+    [".pod.p1 .who", "smile", "おめでとう！", "at-side"],
+    [".guide section.conclusion", "normal", "迷ったらこれ", "at-tr"],
+    [".ev.now", "surprised", "開催中！", "at-tr"],
+    ["#nowCd", "surprised", "もうすぐ！", "at-tr"],
+    ["main .cd", "surprised", "もうすぐ！", "at-tr"]
+  ];
+  const place = () => {
+    if (!main || main.querySelector(".piyo-pop")) return;
+    for (let [sel, face, say, at] of SCENES) {
+      let el = main.querySelector(sel);
+      if (!el) continue;
+      if (sel === "#nowCd" || sel === "main .cd") {
+        // カウントダウンは中身で言い分ける。戦後・終了後は出さない
+        if (/回復|終了|おわり/.test(el.parentElement.textContent)) continue;
+        if (/開催中/.test(el.textContent)) say = "開催中！";
+        else if (/\d+日/.test(el.textContent)) say = "準備しよう！";
+        el = el.parentElement;
+      }
+      if (getComputedStyle(el).position === "static") el.style.position = "relative";
+      el.insertAdjacentHTML("beforeend", `<span class="piyo-pop ${at}">${small(face)}<b>${say}</b></span>`);
+      return;
+    }
+  };
+  const run = () => { hero(); place(); };
+  run();
+  if (main) new MutationObserver(run).observe(main, { childList: true, subtree: true });
+  new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ["data-page"] });
+})();
+</script>
+</body>
+</html>
