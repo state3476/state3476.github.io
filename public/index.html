@@ -2052,12 +2052,12 @@ async function viewHeroes() {
 // ---------- まとまり（グロナビ）とページの上のタブ（2026-12-22） ----------
 // グロナビは ホーム／備える／戦う／王国／はじめての人へ の5つ。各まとまりの中のページは上のタブで切り替える。
 const GROUPS = {
-  prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["英雄", "#/heroes"], ["ツール", "#/tools"]] },
+  prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["英雄", "#/heroes"], ["セカチャテスト", "#/quiz"], ["ツール", "#/tools"]] },
   war:     { root: "wars/",   items: [["まとめ", "wars/"], ["SvS 対戦", "#/svs"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"], ["着弾時刻", "tools/rally/"]] },
   kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["地図", "#/map"], ["ランキング", "#/ranking"], ["個人", "#/player"], ["戦績", "#/record"], ["ルール", "#/rules"]] },
   start:   { root: "#/start", items: [["はじめての人へ", "#/start"], ["移民", "#/migration"]] },
 };
-const PAGE_GROUP = { prep: "prep", tools: "prep", heroes: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", player: "kingdom", map: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
+const PAGE_GROUP = { prep: "prep", tools: "prep", quiz: "prep", heroes: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", player: "kingdom", map: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
 function setNav(page) {
   const g = PAGE_GROUP[page] || "";
   document.querySelectorAll("#tabs a").forEach(a => {
@@ -2838,6 +2838,7 @@ const SITEMAP = [
     { name: "SvS の準備", href: "#/prep", text: "対戦相手と準備の点数、日ごとのテーマ、ためておくもの" },
     { name: "執政官バフ", href: "officials/", text: "執政官スキル・官職の回し方とクールタイム" },
     { name: "英雄データベース", href: "#/heroes", text: "74人の英雄を世代・兵種・レア度で探せる" },
+    { name: "セカチャテスト", href: "#/quiz", text: "セカチャ講座の確認テスト（第1〜3回）" },
     { name: "ツール", href: "#/tools", text: "王国の誰でも使えるツール" },
   ] },
   { title: "戦う", icon: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', items: [
@@ -2886,6 +2887,24 @@ async function viewTools() {
       </article>`).join("")}</div>`;
 }
 
+// ---------- セカチャテスト（2026-12-29）。テストのページは quiz/ の下。回が増えたら QUIZZES に足す ----------
+const QUIZZES = [
+  { n: 1, title: "確認テスト", href: "quiz/", text: "全5問・100点満点。採点と解説つき" },
+  { n: 2, title: "編成テスト", href: "quiz/2/", text: "3択10問。第7世代の編成・比率・兵種の相性など" },
+  { n: 3, title: "準備フェーズ編", href: "quiz/3/", text: "3択10問。専門家ヴァレリアと準備の点" },
+];
+function viewQuiz() {
+  app.innerHTML = `
+    <h1>セカチャテスト</h1>
+    <p class="lead">セカチャ講座の内容を、テストで確かめられます。名前や答えは送信も保存もしません。</p>
+    <div class="toolgrid">${QUIZZES.map(q => `
+      <article class="card tool">
+        <h3>第${q.n}回 ${esc(q.title)}</h3>
+        <p>${esc(q.text)}</p>
+        <div class="go"><a href="${esc(q.href)}">テストを開く</a></div>
+      </article>`).join("")}</div>`;
+}
+
 // ---------- 画面の切り替え ----------
 async function route() {
   const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
@@ -2907,6 +2926,7 @@ async function route() {
     else if (page === "svs") await viewSvs();
     else if (page === "map") await viewMap(query);
     else if (page === "heroes") await viewHeroes();
+    else if (page === "quiz") viewQuiz();
     else if (page === "player" && parts[1]) await viewPlayer(parts[1]);
     else if (page === "player") await viewPlayers();
     else if (page === "record") await viewRecord();

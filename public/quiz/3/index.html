@@ -90,10 +90,15 @@
   .fine { font-size: 12px; color: var(--muted); margin: 16px 0 0; }
   @media (min-width: 600px) { .paper { padding: 32px; } .pen { left: -24px; } }
   @media (prefers-reduced-motion: reduce) { .pen path { animation: none; } }
+  .qback { display: inline-block; margin: 0 0 12px; font-size: 13px; font-weight: 700; color: #3F4FB8; text-decoration: none; }
+  .qback:hover { text-decoration: underline; }
+  @media print { .qback { display: none; } }
 </style>
+<script src="../../gc.js" defer></script>
 </head>
 <body>
 <main>
+  <a class="qback" href="../../#/quiz">← セカチャテスト一覧（3476 王国ポータル）</a>
   <form class="paper" id="f" autocomplete="off">
     <div class="head">
       <h1>第3回<br>セカチャ講座<br>準備フェーズ編</h1>
