@@ -935,6 +935,39 @@
   .rbar.none { color: var(--muted); font-weight: 700; } .rbar.none span { flex: 1; }
   .rnote { margin: 8px 0; font-size: 14px; color: var(--muted); }
   #rg7 { margin: 8px 0 4px; flex-wrap: wrap; }
+  /* 編成ファインダー（2026-12-30） */
+  .tm-step { padding: 16px; margin-bottom: 12px; }
+  .tm-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tm-hd .tag { flex: none; width: 24px; height: 24px; border-radius: 999px; background: var(--accent); color: #FFFFFF; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+  .tm-hd b { font-size: 15px; } .tm-hd small { font-size: 12px; color: var(--muted); }
+  .tm-mini { margin-left: auto; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .tm-row { display: grid; grid-template-columns: 48px 1fr; gap: 8px; align-items: start; margin-bottom: 8px; }
+  .tm-row > .tr { font-size: 12px; text-align: center; padding: 4px 0; border-radius: 8px; }
+  .tm-row > .tr.infantry { background: #E3E9FF; color: #3E55B8; } .tm-row > .tr.lancer { background: #DDF4EC; color: #1E7A5C; } .tm-row > .tr.marksman { background: #FFE9DC; color: #B0561C; }
+  .tm-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tm-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px 4px 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; text-align: left; }
+  .tm-chip small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); line-height: 1.2; }
+  .tm-chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #FFFFFF; } .tm-chip[aria-pressed=true] small { color: #FFFFFF; }
+  .tm-face { flex: none; width: 32px; height: 32px; border-radius: 999px; overflow: hidden; background: var(--sunk); display: block; }
+  .tm-face.infantry { background: #DCE4FF; } .tm-face.lancer { background: #D9F3EA; } .tm-face.marksman { background: #FFE6D6; }
+  .tm-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; display: block; }
+  .tm-tip { margin: 8px 0 0; font-size: 12px; }
+  #tmm { margin: 0 0 12px; flex-wrap: wrap; }
+  .tm-res { padding: 16px; display: grid; gap: 12px; border: 2px solid var(--accent); }
+  .tm-badge { margin: 0; font-size: 13px; font-weight: 800; color: var(--accent); } .tm-badge.sub { color: var(--flame-ink, #B0561C); }
+  .tm-team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tm-h { display: grid; justify-items: center; text-align: center; gap: 4px; padding: 8px 4px; border-radius: 12px; background: var(--sunk); }
+  .tm-h .tm-face { width: 56px; height: 56px; }
+  .tm-h small { display: block; font-size: 12px; color: var(--muted); } .tm-h b { font-size: 14px; }
+  .tm-h em { display: inline-block; margin-top: 2px; font-style: normal; font-size: 12px; font-weight: 800; padding: 0 8px; border-radius: 999px; background: var(--flame-soft, #FFE6D6); color: var(--flame-ink, #B0561C); }
+  .tm-h.sub { outline: 2px dashed var(--flame, #F2A06A); }
+  .tm-jn { margin: 0; font-size: 14px; } .tm-jn small { font-size: 12px; color: var(--muted); }
+  .tm-alts { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .tm-alt { padding: 12px 16px; display: grid; gap: 4px; } .tm-alt b { font-size: 14px; } .tm-alt .num { font-weight: 800; color: var(--accent); } .tm-alt small { font-size: 12px; }
+  .tm-up { padding: 12px 16px; margin-top: 12px; background: var(--sunk); border-style: dashed; } .tm-up p { margin: 4px 0; font-size: 14px; } .tm-up small { font-size: 12px; }
+  .tm-why { margin: 0; font-size: 14px; }
+  .tm-join { display: flex; gap: 12px; align-items: center; } .tm-join .tm-face { width: 64px; height: 64px; }
+  .tm-join small { display: block; font-size: 12px; color: var(--muted); } .tm-join b { font-size: 16px; } .tm-join p { margin: 4px 0 0; font-size: 14px; } .tm-join p b { font-size: 14px; }
 </style>
 <script src="gc.js" defer></script>
 </head>
@@ -2149,10 +2182,10 @@ const GROUPS = {
   prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["英雄", "#/heroes"], ["セカチャテスト", "#/quiz"]] },
   war:     { root: "wars/",   items: [["まとめ", "wars/"], ["SvS 対戦", "#/svs"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"]] },
   kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["地図", "#/map"], ["ランキング", "#/ranking"], ["個人", "#/player"], ["戦績", "#/record"], ["ルール", "#/rules"]] },
-  tools:   { root: "#/tools", items: [["一覧", "#/tools"], ["着弾時刻", "tools/rally/"], ["建造の時間と資源", "tools/building/"], ["ペット洗練", "tools/pet/"], ["兵種比率", "#/ratio"]] },
+  tools:   { root: "#/tools", items: [["一覧", "#/tools"], ["編成", "#/team"], ["着弾時刻", "tools/rally/"], ["建造の時間と資源", "tools/building/"], ["ペット洗練", "tools/pet/"], ["兵種比率", "#/ratio"]] },
   start:   { root: "#/start", items: [["はじめての人へ", "#/start"], ["移民", "#/migration"]] },
 };
-const PAGE_GROUP = { prep: "prep", tools: "tools", ratio: "tools", quiz: "prep", heroes: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", player: "kingdom", map: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
+const PAGE_GROUP = { prep: "prep", tools: "tools", ratio: "tools", team: "tools", quiz: "prep", heroes: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", player: "kingdom", map: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
 function setNav(page) {
   const g = PAGE_GROUP[page] || "";
   document.querySelectorAll("#tabs a").forEach(a => {
@@ -2952,6 +2985,7 @@ const SITEMAP = [
   ] },
   { title: "ツール", icon: '<path d="M14.5 6.5a4 4 0 0 0 5 5L13 18l-3 3-4-4 3-3 6.5-6.5a4 4 0 0 0-1-1z"/>', items: [
     { name: "ツール一覧", href: "#/tools", text: "王国の誰でも使えるツール" },
+    { name: "編成ファインダー", href: "#/team", text: "持っている英雄から、集結・駐屯・乗るときの編成を選ぶ" },
     { name: "集結の着弾時刻", href: "tools/rally/", text: "複数の集結主が同時に着弾する時刻を出す" },
     { name: "建造の時間と資源", href: "tools/building/", text: "施設を上げる時間と資源の目安（火晶10まで）" },
     { name: "ペット洗練チェッカー", href: "tools/pet/", text: "洗練のスクショから品質と次に使う印を出す" },
@@ -3003,6 +3037,132 @@ function viewQuiz() {
         <p>${esc(q.text)}</p>
         <div class="go"><a href="${esc(q.href)}">テストを開く</a></div>
       </article>`).join("")}</div>`;
+}
+
+// ---------- 編成ファインダー（2026-12-30）。手持ちの英雄から、検証で強かった編成を選ぶ ----------
+// 候補は YouTube の ihana 氏「戦闘の常識が変わる 第6，7世代」のシミュレーション結果（同格・T11・FC8）。
+// 同じ「用途×育て方」の中は、上ほど良い結果（第7世代 → 第6世代の順）。h＝[盾, 槍, 弓] の主役、j＝乗せ英雄（乗る人の1人目）。
+const TEAM_CANDS = [
+  // ---- 集結を出す ----
+  { m: "rally", g: "si", h: ["エディス", "ゴードン", "グレッグ"], r: [45, 55, 0], j: ["ジェシー", "フレンダー", "レネ", "無名"], v: "第7世代・盾槍特化の推奨" },
+  { m: "rally", g: "si", h: ["無名", "レネ", "グレッグ"], r: [60, 40, 0], j: ["パトリック", "ルム・ボーガン", "リンセツ", "フレンダー"], v: "第6世代・盾槍特化の推奨（対 平均育成 95.70%）" },
+  { m: "rally", g: "avg", h: ["エディス", "ゴードン", "グレッグ"], r: [60, 35, 5], j: ["パトリック", "フレンダー", "レネ", "無名"], v: "第7世代・平均育成の推奨（盾の英雄の比較で 54.69%）" },
+  { m: "rally", g: "avg", h: ["ジェロニモ", "ゴードン", "グレッグ"], r: [55, 45, 0], j: ["パトリック", "フレンダー", "レネ", "無名"], v: "第7世代・平均育成（盾の英雄の比較で 40.62%）" },
+  { m: "rally", g: "avg", h: ["無名", "ゴードン", "グレッグ"], r: [50, 50, 0], j: ["ジェシー", "フレンダー", "レネ", "無名"], v: "第7世代・平均育成（盾の英雄の比較で 37.50%）" },
+  { m: "rally", g: "avg", h: ["無名", "レネ", "グレッグ"], r: [55, 45, 0], j: ["レイナ", "ルム・ボーガン", "リンセツ", "フレンダー"], v: "第6世代・平均育成の推奨（39.45%）" },
+  { m: "rally", g: "avg", h: ["ジェロニモ", "レネ", "グレッグ"], r: [50, 50, 0], j: ["無名", "ルム・ボーガン", "リンセツ", "フレンダー"], v: "第6世代・平均育成（28.12%）" },
+  { m: "rally", g: "sm", h: ["ヘクトー", "ミア", "ブラッドリー"], r: [30, 0, 70], j: ["ジェシー", "グエン", "フレンダー", "無名"], v: "第7世代・盾弓特化の推奨" },
+  { m: "rally", g: "sm", h: ["ヘクトー", "ミア", "ウェイン"], r: [55, 0, 45], j: ["パトリック", "ノラ", "ルム・ボーガン", "リンセツ"], v: "第6世代・盾弓特化の推奨（92.97%）" },
+  { m: "rally", g: "sm", h: ["ヘクトー", "ミア", "グエン"], r: [55, 0, 45], j: ["パトリック", "ノラ", "ルム・ボーガン", "リンセツ"], v: "第6世代・盾弓特化（91.02%）" },
+  { m: "rally", g: "sm", h: ["無名", "ミア", "グエン"], r: [55, 0, 45], j: ["パトリック", "ノラ", "ルム・ボーガン", "リンセツ"], v: "第6世代・盾弓特化（90.62%）" },
+  { m: "rally", g: "sm", h: ["ジェロニモ", "ミア", "グエン"], r: [55, 0, 45], j: ["パトリック", "ノラ", "ルム・ボーガン", "リンセツ"], v: "第6世代・盾弓特化（65.23%）" },
+  // ---- 駐屯の主役 ----
+  { m: "garrison", g: "si", h: ["エディス", "ゴードン", "ブラッドリー"], r: [50, 50, 0], j: ["ジェシー", "フレンダー", "レネ", "無名"], v: "第7世代・盾槍特化の推奨（相手が盾槍特化と分かっていれば 55:45:0）" },
+  { m: "garrison", g: "si", h: ["無名", "ノラ", "ジンマン"], r: [50, 50, 0], j: ["ソユン", "ルム・ボーガン", "グエン", "レネ"], v: "第6世代・盾槍特化の推奨（97.27%）" },
+  { m: "garrison", g: "si", h: ["無名", "ノラ", "リオン"], r: [50, 50, 0], j: ["ソユン", "ルム・ボーガン", "グエン", "レネ"], v: "第6世代・盾槍特化（94.92%）" },
+  { m: "garrison", g: "si", h: ["無名", "ノラ", "ウェイン"], r: [50, 50, 0], j: ["ソユン", "ルム・ボーガン", "グエン", "レネ"], v: "第6世代・盾槍特化（92.97%）" },
+  { m: "garrison", g: "si", h: ["無名", "レネ", "ジンマン"], r: [50, 50, 0], j: ["ソユン", "ルム・ボーガン", "グエン", "レネ"], v: "第6世代・盾槍特化（74.61%）" },
+  { m: "garrison", g: "avg", h: ["エディス", "ノラ", "ブラッドリー"], r: [50, 45, 5], j: ["ジェシー", "グエン", "フレンダー", "レネ"], v: "第7世代・平均育成の推奨（盾の英雄の比較で 89.06%）" },
+  { m: "garrison", g: "avg", h: ["無名", "ノラ", "ブラッドリー"], r: [55, 40, 5], j: ["ジェシー", "グエン", "フレンダー", "無名"], v: "第7世代・平均育成（盾の英雄の比較で 68.75%）" },
+  { m: "garrison", g: "avg", h: ["ヘクトー", "ジャスミン", "ウェイン"], r: [40, 5, 55], j: [], v: "第6世代・平均育成の推奨（82.03%）" },
+  { m: "garrison", g: "avg", h: ["無名", "ノラ", "ウェイン"], r: [35, 30, 35], j: [], v: "第6世代・平均育成（71.88%）" },
+  { m: "garrison", g: "avg", h: ["無名", "ノラ", "リオン"], r: [55, 40, 5], j: [], v: "第6世代・平均育成（70.31%。格上の相手にはいちばん強い）" },
+  { m: "garrison", g: "avg", h: ["ローガン", "フレンダー", "ウェイン"], r: [45, 10, 45], j: [], v: "第6世代・平均育成（67.19%）" },
+  { m: "garrison", g: "avg", h: ["ヘクトー", "ノラ", "ウェイン"], r: [45, 25, 30], j: [], v: "第6世代・平均育成（62.50%）" },
+  { m: "garrison", g: "avg", h: ["ローガン", "ノラ", "ウェイン"], r: [45, 25, 30], j: [], v: "第6世代・平均育成（59.38%）" },
+  { m: "garrison", g: "sm", h: ["ヘクトー", "フレンダー", "ブラッドリー"], r: [50, 0, 50], j: ["ジェシー", "グエン", "フレンダー", "無名"], v: "第7世代・盾弓特化の推奨（96.48%）" },
+  { m: "garrison", g: "sm", h: ["ヘクトー", "ジャスミン", "ウェイン"], r: [35, 5, 60], j: ["フレンダー", "ルム・ボーガン", "ソユン", "グエン"], v: "第7世代・盾弓特化（ウェイン型。ブラッドリー型とほぼ互角）" },
+];
+// 乗る側（1人目の英雄の、いちばん上の遠征スキルだけが効く）
+const TEAM_JOIN = {
+  join_rally: { t: "集結に乗る", why: "攻撃の集結に乗るときは、1人目の英雄のいちばん上の遠征スキルだけが効きます。与ダメージ・攻撃力が上がる英雄を1人目に。", order: ["ジェシー", "ジャセル", "ソユン", "ジェロニモ", "フレンダー", "レネ", "無名", "パトリック", "ルム・ボーガン", "リンセツ", "レイナ"] },
+  join_garrison: { t: "駐屯に入る", why: "駐屯に入るときも、1人目の英雄のいちばん上の遠征スキルだけが効きます。HP・被ダメージを減らす英雄を1人目に。", order: ["パトリック", "セルゲイ", "ルム・ボーガン", "リンセツ", "ソユン", "ジェシー", "グエン", "フレンダー", "レネ", "無名"] },
+};
+const TEAM_G = { si: "盾槍特化", avg: "3兵種を同じくらい", sm: "盾弓特化" };
+const TEAM_KEY = "my-heroes";
+function viewTeam() {
+  return (async () => {
+    const d = await load("content/heroes.json");
+    const cur = Number(d?.current_gen) || 99;
+    const all = (d?.heroes || []).filter(h => h.gen <= cur);
+    const byJa = Object.fromEntries(all.map(h => [h.ja, h]));
+    let st = { own: [], g: "avg", m: "rally" };
+    try { st = { ...st, ...JSON.parse(localStorage.getItem(TEAM_KEY) || "{}") }; } catch {}
+    const own = new Set(st.own.filter(n => byJa[n]));
+    const save = () => { try { localStorage.setItem(TEAM_KEY, JSON.stringify({ own: [...own], g: st.g, m: st.m })); } catch {} };
+    const face = h => `<span class="tm-face ${h.troop}"><img src="img/heroes/${esc(h.id)}.webp" alt="" loading="lazy" onerror="this.remove()"></span>`;
+    app.innerHTML = `
+      <h1>編成ファインダー</h1>
+      <p class="lead">持っている英雄を選ぶと、検証で強かった編成の中から、いまの手持ちで組めるいちばん良い編成を出します。</p>
+      <section class="card tm-step"><div class="tm-hd"><span class="tag">1</span><b>持っている英雄</b><small id="tmcount"></small><button type="button" class="tm-mini" id="tmclr">全部はずす</button></div>
+        <div id="tmpick"></div><p class="dim tm-tip">選んだ英雄はこの端末に残ります。育てていない英雄は選ばない方が、結果が実際に近くなります。</p></section>
+      <section class="card tm-step"><div class="tm-hd"><span class="tag">2</span><b>育て方</b><small>兵種ごとの研究・装備・ペットの育ち具合</small></div>
+        <div class="seg" id="tmg">${Object.entries(TEAM_G).map(([k, v]) => `<button type="button" data-v="${k}" aria-selected="${st.g === k}">${v}</button>`).join("")}</div>
+        <p class="dim tm-tip">盾槍特化＝盾兵と槍兵を育て、弓兵は育てていない。盾弓特化＝盾兵と弓兵を育て、槍兵は育てていない。分からなければ「3兵種を同じくらい」。</p></section>
+      <h2>あなたの編成</h2>
+      <div class="seg" id="tmm">${[["rally", "集結を出す"], ["garrison", "駐屯の主役"], ["join_rally", "集結に乗る"], ["join_garrison", "駐屯に入る"]].map(([k, v]) => `<button type="button" data-v="${k}" aria-selected="${st.m === k}">${v}</button>`).join("")}</div>
+      <div id="tmout"></div>
+      <details class="srcbox explain"><summary>どうやって選んでいるか・出典</summary><ul>
+        <li>集結・駐屯の主役：YouTube の ihana 氏「戦闘の常識が変わる 第6，7世代」の戦闘シミュレーターで強かった編成（同じ強さの相手、T11・FC8）から、手持ちの3人で組めるものを上から選びます。本人が作ったシミュレーターの結果で、ゲーム内の実測ではありません。第三者の検証もされていません。</li>
+        <li>組める編成がないときは、いちばん近い編成の足りない英雄を、手持ちの同じ兵種の英雄で置きかえます。この組み合わせは検証にないので目安です。</li>
+        <li>乗る側：集結に乗るときは、1人目の英雄のいちばん上の遠征スキルだけが効く（bluestacks.com・heaven-guardian.com）。攻撃の集結はジェシー・ジャセル・ソユン、駐屯はパトリック・セルゲイがよく使われる（heaven-guardian.com）。続きの順番は ihana 氏の検証の乗せ英雄から。スキルの数値は WoS Guru（最大レベル）。</li>
+        <li>比率の基本（集結 50:20:30 など）は <a href="#/ratio">兵種比率の早見表</a>。</li>
+      </ul></details>`;
+    const pick = app.querySelector("#tmpick");
+    const drawPick = () => {
+      app.querySelector("#tmcount").textContent = `${own.size}人`;
+      pick.innerHTML = ["infantry", "lancer", "marksman"].map(t => `<div class="tm-row"><b class="tr ${t}">${TROOP_JA[t]}</b><div class="tm-chips">${all.filter(h => h.troop === t && (h.rarity !== "R")).sort((a, b) => b.gen - a.gen || (a.rarity < b.rarity ? 1 : -1)).map(h =>
+        `<button type="button" class="tm-chip" data-ja="${esc(h.ja)}" aria-pressed="${own.has(h.ja)}">${face(h)}<span>${esc(h.ja)}<small>第${h.gen}世代・${h.rarity}</small></span></button>`).join("")}</div></div>`).join("");
+    };
+    pick.addEventListener("click", e => { const c = e.target.closest(".tm-chip"); if (!c) return; const n = c.dataset.ja; own.has(n) ? own.delete(n) : own.add(n); save(); drawPick(); drawOut(); });
+    app.querySelector("#tmclr").onclick = () => { own.clear(); save(); drawPick(); drawOut(); };
+    const seg = (id, k) => app.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { st[k] = b.dataset.v; app.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute("aria-selected", x === b)); save(); drawOut(); });
+    seg("tmg", "g"); seg("tmm", "m");
+    const heroCard = (n, slot, sub) => { const h = byJa[n]; return `<div class="tm-h ${h?.troop || ""}${sub ? " sub" : ""}">${h ? face(h) : ""}<div><small>${slot}</small><b>${esc(n)}</b>${sub ? `<em>代わり</em>` : ""}</div></div>`; };
+    const out = app.querySelector("#tmout");
+    function drawOut() {
+      if (st.m.startsWith("join")) {
+        const J = TEAM_JOIN[st.m], list = J.order.filter(n => own.has(n));
+        const top = list[0] ? byJa[list[0]] : null, sk = top?.expedition?.[0];
+        out.innerHTML = `<section class="card tm-res">
+          <p class="tm-why">${esc(J.why)}</p>
+          ${top ? `<div class="tm-join">${face(top)}<div><small>1人目に置く英雄</small><b>${esc(top.ja)}</b>${sk ? `<p><b>${esc(sk[0])}</b>　${esc(sk[1])}（${esc(sk[2])}）</p>` : ""}</div></div>
+            ${list.length > 1 ? `<p class="dim">ほかの候補（上から順に）：${list.slice(1, 5).map(esc).join("・")}</p>` : ""}`
+          : `<p>手持ちに候補の英雄がいません。<b>${J.order.slice(0, 3).join("・")}</b> がよく使われます。</p>`}
+        </section>`;
+        return;
+      }
+      const C = TEAM_CANDS.filter(c => c.m === st.m && c.g === st.g);
+      const ok = C.filter(c => c.h.every(n => own.has(n)));
+      const ratio = r => `<div class="rhd"><b>兵種比率</b><span class="num">${r[0]} : ${r[1]} : ${r[2]}</span></div>${ratioBar(r)}`;
+      const joins = c => c.j.length ? `<p class="tm-jn"><small>乗せ英雄（乗る人に1人目に置いてもらう）</small><br>${c.j.map(esc).join("・")}</p>` : "";
+      const block = (c, subs) => `<div class="tm-team">${c.h.map((n, i) => heroCard(subs?.[i] || n, ["盾兵", "槍兵", "弓兵"][i], !!subs?.[i])).join("")}</div>${ratio(c.r)}${joins(c)}`;
+      if (!own.size) { out.innerHTML = `<div class="note">上の「持っている英雄」を選ぶと、ここに編成が出ます。</div>`; return; }
+      let html = "";
+      if (ok.length) {
+        const best = ok[0];
+        html += `<section class="card tm-res"><p class="tm-badge">いまの手持ちでいちばん良い編成</p>${block(best)}<p class="dim">${esc(best.v)}</p></section>`;
+        if (ok.length > 1) html += `<h3 class="ph3">ほかに組める編成</h3><div class="tm-alts">${ok.slice(1, 3).map(c => `<section class="card tm-alt"><b>${c.h.map(esc).join("・")}</b><span class="num">${c.r.join(" : ")}</span><small class="dim">${esc(c.v)}</small></section>`).join("")}</div>`;
+        if (C[0] !== best) { const miss = C[0].h.filter(n => !own.has(n)); html += `<section class="card tm-up"><b>もっと上を目指すなら</b><p>${C[0].h.map(esc).join("・")}（${C[0].r.join(":")}）。あと <b>${miss.map(esc).join("・")}</b> がいれば組めます。</p><small class="dim">${esc(C[0].v)}</small></section>`; }
+      } else {
+        // いちばん近い編成（手持ちが多い・上のもの）＋足りない英雄を同じ兵種の手持ちで置きかえる
+        const score = c => c.h.filter(n => own.has(n)).length;
+        const near = [...C].sort((a, b) => score(b) - score(a) || C.indexOf(a) - C.indexOf(b))[0];
+        const pref = TEAM_CANDS.filter(c => c.m === st.m).flatMap(c => c.h);
+        const troopOf = i => ["infantry", "lancer", "marksman"][i];
+        const subs = near.h.map((n, i) => {
+          if (own.has(n)) return null;
+          const cand = [...own].map(x => byJa[x]).filter(h => h && h.troop === troopOf(i));
+          cand.sort((a, b) => { const pa = pref.indexOf(a.ja), pb = pref.indexOf(b.ja); return (pa < 0 ? 999 : pa) - (pb < 0 ? 999 : pb) || b.gen - a.gen || (a.rarity === "SSR" ? -1 : 1); });
+          return cand[0]?.ja || `（${TROOP_JA[troopOf(i)]}なし）`;
+        });
+        html += `<section class="card tm-res"><p class="tm-badge sub">近い編成（検証にない組み合わせ・目安）</p>${block(near, subs)}
+          <p class="dim">もとの編成：${near.h.map(esc).join("・")}（${esc(near.v)}）。「代わり」の英雄は、手持ちの同じ兵種から選びました。</p></section>`;
+      }
+      out.innerHTML = html;
+    }
+    drawPick(); drawOut();
+  })();
 }
 
 // ---------- 兵種比率の早見表（2026-12-30）。計算はせず、出典のある比率だけを並べる ----------
@@ -3076,6 +3236,7 @@ async function route() {
     else if (page === "heroes") await viewHeroes();
     else if (page === "quiz") viewQuiz();
     else if (page === "ratio") viewRatio();
+    else if (page === "team") await viewTeam();
     else if (page === "player" && parts[1]) await viewPlayer(parts[1]);
     else if (page === "player") await viewPlayers();
     else if (page === "record") await viewRecord();
