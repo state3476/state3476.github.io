@@ -915,6 +915,7 @@
         <a href="#/prep">備える</a>
         <a href="wars/">戦う</a>
         <a href="#/power">王国</a>
+        <a href="#/tools">ツール</a>
         <a href="#/start">はじめての人へ</a>
       </nav>
     <span class="updated" id="updated"></span>
@@ -2052,12 +2053,13 @@ async function viewHeroes() {
 // ---------- まとまり（グロナビ）とページの上のタブ（2026-12-22） ----------
 // グロナビは ホーム／備える／戦う／王国／はじめての人へ の5つ。各まとまりの中のページは上のタブで切り替える。
 const GROUPS = {
-  prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["英雄", "#/heroes"], ["セカチャテスト", "#/quiz"], ["ツール", "#/tools"]] },
-  war:     { root: "wars/",   items: [["まとめ", "wars/"], ["SvS 対戦", "#/svs"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"], ["着弾時刻", "tools/rally/"]] },
+  prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["英雄", "#/heroes"], ["セカチャテスト", "#/quiz"]] },
+  war:     { root: "wars/",   items: [["まとめ", "wars/"], ["SvS 対戦", "#/svs"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"]] },
   kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["地図", "#/map"], ["ランキング", "#/ranking"], ["個人", "#/player"], ["戦績", "#/record"], ["ルール", "#/rules"]] },
+  tools:   { root: "#/tools", items: [["一覧", "#/tools"], ["着弾時刻", "tools/rally/"], ["建造の時間と資源", "tools/building/"], ["ペット洗練", "tools/pet/"]] },
   start:   { root: "#/start", items: [["はじめての人へ", "#/start"], ["移民", "#/migration"]] },
 };
-const PAGE_GROUP = { prep: "prep", tools: "prep", quiz: "prep", heroes: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", player: "kingdom", map: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
+const PAGE_GROUP = { prep: "prep", tools: "tools", quiz: "prep", heroes: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", player: "kingdom", map: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
 function setNav(page) {
   const g = PAGE_GROUP[page] || "";
   document.querySelectorAll("#tabs a").forEach(a => {
@@ -2839,16 +2841,12 @@ const SITEMAP = [
     { name: "執政官バフ", href: "officials/", text: "執政官スキル・官職の回し方とクールタイム" },
     { name: "英雄データベース", href: "#/heroes", text: "74人の英雄を世代・兵種・レア度で探せる" },
     { name: "セカチャテスト", href: "#/quiz", text: "セカチャ講座の確認テスト（第1〜3回）" },
-    { name: "ツール", href: "#/tools", text: "王国の誰でも使えるツール" },
-    { name: "建造の時間と資源", href: "tools/building/", text: "施設を上げる時間と資源の目安（火晶10まで）", sub: true },
-    { name: "ペット洗練チェッカー", href: "tools/pet/", text: "洗練のスクショから品質と次に使う印を出す", sub: true },
   ] },
   { title: "戦う", icon: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', items: [
     { name: "王国間の戦い（まとめ）", href: "wars/", text: "SvS・霜竜の覇者・雪原兵器工場リーグ戦と次の予定" },
     { name: "SvS 対戦", href: "#/svs", text: "相手の王国との比較、準備の点（日ごと）、相手のこれまでの SvS" },
     { name: "日程", href: "#/events", text: "王城戦・SvS・霜竜などの予定" },
     { name: "霜竜の覇者", href: "dragon/", text: "流れ・参戦資格・同盟を移るとき・負傷兵・戦場のルール" },
-    { name: "集結の着弾時刻", href: "tools/rally/", text: "複数の集結主が同時に着弾する時刻を出す" },
   ] },
   { title: "王国", icon: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>', items: [
     { name: "勢力図", href: "#/power", text: "王国の概要、各同盟のトップ、工程ステーション、同盟ランキング" },
@@ -2858,6 +2856,12 @@ const SITEMAP = [
     { name: "個人", href: "#/player", text: "戦力の上位600人の英雄・兵士・領主装備・戦力の内訳・伸び" },
     { name: "戦績・伸びた人", href: "#/record", text: "王国の勝ち負け、この1週間で伸びた人と同盟" },
     { name: "ルール", href: "#/rules", text: "王国のルール。チャット用にコピーできる" },
+  ] },
+  { title: "ツール", icon: '<path d="M14.5 6.5a4 4 0 0 0 5 5L13 18l-3 3-4-4 3-3 6.5-6.5a4 4 0 0 0-1-1z"/>', items: [
+    { name: "ツール一覧", href: "#/tools", text: "王国の誰でも使えるツール" },
+    { name: "集結の着弾時刻", href: "tools/rally/", text: "複数の集結主が同時に着弾する時刻を出す" },
+    { name: "建造の時間と資源", href: "tools/building/", text: "施設を上げる時間と資源の目安（火晶10まで）" },
+    { name: "ペット洗練チェッカー", href: "tools/pet/", text: "洗練のスクショから品質と次に使う印を出す" },
   ] },
   { title: "はじめての人へ", icon: '<path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 10c0-4 3-6 8-6 0 4-3 6-8 6z"/>', items: [
     { name: "はじめての人へ", href: "#/start", text: "最初にやること、同盟の選び方、よく出てくる言葉" },
