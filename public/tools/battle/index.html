@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>戦闘シミュレーター（参考）｜3476 王国ポータル</title>
+<meta name="description" content="自分と相手の英雄・兵種比率・育成を入れて、集結と駐屯の戦いを試算します。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 10 160 170'%3E%3Cpath d='M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z' fill='%23F08A3C'/%3E%3Cellipse cx='40' cy='124' rx='14' ry='23' transform='rotate(-22 40 124)' fill='%23FFC93A'/%3E%3Cellipse cx='160' cy='124' rx='14' ry='23' transform='rotate(22 160 124)' fill='%23FFC93A'/%3E%3Cellipse cx='100' cy='112' rx='66' ry='64' fill='%23FFD95A'/%3E%3Cellipse cx='100' cy='134' rx='42' ry='34' fill='%23FFE68C'/%3E%3Cpath d='M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z' fill='%238FD3C7'/%3E%3Cellipse cx='64' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='136' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='78' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Cellipse cx='122' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Ccircle cx='80' cy='101' r='2.3' fill='%23FFF'/%3E%3Ccircle cx='124' cy='101' r='2.3' fill='%23FFF'/%3E%3Cpath d='M91 116 L109 116 L100 127 Z' fill='%23F2A03D' stroke='%23F2A03D' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=M+PLUS+1p:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  /* デザインシステム「3476 雪あかり」（2026-12-14） */
+  :root {
+    --bg: #F3F4FB;
+    --surface: #FFFFFF;
+    --sunk: #ECEEF8;
+    --ink: #2A2D4A;
+    --muted: #62668A;
+    --line: #E2E3F0;
+    --band: #FFFFFF;
+    --band-ink: #2A2D4A;
+    --band-muted: #62668A;
+    --accent: #4F63C2;
+    --accent-soft: #E9ECFA;
+    --on-accent: #FFFFFF;
+    --flame: #F29A76;
+    --flame-soft: #FDEDE6;
+    --flame-ink: #A2492A;
+    --mint: #8FD3C7;
+    --mint-soft: #E3F5F1;
+    --mint-ink: #22695C;
+    --ok: #2E7D57;
+    --down: #C0473A;
+    --r-sm: 12px; --r-md: 18px; --r-lg: 24px;
+    --font-round: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+    color-scheme: light;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "M PLUS 1p", "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 15px; line-height: 1.65;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .num { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; }
+
+  /* ヘッダー */
+  /* ヘッダー：氷のライン・淡い氷色・雪の結晶・雪のふち／メニューボタンで開くメニュー（2026-12-19） */
+  :root { --snow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 0H120V6Q110 11 100 6T80 6T60 6T40 6T20 6T0 6Z' fill='%23fff'/%3E%3C/svg%3E"); }
+  header.band { position: relative; z-index: 20; color: var(--ink); padding-top: env(safe-area-inset-top, 0px); border-top: 4px solid #9ED8FF;
+    background: #FFFFFF; }
+  header.band::after { content: ""; position: absolute; left: 0; right: 0; bottom: -11px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 0H120V6Q110 11 100 6T80 6T60 6T40 6T20 6T0 6Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 120px 12px repeat-x; pointer-events: none; }
+  header.band .in { max-width: 1100px; margin: 0 auto; padding: 12px 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='56' viewBox='0 0 70 56'%3E%3Cg stroke='%23CFE6FA' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M20 6v20M10 16h20M13 9l14 14M27 9L13 23'/%3E%3Cpath d='M54 26v12M48 32h12M50 28l8 8M58 28l-8 8'/%3E%3C/g%3E%3Ccircle cx='40' cy='10' r='2' fill='%23CFE6FA'/%3E%3C/svg%3E") right 148px top -2px / 70px 56px no-repeat; }
+  .brandrow { display: flex; align-items: center; gap: 8px; }
+  @media (max-width: 480px) { header.band .in { background: none; } } /* スマホは雪の結晶を出さない（文字と重なるため） */
+  .piyo { width: 34px; height: 34px; flex: none; }
+  .brandbox { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; flex: 1 1 auto; }
+  .brand { font-family: var(--font-round); font-weight: 800; font-size: 18px; color: #1B3F8F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand:hover { text-decoration: none; }
+  .brand .num { font-size: 18px; font-weight: 800; margin-right: 6px; font-family: var(--font-round); }
+  .brandsub { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #3F74B5; }
+  .menubtn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 14px;
+    background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; box-shadow: 0 0 0 4px rgba(91,111,208,.18); cursor: pointer; }
+  .menubtn svg { width: 20px; height: 20px; }
+  .menu { position: absolute; left: 0; right: 0; top: 100%; padding: 4px 16px 20px; background: #FFFFFF; box-shadow: 0 22px 24px -14px rgba(14,58,134,.28); }
+  .menu::after { content: ""; position: absolute; left: 0; right: 0; bottom: -11px; height: 12px; background: inherit; pointer-events: none;
+    -webkit-mask: var(--snow-mask) 0 0 / 120px 12px repeat-x; mask: var(--snow-mask) 0 0 / 120px 12px repeat-x; }
+  header.band.is-open::after { opacity: 0; }
+  .menu[hidden], .menu-dim[hidden] { display: none !important; }
+  .menu-dim { position: fixed; inset: 0; z-index: 10; background: rgba(14,58,134,.35); }
+  nav.tabs { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  nav.tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 84px; padding: 8px; border-radius: 18px;
+    background: #F4F6FC; color: var(--ink); font-size: 13px; font-weight: 700; text-align: center; border: 1px solid #E6EAF6; }
+  nav.tabs a:hover { text-decoration: none; box-shadow: 0 0 0 2px var(--accent-soft); }
+  nav.tabs a svg { width: 26px; height: 26px; }
+  nav.tabs a[aria-current=page] { background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; box-shadow: 0 0 0 4px rgba(91,111,208,.18); }
+  .menu .updated { display: block; max-width: 1100px; margin: 12px auto 0; font-size: 12px; color: var(--muted); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 24px 64px; }
+  h1 { font-family: var(--font-round); font-weight: 800; font-size: 24px; margin: 0 0 4px; line-height: 1.35; }
+  h2 { font-family: var(--font-round); font-weight: 800; font-size: 19px; margin: 32px 0 8px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h2 small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .lead { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+  .dim { color: var(--muted); font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; margin: 16px 0 8px; }
+  .stats div { padding: 12px 16px; box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); }
+  .stats dt { font-size: 12px; color: var(--muted); }
+  .stats dd { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+  .note { font-size: 13px; color: var(--muted); padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); margin: 8px 0 16px; }
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 24px 16px; border: 1px dashed var(--line); border-radius: var(--r-lg); background: var(--surface); margin: 12px 0 16px; }
+  .empty svg { width: 80px; height: 80px; }
+  .empty b { font-size: 15px; color: var(--ink); }
+  .empty span { font-size: 13px; color: var(--muted); }
+  details.more-info summary { cursor: pointer; color: var(--accent); font-size: 13px; margin: 4px 0 8px; }
+  details.more-info .note { margin-top: 0; }
+  .note b { color: var(--ink); }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 8px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { font-size: 12px; font-weight: 500; color: var(--muted); background: var(--sunk); }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable[aria-sort=descending]::after { content: " ▼"; font-size: 9px; }
+  th.sortable[aria-sort=ascending]::after { content: " ▲"; font-size: 9px; }
+  td.r, th.r { text-align: right; }
+  td.wrap { white-space: normal; min-width: 7.5em; }
+  td .num { font-size: 16px; }
+  tbody tr:hover { background: color-mix(in srgb, var(--accent-soft) 40%, transparent); }
+  .rk { color: var(--muted); width: 3em; }
+  h1 .tag { font-size: 1.05em; }
+  .tag { font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 15px; letter-spacing: .02em; }
+
+  .bar { display: grid; grid-template-columns: minmax(80px, 1fr) 5.4em; align-items: center; gap: 12px; min-width: 180px; }
+  .bar i { display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar i b { display: block; height: 100%; background: var(--accent); }
+  .bar > span { text-align: right; }
+
+  .delta { font-size: 12px; }
+  .delta.up { color: var(--ok); }
+  .delta.down { color: var(--down); }
+
+  .pill { display: inline-block; font-size: 12px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); line-height: 1.7; }
+  .pill.r5 { border-color: var(--flame); background: var(--flame-soft); color: var(--flame-ink); font-weight: 700; }
+  .pill.r4 { border-color: var(--accent); color: var(--accent); }
+
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+  .seg button { font: inherit; font-size: 13px; padding: 8px 16px; min-height: 36px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .seg button[aria-selected=true] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+  .toolsrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 0 12px; }
+  input[type=search] { font: inherit; padding: 8px 16px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); width: min(280px, 100%); }
+  button.more { font: inherit; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); cursor: pointer; margin-top: 12px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+  .chip { display: inline-flex; gap: 8px; align-items: baseline; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; color: var(--ink); }
+  .chip .num { font-size: 16px; font-weight: 700; }
+  a.chip:hover { text-decoration: none; border-color: var(--accent); }
+  details.faclist summary { cursor: pointer; color: var(--accent); font-size: 14px; margin: 4px 0 12px; }
+  /* 日程 */
+  .events { display: grid; gap: 12px; }
+  .ev { display: grid; grid-template-columns: 7.5em 1fr; gap: 16px; padding: 12px 16px; align-items: start; }
+  .ev .when { font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .ev .when b { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 26px; color: var(--ink); font-weight: 700; }
+  .ev h3 { margin: 0; font-family: var(--font-round); font-size: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .ev p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .ev.now { border: 2px solid var(--flame); }
+  .live { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; padding: 1px 12px; border-radius: 999px; background: var(--flame-soft); color: var(--flame-ink); }
+  .kind { font-size: 12px; font-weight: 700; padding: 1px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  details.past summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 16px 0 12px; }
+
+  /* ルール・ツール */
+  .rules { display: grid; gap: 12px; }
+  .rules section { padding: 16px 16px; }
+  .rules h3 { margin: 0 0 8px; font-family: var(--font-round); font-size: 16px; display: flex; gap: 8px; align-items: center; }
+  .rules ul { margin: 0; padding-left: 1.3em; }
+  .rules li { margin: 2px 0; }
+  .status { font-size: 12px; padding: 1px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
+  .status.ok { border-color: var(--ok); color: var(--ok); }
+  .toolgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .tool { padding: 16px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .tool h3 { margin: 0; font-family: var(--font-round); font-size: 16px; }
+  .tool p { margin: 0; font-size: 13px; color: var(--muted); flex: 1; }
+  .tool .go { margin-top: 8px; font-size: 14px; }
+  .tool.off { opacity: .65; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 24px; }
+  footer { max-width: 1100px; margin: 0 auto; padding: 0 24px 40px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 560px) {
+    main { padding: 16px 16px 56px; }
+    header.band .in { padding: 12px 16px; }
+    .ev { grid-template-columns: 1fr; gap: 4px; }
+    .ev .when b { display: inline; margin-right: 8px; }
+    th, td { padding: 8px 8px; }
+    .bar { grid-template-columns: 1fr; min-width: 0; }
+    .bar i { display: none; }
+    .hsp { display: none; }
+  }
+  /* ---------- 執政官ページ ---------- */
+  .conf { display: inline-block; font-size: 11px; font-weight: 700; padding: 0 8px; border-radius: 999px; line-height: 1.8; white-space: nowrap; vertical-align: middle; }
+  .conf.hi { background: var(--mint-soft); color: var(--mint-ink); }
+  .conf.mid { background: var(--accent-soft); color: var(--accent); }
+  .conf.lo { background: var(--flame-soft); color: var(--flame-ink); }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .flow li { padding: 16px; position: relative; }
+  .flow li b { display: block; font-family: var(--font-round); font-size: 15px; margin: 8px 0 2px; }
+  .flow li span { font-size: 13px; color: var(--muted); }
+  .flow .ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-family: var(--font-round); }
+
+  .roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .role { padding: 16px 16px; display: grid; gap: 8px; }
+  .role h3 { margin: 0; font-family: var(--font-round); font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .role h3 i { font-style: normal; font-size: 20px; }
+  .role .fx { font-size: 14px; }
+  .role .fx .num { font-size: 18px; font-weight: 700; }
+  .role .sup { font-size: 12px; color: var(--muted); }
+  .role .use { font-size: 13px; padding: 8px 12px; border-radius: var(--r-sm); background: var(--sunk); }
+
+  .howto { counter-reset: h; list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .howto li { counter-increment: h; display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 12px 16px; align-items: start; }
+  .howto li::before { content: counter(h); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 800; font-family: var(--font-round); }
+  .howto b { font-family: var(--font-round); }
+  .howto small { display: block; color: var(--muted); font-size: 12px; }
+  .tip { font-size: 13px; padding: 12px 16px; border-radius: var(--r-md); background: var(--mint-soft); color: var(--mint-ink); margin: 12px 0 0; }
+
+  .week { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .day { padding: 12px 12px 12px; display: grid; gap: 8px; align-content: start; }
+  .day h3 { margin: 0; font-family: var(--font-round); font-size: 14px; }
+  .day h3 small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); font-family: inherit; }
+  .day .theme { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .chip2 { display: block; font-size: 12px; padding: 3px 8px; border-radius: var(--r-sm); line-height: 1.4; }
+  .chip2.sk { background: var(--flame-soft); color: var(--flame-ink); font-weight: 700; }
+  .chip2.of { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .day.battle { border: 2px solid var(--flame); }
+  .day.own { border: 2px solid var(--mint); }
+  .conf.own { background: var(--mint); color: #fff; }
+  .wk[hidden] { display: none !important; }
+  .week7 { grid-template-columns: repeat(7, 1fr); }
+  @media (max-width: 1000px) { .week7 { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 560px) { .week7 { grid-template-columns: 1fr 1fr; } }
+
+  .clockbox, .calc { padding: 16px 16px; }
+  .clocks { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .clocks > div:not(.arrow) { display: grid; padding: 8px 16px; border-radius: var(--r-md); background: var(--sunk); min-width: 9.5em; }
+  .clocks .lbl { font-size: 12px; color: var(--muted); }
+  .clocks b { font-size: 34px; line-height: 1.1; }
+  .clocks .d { font-size: 12px; color: var(--muted); }
+  .clocks .arrow { font-size: 13px; color: var(--muted); font-weight: 700; }
+  .pts { margin: 12px 0 0; padding-left: 1.2em; font-size: 14px; }
+  .pts li { margin: 3px 0; }
+  .conv, .calc .row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin-top: 12px; }
+  .calc .row { margin-top: 0; }
+  .conv label, .calc label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+  .conv select, .conv input, .calc select, .calc input { font: inherit; font-size: 15px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); }
+  .conv output { font-size: 24px; font-weight: 700; padding-bottom: 2px; }
+  .calc button { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); cursor: pointer; }
+  .calc .out { margin-top: 12px; display: grid; gap: 8px; }
+  .calc .res { display: grid; grid-template-columns: 7.5em 1fr; gap: 2px 12px; padding: 12px 16px; border-radius: var(--r-md); background: var(--sunk); font-size: 14px; align-items: baseline; }
+  .calc .res b { font-size: 20px; }
+  .calc .res .when2 { color: var(--muted); font-size: 12px; }
+  .calc .res.main { background: var(--mint-soft); }
+  .local { padding: 16px 16px; border: 2px dashed var(--line); border-radius: var(--r-md); background: var(--surface); }
+  .local p { margin: 0; font-size: 13px; color: var(--muted); }
+  .sources { font-size: 12px; color: var(--muted); padding-left: 1.2em; }
+  .sources li { margin: 2px 0; }
+  details.srcbox { margin: 32px 0 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+  details.srcbox summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-round); font-weight: 700; font-size: 15px; color: var(--accent); }
+  details.srcbox summary::-webkit-details-marker { display: none; }
+  details.srcbox summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+  details.srcbox[open] summary::before { transform: rotate(45deg); }
+  details.srcbox .sources { margin: 8px 0 0; }
+
+  @media (max-width: 860px) {
+    .week { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .calc .res { grid-template-columns: 1fr; }
+    .clocks .arrow { display: none; }
+    .flow { grid-template-columns: 1fr; }
+    .week { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ===== あしらい（2026-12-18 追加。らぶ64 を参考に。デザインシステム「雪あかり」のあしらいのルール） ===== */
+  :root { --grad-btn: linear-gradient(180deg, #5B6FD0, #4458B8); --grad-now: linear-gradient(180deg, #BA563D, #A2492A); --halo: 0 0 0 4px rgba(91,111,208,.18); }
+  /* ページの頭の帯：ホワサバ風（氷の青・雪の縁・氷の惑星。2026-12-18／12-22 A案：枠線なし、雪がページへとけこむ、絵は帯からはみ出す） */
+  main > h1:first-child { position: relative; z-index: 1; margin: 16px 0 16px; padding: 20px 124px 30px 18px; min-height: 104px; border-radius: 22px 22px 0 0; color: #FFFFFF;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 10 Q15 3 30 10 T60 10 T90 10 T120 10 V20 H0Z' fill='%23F3F4FB'/%3E%3C/svg%3E") left bottom / 120px 20px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); text-shadow: 0 2px 0 rgba(8,32,80,.35); }
+  main > h1:first-child::after { content: ""; position: absolute; right: 12px; top: -16px; width: 100px; height: 100px; pointer-events: none;
+    background: var(--band-img, url("/img/planet.webp")) center / contain no-repeat; filter: drop-shadow(0 0 12px rgba(158,216,255,.75)); }
+  main > h1:first-child:has(+ .lead) { margin-bottom: 0; padding-bottom: 4px; min-height: 0; border-radius: 22px 22px 0 0; box-shadow: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); }
+  main > h1:first-child + .lead { position: relative; margin: 0 0 24px; padding: 4px 124px 34px 18px; min-height: 52px; border-radius: 0; color: #FFFFFF; font-size: 13px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 10 Q15 3 30 10 T60 10 T90 10 T120 10 V20 H0Z' fill='%23F3F4FB'/%3E%3C/svg%3E") left bottom / 120px 20px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); }
+  main > h1:first-child .num { color: #FFFFFF; }
+  @media (max-width: 560px) { main > h1:first-child, main > h1:first-child + .lead { padding-right: 96px; } main > h1:first-child::after { width: 84px; height: 84px; top: -12px; right: 10px; } }
+  /* ページごとの絵：img/band/<ページ名>.webp を置いて下に1行足す（例：body[data-page="ranking"] { --band-img: url("/img/band/ranking.webp"); }） */
+  body[data-page="officials"] { --band-img: url("/img/band/officials.webp"); }
+  body[data-page="officials"] main > h1:first-child::after { border-radius: 50%; box-shadow: 0 0 0 4px #FFFFFF, 0 8px 18px rgba(14,58,134,.35); filter: none; }
+  /* 見出しの前の小さなアイコン（雪の結晶） */
+  main h2::before { content: ""; flex: none; align-self: center; width: 28px; height: 28px; border-radius: 9px;
+    background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234F63C2' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5'/%3E%3C/svg%3E") center / 16px no-repeat; }
+  main h2 { gap: 8px 12px; }
+  /* ボタン（グラデーション＋光の輪） */
+  button.more, .calc button, #nowBtn, .tool .go a {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 0; border-radius: 16px;
+    background: var(--grad-btn); color: #FFFFFF; font-weight: 700; box-shadow: var(--halo); text-decoration: none; cursor: pointer; }
+  button.more:hover, .calc button:hover, #nowBtn:hover, .tool .go a:hover { filter: brightness(1.06); text-decoration: none; }
+  .tool .go a { min-height: 44px; font-size: 14px; }
+  nav.tabs a[aria-current=page], .seg button[aria-selected=true] { background: var(--grad-btn); border-color: transparent; color: #FFFFFF; box-shadow: var(--halo); }
+  /* カード：ごく薄い下の影 */
+  .card { box-shadow: 0 1px 0 var(--line); }
+  /* 大事な言葉のマーカー */
+  .mk { background: linear-gradient(transparent 60%, #FDDCCB 60%); font-weight: 700; }
+
+  /* ===== ふわっと動く（さりげなく。2026-12-19 調整：ゆっくり・やわらかく、閉じるときも） ===== */
+  @keyframes fuwa-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes fuwa-down { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+  @keyframes fuwa-up-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-8px); } }
+  @keyframes fuwa-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fuwa-fade-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes fuwa-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  main > h1:first-child, main > h1:first-child + .lead { animation: fuwa-in .7s cubic-bezier(.22, 1, .36, 1) both; }
+  main > h1:first-child::after { animation: fuwa-float 7s ease-in-out infinite; }
+  main > h1:first-child ~ * { animation: fuwa-fade .7s ease-out .15s both; }
+  .menu { animation: fuwa-down .45s cubic-bezier(.22, 1, .36, 1); }
+  .menu-dim { animation: fuwa-fade .45s ease-out; }
+  .menu.closing { animation: fuwa-up-out .3s ease-in forwards; }
+  .menu-dim.closing { animation: fuwa-fade-out .3s ease-in forwards; }
+  nav.tabs a { animation: fuwa-in .55s cubic-bezier(.22, 1, .36, 1) both; }
+  nav.tabs a:nth-child(2) { animation-delay: .03s; } nav.tabs a:nth-child(3) { animation-delay: .06s; } nav.tabs a:nth-child(4) { animation-delay: .09s; }
+  nav.tabs a:nth-child(5) { animation-delay: .12s; } nav.tabs a:nth-child(6) { animation-delay: .15s; } nav.tabs a:nth-child(n+7) { animation-delay: .18s; }
+  .menu.closing nav.tabs a { animation: none; }
+  header.band::after { transition: opacity .3s ease; }
+  .menubtn, button.more, .calc button, #nowBtn, .tool .go a, nav.tabs a, .card { transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease, filter .25s ease, background-color .25s ease; }
+  .menubtn:active, button.more:active, .calc button:active, #nowBtn:active, .tool .go a:active, nav.tabs a:active { transform: scale(.97); }
+  a.card:hover { transform: translateY(-2px); }
+
+  /* ===== PC（幅1024px以上）：メニューを最初から文字で並べる（2026-12-19） ===== */
+  @media (min-width: 1024px) {
+    .menubtn, .menu-dim { display: none !important; }
+    header.band .in { background-position: left 300px top -2px; }
+    .menu, .menu[hidden] { display: flex !important; align-items: center; position: absolute; top: 0; bottom: 0; left: auto; right: max(16px, calc((100% - 1100px) / 2 + 16px));
+      padding: 0; background: none; box-shadow: none; animation: none !important; }
+    .menu::after, .menu .updated { display: none; }
+    nav.tabs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: none; margin: 0; }
+    nav.tabs a { flex-direction: row; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--ink);
+      font-size: 14px; font-weight: 700; animation: none !important; }
+    nav.tabs a svg { display: none; }
+    nav.tabs a:hover { background: #ECEEF8; box-shadow: none; }
+    nav.tabs a[aria-current=page] { background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; box-shadow: 0 0 0 4px rgba(91,111,208,.18); }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  /* ---------- 2026-12-22 グロナビ5つ・上のタブ・今週・SvS の準備・戦績・はじめての人へ ---------- */
+  .subnav { max-width: 1100px; margin: 0 auto; padding: 16px 24px 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .subnav::-webkit-scrollbar { display: none; }
+  .subnav[hidden] { display: none; }
+  .subnav a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .subnav a:hover { border-color: var(--accent); text-decoration: none; }
+  .subnav a[aria-current=page] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .subnav:not([hidden]) + main { padding-top: 12px; }
+  @media (max-width: 560px) { .subnav { padding: 12px 16px 0; } }
+</style>
+<script src="../../gc.js" defer></script>
+</head>
+<body data-page="tools">
+<header class="band">
+  <div class="in">
+    <div class="brandrow">
+      <svg class="piyo" viewBox="20 10 160 170" aria-hidden="true"><path d="M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z" fill="#F08A3C"/><ellipse cx="40" cy="124" rx="14" ry="23" transform="rotate(-22 40 124)" fill="#FFC93A"/><ellipse cx="160" cy="124" rx="14" ry="23" transform="rotate(22 160 124)" fill="#FFC93A"/><ellipse cx="100" cy="112" rx="66" ry="64" fill="#FFD95A"/><ellipse cx="100" cy="134" rx="42" ry="34" fill="#FFE68C"/><path d="M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z" fill="#8FD3C7"/><ellipse cx="64" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="136" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="78" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><ellipse cx="122" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><circle cx="80" cy="101" r="2.3" fill="#FFF"/><circle cx="124" cy="101" r="2.3" fill="#FFF"/><path d="M91 116 L109 116 L100 127 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/></svg>
+      <span class="brandbox"><a class="brand" href="../../#/"><span class="num">3476</span>王国ポータル</a><span class="brandsub">WHITEOUT STATE 3476</span></span>
+      <button type="button" class="menubtn" id="menubtn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>メニュー</button>
+    </div>
+  </div>
+  <div class="menu" id="menu" hidden>
+    <nav class="tabs" id="tabs">
+        <a href="../../#/">ホーム</a>
+        <a href="../../#/prep">備える</a>
+        <a href="../../wars/">戦う</a>
+        <a href="../../#/power">王国</a>
+        <a href="../../#/tools" aria-current="page">ツール</a>
+        <a href="../../#/start">はじめての人へ</a>
+      </nav>
+    
+  </div>
+</header>
+<div class="menu-dim" id="menudim" hidden></div>
+<script>
+// メニュー：ボタンで開閉、項目に絵を付ける（2026-12-19）
+(() => {
+  const P = { pack: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', sprout: '<path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 10c0-4 3-6 8-6 0 4-3 6-8 6z"/>', vs: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', map: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>', crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>', flame: '<path d="M12 3c1 4 6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
+    shield: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>', move: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>', tool: '<path d="M14.5 6.5a4 4 0 0 0 5 5L13 18l-3 3-4-4 3-3 6.5-6.5a4 4 0 0 0-1-1z"/>',
+    home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3.3-6 6.5-6s6 2 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.3 1.6 4.6 4.5"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+    link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>' };
+  const KEY = [["ホーム", "home"], ["備える", "pack"], ["戦う", "vs"], ["王国", "map"], ["はじめて", "sprout"], ["王国間", "vs"], ["勢力図", "map"], ["ランキング", "crown"], ["日程", "cal"], ["霜竜", "flame"], ["執政官", "shield"], ["移民", "move"], ["ルール", "book"], ["ツール", "tool"],
+    ["ホーム", "home"], ["名簿", "people"], ["編成", "flag"], ["攻略", "star"]];
+  const nav = document.getElementById("tabs"), menu = document.getElementById("menu"), btn = document.getElementById("menubtn"), dim = document.getElementById("menudim");
+  const deco = () => nav.querySelectorAll("a").forEach(a => {
+    if (a.querySelector("svg")) return;
+    const k = (KEY.find(([w]) => a.textContent.includes(w)) || [, "link"])[1];
+    a.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`);
+  });
+  deco(); new MutationObserver(deco).observe(nav, { childList: true });
+  const head = btn.closest("header");
+  const label = open => btn.innerHTML = open
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>とじる'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>メニュー';
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let timer = 0;
+  const set = open => {
+    clearTimeout(timer);
+    btn.setAttribute("aria-expanded", open); label(open);
+    if (open) {
+      menu.classList.remove("closing"); dim.classList.remove("closing");
+      menu.hidden = false; dim.hidden = false; head.classList.add("is-open");
+    } else if (!menu.hidden) {
+      menu.classList.add("closing"); dim.classList.add("closing"); head.classList.remove("is-open");
+      timer = setTimeout(() => { menu.hidden = true; dim.hidden = true; menu.classList.remove("closing"); dim.classList.remove("closing"); }, calm.matches ? 0 : 300);
+    }
+  };
+  btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
+  dim.addEventListener("click", () => set(false));
+  nav.addEventListener("click", e => { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") { set(false); btn.focus(); } });
+})();
+</script>
+
+<style>
+  /* 戦闘シミュレーター（2026-12-30） */
+  .bs { display: grid; gap: 12px; }
+  .bs-side { padding: 16px; display: grid; gap: 12px; }
+  .bs-side.us { border: 2px solid var(--accent); } .bs-side.them { border: 2px solid #F2A06A; }
+  .bs-hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .bs-hd .tag { flex: none; font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 999px; color: #FFFFFF; background: var(--accent); }
+  .bs-side.them .bs-hd .tag { background: #E8784A; }
+  .bs-hd b { font-size: 15px; } .bs-hd .bs-mini { margin-left: auto; }
+  .bs-mini { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .bs-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .bs-f { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); min-width: 0; }
+  .bs-f select, .bs-f input { font: inherit; font-size: 14px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); width: 100%; min-width: 0; }
+  .bs-f.inf { color: #3E55B8; } .bs-f.lan { color: #1E7A5C; } .bs-f.mar { color: #B0561C; }
+  .bs-lab { font-size: 13px; font-weight: 800; color: var(--ink); margin: 0; }
+  .bs-lab small { font-weight: 400; color: var(--muted); margin-left: 4px; }
+  .bs-mode { display: flex; gap: 8px; flex-wrap: wrap; }
+  .bs-run { display: flex; gap: 8px; flex-wrap: wrap; }
+  .bs-run button { border: 0; border-radius: 999px; padding: 12px 20px; font: inherit; font-size: 15px; font-weight: 800; color: #FFFFFF; background: var(--grad-btn, var(--accent)); cursor: pointer; }
+  .bs-run button.sub { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); }
+  .bs-res { padding: 16px; display: grid; gap: 12px; }
+  .bs-win { font-size: 22px; font-weight: 800; margin: 0; } .bs-win.w { color: var(--accent); } .bs-win.l { color: #B4502A; } .bs-win.d { color: var(--muted); }
+  .bs-sub { margin: 0; font-size: 13px; color: var(--muted); }
+  .bs-rem { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .bs-rem h3 { font-size: 14px; margin: 0 0 4px; } .bs-rem h3::before { content: none !important; display: none !important; }
+  .bs-bar { display: grid; grid-template-columns: 40px 1fr 56px; gap: 8px; align-items: center; font-size: 12px; margin-bottom: 4px; }
+  .bs-bar i { display: block; height: 10px; border-radius: 999px; background: var(--sunk); overflow: hidden; } .bs-bar i b { display: block; height: 100%; }
+  .bs-bar.inf i b { background: #8EA2EE; } .bs-bar.lan i b { background: #6CC6A6; } .bs-bar.mar i b { background: #F2A06A; }
+  .bs-bar span:last-child { text-align: right; font-weight: 700; }
+  .bs-chart svg { width: 100%; height: auto; display: block; }
+  .bs-chart text { font-size: 11px; fill: var(--muted); font-family: inherit; }
+  .bs-key { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .bs-key i { display: inline-block; width: 16px; height: 3px; vertical-align: middle; margin-right: 4px; }
+  .bs-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .bs-t th, .bs-t td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .bs-t td.num { text-align: right; }
+  .bs-best { background: var(--accent-soft, #E8ECFB); font-weight: 800; }
+  .bs-ref { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: #FFFFFF; color: #B4502A; font-size: 14px; vertical-align: middle; }
+  .bs-chk { padding: 16px; display: grid; gap: 8px; margin-bottom: 12px; } .bs-chk-sum { margin: 0; font-size: 14px; } .bs-ng td { background: #FDEDE6; }
+  .bs-warn { margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--flame-soft, #FFE6D6); color: var(--flame-ink, #8A3418); font-size: 13px; }
+  @media (max-width: 560px) { .bs-rem { grid-template-columns: 1fr; } }
+  @media (min-width: 860px) { .bs-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; } }
+</style>
+<nav class="subnav" aria-label="このまとまりのページ"><a href="../../#/tools">一覧</a><a href="../../#/team">編成</a><a href="../../tools/battle/" aria-current="page">戦闘シミュレーター</a><a href="../../tools/rally/">着弾時刻</a><a href="../../tools/building/">建造の時間と資源</a><a href="../../tools/pet/">ペット洗練</a></nav>
+<main>
+  <h1>戦闘シミュレーター<small class="bs-ref">参考</small></h1>
+  <p class="lead">自分と相手の英雄・兵種比率・育成を入れて、集結と駐屯がぶつかったときの流れを試算します。結果は目安です。</p>
+  <p class="bs-warn">公式はダメージの計算式を公開していません。兵士のステータスと戦闘のルールは公開情報どおりですが、ダメージの式と英雄スキルの換算（確率・周期を平均にならしたもの）はこのツールの推定です。勝ち負けより「どちらが有利か・何が効くか」を見る使い方をしてください。</p>
+  <section class="card bs-chk">
+    <p class="bs-lab">ihana 氏の検証との照合<small>同じ条件（T11・FC8・兵数150万人・第7世代の推奨編成）で比べた結果</small></p>
+    <p class="bs-chk-sum"><b>7つの対戦のうち4つが一致、3つは勝ち負けが逆</b>でした。迷ったら<a href="../../#/team">編成ファインダー</a>（検証で強かった編成）を優先してください。</p>
+    <div class="tablewrap"><table class="bs-t"><thead><tr><th>集結 vs 駐屯</th><th class="num">検証<br><small>集結の勝率</small></th><th>このツール<br><small>勝った側</small></th></tr></thead><tbody>
+      <tr><td>盾槍特化 vs 平均育成</td><td class="num">99.61%</td><td>集結 ○</td></tr>
+      <tr><td>盾槍特化 vs 盾槍特化</td><td class="num">10.94%</td><td>駐屯 ○</td></tr>
+      <tr><td>盾弓特化 vs 平均育成</td><td class="num">78.52%</td><td>集結 ○</td></tr>
+      <tr><td>平均育成 vs 盾槍特化</td><td class="num">0.00%</td><td>駐屯 ○</td></tr>
+      <tr class="bs-ng"><td>平均育成 vs 平均育成</td><td class="num">20.70%</td><td>集結 ×</td></tr>
+      <tr class="bs-ng"><td>盾槍特化 vs 盾弓特化</td><td class="num">89.84%</td><td>駐屯 ×</td></tr>
+      <tr class="bs-ng"><td>盾弓特化 vs 盾槍特化</td><td class="num">1.95%</td><td>集結 ×</td></tr>
+    </tbody></table></div>
+    <p class="bs-sub">検証は YouTube の ihana 氏「戦闘の常識が変わる 第6，7世代」のシミュレーター（乗せ英雄・ペット込み、64〜256戦）。このツールは乗せ英雄・ペット・英雄のスキルダメージを入れていないため、とくに盾弓特化が絡む対戦でずれます。</p>
+  </section>
+  <div class="bs">
+    <div class="bs-mode seg" id="bsmode"><button type="button" data-v="rally" aria-selected="true">自分が集結（攻める）</button><button type="button" data-v="garrison" aria-selected="false">自分が駐屯（守る）</button></div>
+    <div class="bs-sides" id="bssides"></div>
+    <div class="bs-run"><button type="button" id="bsgo">戦わせる</button><button type="button" class="sub" id="bsfind">この相手に強い比率を探す</button></div>
+    <div id="bsout"></div>
+  </div>
+  <details class="srcbox explain"><summary>計算のしかたと出典</summary><ul id="bssrc"></ul></details>
+</main>
+<script>
+"use strict";
+(() => {
+// ---------- 兵士のステータス（wostools.net の兵種ページ。[防御, 攻撃, HP, 殺傷力]、火晶0〜10） ----------
+const FC_STATS = {
+  shield: { 10:[[13,10,15,10],[14,11,16,10],[16,12,17,11],[17,13,18,12],[18,13,19,13],[20,14,20,13],[21,14,21,13],[22,15,22,14],[23,15,23,15],[25,16,24,15],[26,18,25,16]],
+            11:[[15,12,17,12],[16,13,18,12],[17,14,19,13],[18,15,20,14],[19,15,21,15],[22,16,22,15],[23,17,23,16],[24,17,24,16],[25,18,25,17],[27,18,26,17],[28,19,27,18]] },
+  spear:  { 10:[[11,13,11,14],[12,14,11,15],[13,16,12,16],[14,17,13,17],[14,18,13,18],[15,20,14,19],[15,21,14,20],[16,22,15,21],[17,23,15,22],[17,25,16,23],[19,26,17,24]],
+            11:[[13,15,13,16],[14,16,13,17],[15,18,14,18],[16,19,15,19],[16,20,15,20],[17,22,16,21],[18,23,16,22],[18,24,17,23],[19,25,17,24],[19,27,18,25],[21,28,20,26]] },
+  archer: { 10:[[10,14,10,15],[11,15,11,16],[12,17,12,17],[13,18,13,18],[14,19,13,19],[14,21,14,20],[15,22,14,21],[15,23,15,22],[16,24,15,23],[17,26,16,24],[19,27,17,25]],
+            11:[[12,16,12,17],[13,17,13,18],[14,19,14,19],[15,20,15,20],[16,21,15,21],[16,23,16,22],[17,24,16,23],[18,25,17,24],[19,26,18,25],[19,28,18,26],[21,30,20,27]] },
+};
+const T = ["shield", "spear", "archer"], TJ = { shield: "盾兵", spear: "槍兵", archer: "弓兵" }, TC = { shield: "inf", spear: "lan", archer: "mar" };
+const MAIN = { shield: ["def", "hp"], spear: ["atk", "leth"], archer: ["atk", "leth"] }; // 主要ステータス（ihana 氏の検証の設定）
+const COUNTER = { shield: "spear", spear: "archer", archer: "shield" };
+function baseStats(t, tier, fc) { const a = FC_STATS[t][tier][Math.max(0, Math.min(10, fc))]; return { def: a[0], atk: a[1], hp: a[2], leth: a[3] }; }
+// 火晶スキル（wostools.net）を平均の倍率にしたもの
+function fcSkill(t, fc) {
+  const o = { dealt: 1, taken: 1, def: 1 };
+  if (fc < 3) return o;
+  if (t === "spear") { o.dealt *= 1 + (fc >= 5 ? 0.15 : 0.10); if (fc >= 8) o.taken *= 1 - (fc >= 10 ? 0.15 : 0.10) * 0.5; }      // 結晶槍（確率で2倍）・白熱フィールド（確率で半減）
+  else if (t === "archer") { const p = fc >= 5 ? 0.30 : 0.20; o.dealt *= 1 + p * 0.5; if (fc >= 8) o.dealt *= (1 + (fc >= 10 ? 0.06 : 0.04)) * (1 + p * (fc >= 10 ? 0.375 : 0.25)); }
+  else { const p = fc >= 5 ? 0.375 : 0.25; o.taken *= 1 - (fc >= 5 ? 0.15 : 0.10); if (fc >= 8) { o.def *= 1 + (fc >= 10 ? 0.06 : 0.04); o.taken *= 1 - p * (fc >= 10 ? 0.15 : 0.10); } } // 結晶シールド（確率で36ダメージを打ち消す→推定）・光の体（発動時だけ追加軽減）
+  return o;
+}
+// ---------- 英雄の遠征スキル（WoS Guru の最大レベルの値。確率・周期は平均にならした期待値） ----------
+// b: [範囲, 種類, 値, 説明]。種類＝dealt 与ダメ / taken 被ダメ / hp / atk / def / leth、e で始まるものは相手にかかる（edealt 相手の与ダメ など）。
+// on: "rally" は集結のときだけ。eq: 専用武器の遠征スキル（集結 or 駐屯のときだけ +15%）。
+const HEROES = {
+  "ジェロニモ": { t: "shield", b: [["all", "dealt", .25, "決起集会"], ["all", "atk", .25, "剣術指導"], ["all", "dealt", .15, "練達なる剣技 +30%×4ターン中2ターン"]], eq: ["rally", "atk"] },
+  "ナタリア": { t: "shield", b: [["all", "taken", -.20, "野性の守護 40%で−50%"], ["all", "atk", .25, "獣群の王"], ["all", "dealt", .25, "野獣召喚"]], eq: ["rally", "leth"] },
+  "フリント": { t: "shield", b: [["shield", "dealt", 1.0, "野火"], ["all", "atk", .25, "森林火災"], ["all", "leth", .25, "灼熱の魂"]], eq: ["garrison", "atk"] },
+  "ローガン": { t: "shield", b: [["all", "eatk", -.20, "怒れる獅子の威"], ["all", "taken", -.20, "猛き獅子の威嚇"], ["all", "hp", .25, "リーダーの鼓舞"]], eq: ["garrison", "def"] },
+  "アクモス": { t: "shield", b: [["shield", "taken", -.25, "マムシ方陣 2ターン/4ターン（推定）"], ["shield", "dealt", 1.0, "火の祈願"], ["shield", "dealt", .60, "光鍛の刃"], ["all", "etaken", .25, "光鍛の刃 相手の被ダメ+25%"]], eq: ["garrison", "hp"] },
+  "ヘクトー": { t: "shield", b: [["all", "taken", -.20, "生存本能 40%で−50%"], ["shield", "dealt", 1.07, "雷の突撃 +200%（10回で減る→平均）"], ["archer", "dealt", .535, "雷の突撃 +100%（平均）"], ["all", "dealt", .50, "疾風猛襲 25%で+200%"]], eq: ["garrison", "atk"] },
+  "無名": { t: "shield", b: [["all", "taken", -.25, "避風補雨（通常攻撃）"], ["all", "dealt", .20, "半月飛翔"]], eq: ["garrison", "def"], note: "四象明晰（スキル与ダメ+25%）は兵の通常攻撃にかからないので入れていない" },
+  "エディス": { t: "shield", b: [["archer", "taken", -.20, "攻守両立"], ["spear", "dealt", .20, "攻守両立"], ["shield", "taken", -.20, "銅頭鉄腕"], ["all", "hp", .25, "鋼甲護体"]], eq: ["garrison", "hp"] },
+  "ジャスミン": { t: "spear", b: [["all", "taken", -.20, "雪霧の庇護 40%で−50%"], ["all", "dealt", .25, "氷結の領域 50%で+50%"], ["all", "dealt", .25, "不機嫌少女"]], eq: ["garrison", "leth"] },
+  "フレンダー": { t: "spear", b: [["all", "atk", .15, "強健の秘訣"], ["all", "def", .10, "強健の秘訣"], ["all", "dealt", .50, "強化薬剤 25%で+200%"], ["all", "taken", -.20, "専心の神薬 40%で−50%"]], eq: ["garrison", "hp"] },
+  "ミア": { t: "spear", b: [["all", "etaken", .25, "不幸の連鎖 50%で+50%"], ["all", "dealt", .25, "幸運の加護 50%で+50%"], ["all", "taken", -.20, "秘儀の解読 40%で−50%"]], eq: ["rally", "atk"] },
+  "レイナ": { t: "spear", b: [["all", "dealt", .30, "暗殺者の本能"], ["all", "taken", -.20, "残像の足跡 回避20%", "rally"], ["spear", "dealt", .50, "影刃 25%で+200%"]], eq: ["rally", "leth"] },
+  "ノラ": { t: "spear", b: [["shield", "taken", -.15, "多兵種戦術"], ["archer", "taken", -.15, "多兵種戦術"], ["shield", "dealt", .15, "多兵種戦術"], ["archer", "dealt", .15, "多兵種戦術"], ["spear", "dealt", .20, "急所突き 20%で+100%"], ["all", "dealt", .10, "追撃攻勢 +25%×5回中2ターン"], ["all", "taken", -.10, "追撃攻勢 −25%×5回中2ターン"]], eq: ["garrison", "def"] },
+  "レネ": { t: "spear", b: [["spear", "dealt", 1.0, "夢の痕跡 +200%×2ターンに1回"], ["all", "dealt", .375, "ドリームイーター・夢の欠片（印の相手へ。半分のターンで印があると推定）"]], eq: ["rally", "leth"] },
+  "ゴードン": { t: "spear", b: [["spear", "dealt", .50, "毒の刃 2回攻撃ごと+100%"], ["all", "edealt", -.20, "毒の刃 毒で相手の与ダメ−20%"], ["spear", "dealt", .50, "毒の恐怖 +150%×3ターンに1回"], ["all", "edealt", -.10, "毒の恐怖 −30%×3ターンに1回"], ["shield", "etaken", .15, "劇毒の霧 相手の盾兵の被ダメ+30%×半分"], ["archer", "edealt", -.15, "劇毒の霧 相手の弓兵の与ダメ−30%×半分"]], eq: ["rally", "leth"] },
+  "ジンマン": { t: "archer", b: [["all", "def", .10, "堅固"], ["all", "hp", .10, "堅固"], ["all", "leth", .25, "陣地戦の強者"]], eq: ["garrison", "atk"] },
+  "アロンゾ": { t: "archer", b: [["all", "leth", .20, "波瀾万丈 40%で+50%"], ["all", "edealt", -.18, "鋼鉄意志 20%で2ターン−50%"], ["all", "dealt", .25, "毒の銛 50%で+50%"]], eq: ["rally", "leth"] },
+  "グレッグ": { t: "archer", b: [["all", "dealt", .195, "正義の剣 20%で3ターン+40%"], ["all", "edealt", -.18, "律令の脅威 20%で2ターン−50%"], ["all", "hp", .25, "秩序の庇護", "rally"]], eq: ["rally", "hp"] },
+  "リオン": { t: "archer", b: [["all", "dealt", .20, "獅子の歌 40%で+50%"], ["all", "edealt", -.20, "悲しき音色"]], eq: ["garrison", "leth"], note: "オーナイのカデンツァ（攻撃力を少しずつ重ねる）は入れていない" },
+  "グエン": { t: "archer", b: [["all", "etaken", .25, "ホークアイ"], ["all", "dealt", .20, "空中制圧 5回攻撃ごと+100%"], ["archer", "dealt", .125, "小隊爆破 4回攻撃ごと+50%"]], eq: ["rally", "leth"] },
+  "ウェイン": { t: "archer", b: [["all", "dealt", .25, "サンダーサプライズ 4ターンごと+100%"], ["spear", "etaken", .20, "迂回攻撃 対槍兵+40%×1回おき"], ["archer", "etaken", .10, "迂回攻撃 対弓兵+20%×1回おき"]], eq: ["garrison", "leth"], note: "電光石火（会心率+25%）は会心の倍率が分からないので入れていない" },
+  "ブラッドリー": { t: "archer", b: [["all", "atk", .25, "老兵の誇り"], ["spear", "etaken", .30, "正面突破 対槍兵"], ["shield", "etaken", .25, "正面突破 対盾兵"], ["all", "dealt", .15, "戦局洞察 +30%×4ターン中2ターン"]], eq: ["garrison", "atk"] },
+};
+const BY_T = t => Object.keys(HEROES).filter(n => HEROES[n].t === t);
+const DEF_SIDE = m => ({ h: m === "rally" ? ["エディス", "ゴードン", "グレッグ"] : ["エディス", "ゴードン", "ブラッドリー"], r: m === "rally" ? [45, 55, 0] : [50, 50, 0], eq: true, n: 1500000, tier: 11, fc: 8, g: [970, 970, 380] }); // 最初は第7世代・盾槍特化の推奨どうし（検証と一致する対戦）
+const KEY = "battle-sim";
+let st = { mode: "rally", us: DEF_SIDE("rally"), them: DEF_SIDE("garrison") };
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s?.us && s?.them) st = s; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sideHtml = (k) => {
+  const s = st[k], us = k === "us";
+  const role = (us ? st.mode : st.mode === "rally" ? "garrison" : "rally") === "rally" ? "集結" : "駐屯";
+  return `<section class="card bs-side ${k === "us" ? "us" : "them"}" data-k="${k}">
+    <div class="bs-hd"><span class="tag">${us ? "自分" : "相手"}</span><b>${role}</b>${us ? `<button type="button" class="bs-mini" data-a="copy">相手にも同じ育成を入れる</button>` : ""}</div>
+    <p class="bs-lab">主役の英雄<small>集結を出す人・駐屯の主役</small></p>
+    <div class="bs-grid3">${T.map((t, i) => `<label class="bs-f ${TC[t]}">${TJ[t]}<select data-f="h" data-i="${i}">${BY_T(t).map(n => `<option${n === s.h[i] ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`).join("")}</div>
+    <label class="bs-f" style="flex-direction:row"><span><input type="checkbox" data-f="eq" ${s.eq ? "checked" : ""} style="width:auto"> 専用武器の遠征スキル（${role}のとき +15%）を入れる</span></label>
+    <p class="bs-lab">兵種比率<small>%（合計が100でなくても割り合わせます）</small></p>
+    <div class="bs-grid3">${T.map((t, i) => `<label class="bs-f ${TC[t]}">${TJ[t]}<input type="number" inputmode="numeric" min="0" max="100" step="5" data-f="r" data-i="${i}" value="${s.r[i]}"></label>`).join("")}</div>
+    <p class="bs-lab">育成<small>兵種ごとの主要ステータスの%（盾は防御・HP、槍と弓は攻撃・殺傷力。残りは50少なく）</small></p>
+    <div class="bs-grid3">${T.map((t, i) => `<label class="bs-f ${TC[t]}">${TJ[t]}<input type="number" inputmode="numeric" min="0" max="3000" step="10" data-f="g" data-i="${i}" value="${s.g[i]}"></label>`).join("")}</div>
+    <div class="bs-grid3">
+      <label class="bs-f">兵数<input type="number" inputmode="numeric" min="1000" step="10000" data-f="n" value="${s.n}"></label>
+      <label class="bs-f">兵士<select data-f="tier"><option value="10"${s.tier == 10 ? " selected" : ""}>T10</option><option value="11"${s.tier == 11 ? " selected" : ""}>T11</option></select></label>
+      <label class="bs-f">火晶<select data-f="fc">${Array.from({ length: 11 }, (_, i) => `<option value="${i}"${s.fc == i ? " selected" : ""}>FC${i}</option>`).join("")}</select></label>
+    </div>
+  </section>`;
+};
+function drawSides() {
+  $("bssides").innerHTML = sideHtml("us") + sideHtml("them");
+  $("bssides").querySelectorAll(".bs-side").forEach(box => {
+    const k = box.dataset.k;
+    box.addEventListener("change", e => {
+      const el = e.target, f = el.dataset.f, i = Number(el.dataset.i); if (!f) return;
+      if (f === "h") st[k].h[i] = el.value;
+      else if (f === "r" || f === "g") st[k][f][i] = Math.max(0, Number(el.value) || 0);
+      else if (f === "eq") st[k].eq = el.checked;
+      else st[k][f] = Number(el.value) || 0;
+      save();
+    });
+    box.querySelector('[data-a="copy"]')?.addEventListener("click", () => { st.them.g = [...st.us.g]; st.them.tier = st.us.tier; st.them.fc = st.us.fc; st.them.n = st.us.n; save(); drawSides(); });
+  });
+}
+$("bsmode").querySelectorAll("button").forEach(b => { b.setAttribute("aria-selected", b.dataset.v === st.mode); b.onclick = () => {
+  if (st.mode !== b.dataset.v) { st.mode = b.dataset.v; const u = st.us, t = st.them; st.us = t; st.them = u; } // 役を入れかえる
+  $("bsmode").querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b)); save(); drawSides(); $("bsout").innerHTML = ""; }; });
+// ---------- 計算 ----------
+const fresh = () => Object.fromEntries(["all", ...T].map(s => [s, { dealt: 1, taken: 1, hp: 1, atk: 1, def: 1, leth: 1 }]));
+const SC = { all: "all", shield: "shield", spear: "spear", archer: "archer" };
+function buildMods(side, role, other, otherRole) {
+  const m = fresh(), log = [];
+  for (const n of side.h) { const H = HEROES[n]; if (!H) continue;
+    for (const [sc, k, v, why, on] of H.b) { if (k[0] === "e" || (on && on !== role)) continue; m[SC[sc]][k] *= 1 + v; log.push([n, sc, k, v, why]); }
+    if (side.eq && H.eq[0] === role) { m.all[H.eq[1]] *= 1.15; log.push([n, "all", H.eq[1], .15, "専用武器の遠征スキル"]); } }
+  for (const n of other.h) { const H = HEROES[n]; if (!H) continue;
+    for (const [sc, k, v, why, on] of H.b) { if (k[0] !== "e" || (on && on !== otherRole)) continue; const kk = k.slice(1); m[SC[sc]][kk] *= 1 + v; log.push([n + "（相手）", sc, kk, v, why]); } }
+  return { m, log };
+}
+function unitStats(side, t, M) {
+  const b = baseStats(t, side.tier, side.fc), g = side.g[T.indexOf(t)], o = {};
+  for (const k of ["atk", "def", "hp", "leth"]) o[k] = b[k] * (1 + (MAIN[t].includes(k) ? g : Math.max(0, g - 50)) / 100) * M.all[k] * M[t][k];
+  o.def *= fcSkill(t, side.fc).def;
+  return o;
+}
+// 1人あたりの与ダメージ（推定の式）：攻撃力 × 殺傷力 ÷（殺傷力 ＋ 相手の防御力）
+function dmg(at, A, aSide, aM, tt, D, dSide, dM) {
+  let def = D.def; if (tt === "shield" && at === "spear") def *= 1.10; // 盾兵 T7「鋼の帯」
+  let d = A.atk * A.leth / (A.leth + def);
+  if (COUNTER[at] === tt) d *= 1.10;          // 兵種の相性 +10%
+  if (at === "archer") d *= 1.10;             // 弓兵 T7「連射」10%で2回
+  d *= fcSkill(at, aSide.fc).dealt * fcSkill(tt, dSide.fc).taken;
+  d *= aM.all.dealt * aM[at].dealt * dM.all.taken * dM[tt].taken;
+  return d;
+}
+function setup(us, uRole, them, tRole) {
+  const U = buildMods(us, uRole, them, tRole), V = buildMods(them, tRole, us, uRole);
+  const mk = (side, M) => { const tot = side.r.reduce((a, b) => a + b, 0) || 1; return T.map((t, i) => ({ t, st: unitStats(side, t, M), n: side.n * side.r[i] / tot })); };
+  return { U, V, u: mk(us, U.m), v: mk(them, V.m) };
+}
+function battle(us, uRole, them, tRole, rec) {
+  const S = setup(us, uRole, them, tRole);
+  // ダメージの大きさの目安合わせ：同じ兵が同数でぶつかったとき、だいたい60ターンで決着する尺度にそろえる（勝ち負けには影響しない）
+  let a = 0; for (const x of S.u) for (const y of S.v) a += dmg(x.t, x.st, us, S.U.m, y.t, y.st, them, S.V.m);
+  const avgHP = S.v.reduce((s, y) => s + y.st.hp, 0) / 3, scale = avgHP / (a / 9 * 60);
+  const hp = s => s.map(x => x.n * x.st.hp), uh = hp(S.u), vh = hp(S.v), u0 = uh.reduce((p, q) => p + q, 0), v0 = vh.reduce((p, q) => p + q, 0);
+  const tl = [];
+  let turn = 0;
+  const front = h => h.findIndex(x => x > 1e-6);
+  while (turn < 2000) {
+    const fu = front(uh), fv = front(vh); if (fu < 0 || fv < 0) break;
+    turn++;
+    const hit = (atk, ah, aS, aM, def, dh, dS, dM) => { // 両軍同時：ターンの初めの兵数で攻撃
+      const out = [0, 0, 0];
+      atk.forEach((x, i) => { const alive = ah[i] / x.st.hp; if (alive <= 0) return;
+        const tg = front(dh); if (tg < 0) return;
+        const d = (j) => alive * dmg(x.t, x.st, aS, aM, def[j].t, def[j].st, dS, dM) * scale;
+        if (x.t === "spear" && dh[2] > 1e-6 && tg !== 2) { out[2] += d(2) * 0.20; out[tg] += d(tg) * 0.80; } // 槍兵 T7「奇襲」20%で後列の弓兵へ
+        else out[tg] += d(tg); });
+      return out;
+    };
+    const toV = hit(S.u, uh, us, S.U.m, S.v, vh, them, S.V.m), toU = hit(S.v, vh, them, S.V.m, S.u, uh, us, S.U.m);
+    const apply = (h, o) => { let carry = 0; for (let j = 0; j < 3; j++) { let d = o[j] + (j === front(h) ? carry : 0); carry = 0; if (h[j] <= 1e-6) { carry += d; continue; } const take = Math.min(h[j], d); h[j] -= take; carry = d - take; } };
+    apply(vh, toV); apply(uh, toU);
+    if (rec) tl.push([uh.reduce((p, q) => p + q, 0) / u0, vh.reduce((p, q) => p + q, 0) / v0]);
+  }
+  const ur = uh.reduce((p, q) => p + q, 0) / u0, vr = vh.reduce((p, q) => p + q, 0) / v0;
+  const left = (h, s) => h.map((x, i) => x / s[i].st.hp);
+  return { turn, ur, vr, win: vr <= 1e-6 && ur > 1e-6 ? 1 : ur <= 1e-6 && vr > 1e-6 ? -1 : 0, uLeft: left(uh, S.u), vLeft: left(vh, S.v), u0n: S.u.map(x => x.n), v0n: S.v.map(x => x.n), tl, logU: S.U.log, logV: S.V.log };
+}
+const roles = () => [st.mode, st.mode === "rally" ? "garrison" : "rally"];
+const fmtN = n => n >= 1e4 ? `${(n / 1e4).toFixed(n >= 1e5 ? 0 : 1)}万` : String(Math.round(n));
+function chart(tl) {
+  const W = 600, H = 180, P = 28, n = Math.max(2, tl.length);
+  const x = i => P + (W - P - 8) * i / (n - 1), y = v => 8 + (H - P - 8) * (1 - v);
+  const line = (k, c) => `<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${tl.map((p, i) => `${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join(" ")}"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ターンごとの残りの兵">
+    ${[0, .5, 1].map(v => `<line x1="${P}" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="2" y="${y(v) + 4}">${v * 100}%</text>`).join("")}
+    ${line(0, "var(--accent)")}${line(1, "#E8784A")}
+    <text x="${P}" y="${H - 6}">1</text><text x="${W - 8}" y="${H - 6}" text-anchor="end">${tl.length}ターン</text></svg>`;
+}
+function bars(left, n0) { return T.map((t, i) => { const p = n0[i] ? left[i] / n0[i] : 0; return `<div class="bs-bar ${TC[t]}"><span>${TJ[t]}</span><i><b style="width:${(p * 100).toFixed(1)}%"></b></i><span>${fmtN(left[i])}</span></div>`; }).join(""); }
+const SCJ = { all: "全部隊", shield: "盾兵", spear: "槍兵", archer: "弓兵" }, KJ = { dealt: "与ダメージ", taken: "被ダメージ", hp: "HP", atk: "攻撃力", def: "防御力", leth: "殺傷力" };
+const logTable = (log) => `<table class="bs-t"><tbody>${log.map(([n, sc, k, v, why]) => `<tr><td>${esc(n)}</td><td>${SCJ[sc]}の${KJ[k]} ${v >= 0 ? "+" : ""}${Math.round(v * 1000) / 10}%</td><td class="dim">${esc(why)}</td></tr>`).join("")}</tbody></table>`;
+$("bsgo").onclick = () => {
+  const [ur, tr] = roles(), r = battle(st.us, ur, st.them, tr, true);
+  const res = r.win > 0 ? ["w", "自分の勝ち"] : r.win < 0 ? ["l", "相手の勝ち"] : ["d", "決着つかず"];
+  $("bsout").innerHTML = `<section class="card bs-res">
+    <p class="bs-win ${res[0]}">${res[1]}</p>
+    <p class="bs-sub">${r.turn}ターンで決着・自分の兵は ${(r.ur * 100).toFixed(1)}%、相手の兵は ${(r.vr * 100).toFixed(1)}% 残りました（HPの合計で）</p>
+    <div class="bs-chart">${chart(r.tl)}<div class="bs-key"><span><i style="background:var(--accent)"></i>自分</span><span><i style="background:#E8784A"></i>相手</span></div></div>
+    <div class="bs-rem"><div><h3>自分の残り</h3>${bars(r.uLeft, r.u0n)}</div><div><h3>相手の残り</h3>${bars(r.vLeft, r.v0n)}</div></div>
+    <details><summary>入れた英雄の効果（平均にならした値）</summary><h3 class="ph3">自分</h3>${logTable(r.logU)}<h3 class="ph3">相手</h3>${logTable(r.logV)}</details>
+  </section>`;
+};
+$("bsfind").onclick = () => {
+  const [ur, tr] = roles(), list = [];
+  for (let s = 0; s <= 100; s += 5) for (let p = 0; p <= 100 - s; p += 5) {
+    const me = { ...st.us, r: [s, p, 100 - s - p] }, r = battle(me, ur, st.them, tr, false);
+    list.push({ r: me.r, win: r.win, ur: r.ur, vr: r.vr, score: r.win > 0 ? 1 + r.ur : r.win < 0 ? -r.vr : 0 });
+  }
+  list.sort((a, b) => b.score - a.score);
+  const cur = battle(st.us, ur, st.them, tr, false), wins = list.filter(x => x.win > 0).length;
+  $("bsout").innerHTML = `<section class="card bs-res">
+    <p class="bs-win ${list[0].win > 0 ? "w" : "l"}">${list[0].win > 0 ? `いちばん強い比率 ${list[0].r.join(" : ")}` : "どの比率でも勝てませんでした"}</p>
+    <p class="bs-sub">いまの相手（${st.them.h.join("・")}、${st.them.r.join(":")}）に対して、自分の比率を5%ずつ全部（231通り）試しました。勝てたのは ${wins} 通り。いまの比率 ${st.us.r.join(":")} は ${cur.win > 0 ? `勝ち（兵が ${(cur.ur * 100).toFixed(1)}% 残る）` : "負け"}。</p>
+    <table class="bs-t"><thead><tr><th>盾 : 槍 : 弓</th><th>結果</th><th class="num">自分の残り</th><th class="num">相手の残り</th></tr></thead><tbody>
+    ${list.slice(0, 8).map((x, i) => `<tr class="${i === 0 ? "bs-best" : ""}"><td>${x.r.join(" : ")}</td><td>${x.win > 0 ? "勝ち" : x.win < 0 ? "負け" : "引き分け"}</td><td class="num">${(x.ur * 100).toFixed(1)}%</td><td class="num">${(x.vr * 100).toFixed(1)}%</td></tr>`).join("")}</tbody></table>
+    <p class="bs-sub">相手の比率が変われば答えも変わります。相手が分からないときは、編成ファインダー（検証で強かった編成）も見てください。</p>
+    <button type="button" class="bs-mini" id="bsuse">${list[0].r.join(" : ")} を自分の比率に入れる</button>
+  </section>`;
+  $("bsuse").onclick = () => { st.us.r = [...list[0].r]; save(); drawSides(); $("bsgo").click(); };
+};
+$("bssrc").innerHTML = [
+  "兵士のステータス（攻撃・防御・HP・殺傷力、T10・T11、火晶0〜10）と兵種スキル（相性+10%、盾兵の鋼の帯、槍兵の奇襲20%、弓兵の連射、火晶スキル）：wostools.net の兵種ページ。",
+  "戦闘のルール：盾兵は前列・槍兵は中列・弓兵は後列、攻撃は相手の前列から、槍兵はときどき後列の弓兵を狙う（公式の Combat FAQ）。このツールは両軍が同時に攻撃し、生きている兵の数だけダメージが出る形で計算します。",
+  "英雄のスキル：WoS Guru の英雄データベースの最大レベルの値。確率で出るものは「確率×効果」、周期で出るものは「効く割合×効果」にならしています（各英雄の効果は結果の下の「入れた英雄の効果」に全部出ます）。",
+  "推定しているところ：ダメージの式（攻撃力×殺傷力÷（殺傷力＋相手の防御力））、盾兵の結晶シールド（36ダメージを打ち消す）の大きさ、レネの印・アクモスの守りの構えの効く割合。公式は計算式を公開していません。",
+  "入れていないもの：乗る人の英雄（乗せ英雄）、ペット、執政官などのバフ、英雄のスキルダメージ、会心。育成は ihana 氏の検証の設定（主要ステータス、残りは50少なく）にならっています。",
+].map(x => `<li>${x}</li>`).join("");
+drawSides();
+})();
+</script>
+
+<footer>非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。　<a href="../../#/tools">ツール</a>　<a href="../../#/sitemap">サイトマップ</a></footer>
+<style>
+  /* ===== ぴよ：場面に合わせて出す（2026-12-22）＋大きいぴよ（2026-12-24：まとまりごとの衣装） ===== */
+  .piyo-pop { position: absolute; z-index: 2; display: flex; align-items: flex-end; gap: 2px; pointer-events: none; }
+  .piyo-pop svg { width: 56px; height: 56px; flex: none; transform-origin: 50% 90%; animation: piyo-sway 3.6s ease-in-out infinite; }
+  .piyo-pop b { order: -1; margin-bottom: 36px; padding: 2px 8px; border-radius: 10px 10px 2px 10px; background: #FFFFFF; border: 1px solid #F7C9B5; color: #A2492A; font-size: 11px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px rgba(14,58,134,.12); }
+  .piyo-pop.at-tr { top: -32px; right: 4px; }
+  .piyo-pop.at-side { top: 0; right: -52px; }
+  .piyo-foot { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; font-family: var(--font-round); font-weight: 700; font-size: 13px; color: #3F74B5; }
+  .piyo-foot svg { width: 56px; height: 50px; animation: piyo-sway 4s ease-in-out infinite; transform-origin: 50% 90%; }
+  /* 大きいぴよ：ページの頭の帯の下に1回だけ。衣装はまとまり（ホーム／備える／戦う／王国／はじめて）で変わる */
+  .piyo-hero { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; margin: -24px 0 16px 4px; pointer-events: none; animation: piyo-in .7s cubic-bezier(.22,1,.36,1) both; }
+  .piyo-hero svg { width: 120px; height: 106px; flex: none; transform-origin: 50% 95%; animation: piyo-hop 5s ease-in-out 1s infinite; filter: drop-shadow(0 4px 8px rgba(14,58,134,.10)); }
+  .piyo-hero p { position: relative; margin: 16px 0 0; padding: 8px 16px; background: #FFFFFF; border: 2px solid #CFE0F7; border-radius: 16px; font-family: var(--font-round); font-weight: 700; font-size: 15px; line-height: 1.5; color: #24356F; text-wrap: balance; word-break: keep-all; box-shadow: 0 4px 12px rgba(14,58,134,.08); }
+  .piyo-hero p::before { content: ""; position: absolute; left: -9px; top: 50%; width: 14px; height: 14px; margin-top: -7px; background: #FFFFFF; border-left: 2px solid #CFE0F7; border-bottom: 2px solid #CFE0F7; transform: rotate(45deg); }
+  .piyo-hero[data-g="war"] p { border-color: #F7C9B5; color: #8A3418; }
+  .piyo-hero[data-g="war"] p::before { border-color: #F7C9B5; }
+  @media (min-width: 1024px) { .piyo-hero svg { width: 148px; height: 130px; } .piyo-hero p { font-size: 16px; } }
+  @keyframes piyo-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  @keyframes piyo-in { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes piyo-hop { 0%, 84%, 100% { transform: translateY(0); } 88% { transform: translateY(-8px) rotate(-2deg); } 92% { transform: translateY(0); } 95% { transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .piyo-pop svg, .piyo-foot svg, .piyo-hero, .piyo-hero svg { animation: none; } }
+</style>
+<script>
+// ぴよ：場面（TPO）に合わせて出す。表情・季節の小物・まとまりごとの衣装つき
+(() => {
+  // ぴよの部品（viewBox 0 0 220 200。体の中心 100,112）
+  const P = {
+    tuft: '<path d="M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z" fill="#F08A3C"/>',
+    wingL: '<ellipse cx="40" cy="124" rx="14" ry="23" transform="rotate(-22 40 124)" fill="#FFC93A"/>',
+    wingR: '<ellipse cx="160" cy="124" rx="14" ry="23" transform="rotate(22 160 124)" fill="#FFC93A"/>',
+    waveL: '<ellipse cx="34" cy="92" rx="13" ry="24" transform="rotate(-48 34 92)" fill="#FFC93A"/>',
+    upR: '<ellipse cx="166" cy="98" rx="13" ry="22" transform="rotate(30 166 98)" fill="#FFC93A"/>',
+    torso: '<ellipse cx="100" cy="112" rx="66" ry="64" fill="#FFD95A"/><ellipse cx="100" cy="134" rx="42" ry="34" fill="#FFE68C"/><ellipse cx="64" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="136" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/>',
+    scarf: '<path d="M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z" fill="#8FD3C7"/>',
+    feet: '<path d="M78 172 l-6 8 h14 z M122 172 l-6 8 h14 z" fill="#F2A03D"/>',
+    shadow: '<ellipse cx="100" cy="184" rx="58" ry="7" fill="#0E3A86" opacity=".12"/>',
+  };
+  const FACES = {
+    normal: '<ellipse cx="78" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><ellipse cx="122" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><circle cx="80" cy="101" r="2.3" fill="#FFF"/><circle cx="124" cy="101" r="2.3" fill="#FFF"/><path d="M91 116 L109 116 L100 127 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/>',
+    smile: '<path d="M70 106 q8 -10 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M114 106 q8 -10 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M90 115 L110 115 L100 124 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/><path d="M93 125 L107 125 L100 131 Z" fill="#E07F22"/>',
+    brave: '<path d="M66 90 L88 97" stroke="#3A2A22" stroke-width="4.5" stroke-linecap="round"/><path d="M134 90 L112 97" stroke="#3A2A22" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="78" cy="106" rx="6.5" ry="8" fill="#3A2A22"/><ellipse cx="122" cy="106" rx="6.5" ry="8" fill="#3A2A22"/><circle cx="80" cy="103" r="2.3" fill="#FFF"/><circle cx="124" cy="103" r="2.3" fill="#FFF"/><path d="M90 117 L110 117 L100 126 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/><path d="M93 127 L107 127 L100 133 Z" fill="#E07F22"/>',
+  };
+  // 衣装：back（体の後ろ）と front（体の前）
+  const OUTFIT = {
+    home:  { face: "smile", wings: ["waveL", "wingR"], back: "", front: "" },
+    prep:  { face: "normal", wings: ["wingL", "wingR"],
+      back: '<rect x="132" y="138" width="50" height="40" rx="5" fill="#B5824F"/><path d="M132 152 H182 M157 138 V178" stroke="#8A5E35" stroke-width="3"/><path d="M150 132 h14 l-2 8 h-10z" fill="#9DB7D6"/>',
+      front: '<path d="M44 86 Q46 38 100 36 Q154 38 156 86 Q100 74 44 86 Z" fill="#E8743B"/><path d="M42 84 Q100 70 158 84 L158 96 Q100 82 42 96 Z" fill="#FFE1C6"/><path d="M60 72 V50 M80 66 V42 M100 64 V38 M120 66 V42 M140 72 V50" stroke="#D2602A" stroke-width="3" opacity=".5"/><circle cx="100" cy="34" r="11" fill="#FFFFFF" stroke="#F0D9C8" stroke-width="2"/>'
+        + '<g transform="rotate(-8 60 150)"><rect x="34" y="122" width="48" height="58" rx="5" fill="#C99A63"/><rect x="39" y="130" width="38" height="46" rx="2" fill="#FFFFFF"/><rect x="50" y="118" width="16" height="8" rx="2" fill="#7F96AC"/><path d="M44 142 l4 4 7 -8 M44 156 l4 4 7 -8" stroke="#3BAA7A" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M59 143 h13 M59 157 h13 M44 170 h28" stroke="#C9D3E0" stroke-width="3" stroke-linecap="round"/></g>' },
+    war:   { face: "brave", wings: ["wingL", "upR"],
+      back: '<path d="M172 34 V182" stroke="#7A5A3A" stroke-width="5" stroke-linecap="round"/><path d="M174 36 Q196 40 214 50 Q196 60 174 68 Z" fill="#D2463A"/><path d="M186 46 l6 6 M192 46 l-6 6 M189 44 v10" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>',
+      front: '<path d="M40 92 Q40 40 100 38 Q160 40 160 92 Q100 80 40 92 Z" fill="#9FB4D0"/><path d="M38 90 Q100 76 162 90 L162 100 Q100 86 38 100 Z" fill="#6F86A8"/><path d="M100 40 V80" stroke="#7F96B8" stroke-width="5"/><path d="M92 38 Q100 10 112 18 Q108 28 108 38 Z" fill="#D2463A"/>'
+        + '<g><path d="M24 138 q22 -10 40 0 v18 q-2 18 -20 26 q-18 -8 -20 -26 z" fill="#4F63C2" stroke="#2F3F8F" stroke-width="3"/><path d="M44 140 v38 M28 152 h32" stroke="#FFD95A" stroke-width="3"/></g>' },
+    kingdom: { face: "smile", noTuft: true, wings: ["wingL", "wingR"],
+      back: '<path d="M46 116 Q24 172 44 186 L156 186 Q176 172 154 116 Z" fill="#C0392B"/><path d="M46 186 L156 186" stroke="#FFFFFF" stroke-width="6" stroke-dasharray="2 8" stroke-linecap="round"/>',
+      front: '<path d="M72 58 L76 28 L90 44 L100 22 L110 44 L124 28 L128 58 Q100 50 72 58 Z" fill="#E5B92E" stroke="#C9971A" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="46" r="4" fill="#D2463A"/><circle cx="84" cy="52" r="3" fill="#4F63C2"/><circle cx="116" cy="52" r="3" fill="#4F63C2"/>' },
+    start: { face: "smile", noTuft: true, wings: ["waveL", "wingR"],
+      back: '',
+      front: '<path d="M100 40 V24" stroke="#3BAA7A" stroke-width="4" stroke-linecap="round"/><path d="M100 28 C88 14 74 18 76 28 C84 32 94 32 100 28 Z" fill="#5BC68E"/><path d="M100 26 C110 10 126 12 124 24 C116 30 106 30 100 26 Z" fill="#5BC68E"/>' },
+  };
+  function piyoArt(kind) {
+    const o = OUTFIT[kind] || OUTFIT.home;
+    return `<svg viewBox="10 8 210 184" aria-hidden="true">${P.shadow}${o.back}${P[o.wings[0]]}${P[o.wings[1]]}${P.feet}${o.noTuft ? "" : P.tuft}${P.torso}${P.scarf}${FACES[o.face]}${o.front}</svg>`;
+  }
+  // 季節の小物（日本時間の日付で切り替え）
+  const jst = new Date(Date.now() + 9 * 3600e3), md = (jst.getUTCMonth() + 1) * 100 + jst.getUTCDate(), hour = jst.getUTCHours();
+  const SEASON = md >= 1220 && md <= 1225
+    ? '<path d="M112 58 L150 66 L156 24 Z" fill="#D2463A"/><ellipse cx="131" cy="62" rx="22" ry="7" transform="rotate(12 131 62)" fill="#FFFFFF" stroke="#E6E9EE" stroke-width="2"/><circle cx="156" cy="23" r="7" fill="#FFFFFF" stroke="#E6E9EE" stroke-width="2"/>'
+    : md >= 101 && md <= 107
+    ? '<path d="M100 158 C84 144 70 150 76 162 C80 170 92 166 100 158 Z" fill="#D2463A"/><path d="M100 158 C116 144 130 150 124 162 C120 170 108 166 100 158 Z" fill="#FFFFFF" stroke="#E6C9C5" stroke-width="2"/><circle cx="100" cy="158" r="6" fill="#E5B92E"/>'
+    : '';
+  // 小さいぴよ（表情だけ変える）
+  const small = face => `<svg viewBox="10 8 210 184" aria-hidden="true">${P.wingL}${P.wingR}${P.feet}${P.tuft}${P.torso}${P.scarf}${FACES[face] || FACES.normal}${face === "sleepy" ? '<path d="M150 56 L162 56 L150 68 L162 68" stroke="#7F96AC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' : ""}${SEASON}</svg>`;
+  FACES.surprised = '<circle cx="78" cy="104" r="9" fill="#3A2A22"/><circle cx="122" cy="104" r="9" fill="#3A2A22"/><circle cx="81" cy="100" r="3" fill="#FFF"/><circle cx="125" cy="100" r="3" fill="#FFF"/><ellipse cx="100" cy="123" rx="8" ry="9" fill="#F2A03D"/><ellipse cx="100" cy="124" rx="4" ry="5" fill="#C8641E"/>';
+  FACES.sleepy = '<path d="M70 104 q8 6 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M114 104 q8 6 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M92 117 L108 117 L100 126 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/>';
+  // ロゴの横のぴよにも季節の小物
+  if (SEASON) document.querySelectorAll("svg.piyo").forEach(s => { if (!s.dataset.season) { s.insertAdjacentHTML("beforeend", SEASON); s.dataset.season = 1; } });
+  // ページのいちばん下
+  const foot = document.querySelector("footer");
+  if (foot && !foot.querySelector(".piyo-foot")) foot.insertAdjacentHTML("afterbegin", `<span class="piyo-foot">${small(hour < 6 ? "sleepy" : "smile")}${hour < 6 ? "おやすみなさい。また来てね" : "また来てね"}</span>`);
+
+  // 大きいぴよ：ページ → まとまり（衣装）とひとこと
+  const PAGES = {
+    // 王国ポータル
+    home: ["home", "今週もがんばろう！"],
+    prep: ["prep", "ためて、一気に使おう！"], tools: ["prep", "便利な道具、そろってるよ"], officials: ["prep", "バフの時間をそろえよう"],
+    wars: ["war", "みんなで勝ちにいこう！"], svs: ["war", "相手を知って、勝ちにいこう！"], events: ["war", "次の戦い、もうすぐだよ"], dragon: ["war", "竜の時間、集合〜！"], rally: ["war", "着弾をそろえて、一気に！"],
+    power: ["kingdom", "3476 のいまを見てみよう"], alliance: ["kingdom", "同盟のみんなの顔ぶれだよ"], ranking: ["kingdom", "みんながんばってる！"], record: ["kingdom", "今週伸びたのはだれかな？"], player: ["kingdom", "強さのひみつを見てみよう"], map: ["kingdom", "王国の地図だよ"], rules: ["kingdom", "ルールを守って、なかよくね"],
+    start: ["start", "ようこそ 3476 へ！"], migration: ["start", "新しい仲間、大かんげい！"],
+    // 同盟サイト
+    members: ["kingdom", "同盟のなかまたちだよ"], formations: ["war", "この編成でいこう！"], guides: ["prep", "迷ったらここを見てね"], area: ["war", "持ち場をおぼえておこう"],
+  };
+  const isAlliance = /同盟サイト/.test(document.title + (document.querySelector("header")?.textContent || ""));
+  const pageKey = () => {
+    let k = document.body.dataset.page || "home";
+    if (k === "home" && isAlliance) return "ahome";
+    if (k === "officials" && /まとめ|王国間/.test(document.querySelector("main h1")?.textContent || "")) return "wars";
+    if (location.pathname.includes("/wars/")) return "wars";
+    if (location.pathname.includes("/tools/rally/")) return "rally";
+    return k;
+  };
+  PAGES.ahome = ["home", "いらっしゃい！"];
+  const main = document.querySelector("main");
+  const hero = () => {
+    if (!main) return;
+    const h1 = main.querySelector(":scope > h1:first-child");
+    const have = main.querySelector(".piyo-hero");
+    const key = pageKey(), def = PAGES[key];
+    if (!h1 || !def) { if (have) have.remove(); return; }
+    // 戦いが終わったあとは、ねぎらう
+    const line = def[0] === "war" && /終わりました/.test(main.textContent) ? "おつかれさま！次も勝とう" : def[1];
+    if (have && have.dataset.k === key && have.dataset.line === line) return;
+    if (have) have.remove();
+    const anchor = h1.nextElementSibling?.classList.contains("lead") ? h1.nextElementSibling : h1;
+    anchor.insertAdjacentHTML("afterend", `<div class="piyo-hero" data-g="${def[0]}" data-k="${key}" data-line="${line}">${piyoArt(def[0])}<p>${line}</p></div>`);
+  };
+
+  // 場面の1回（上から順に、最初に見つかった1か所だけ）
+  const SCENES = [
+    [".pod.p1 .who", "smile", "おめでとう！", "at-side"],
+    [".guide section.conclusion", "normal", "迷ったらこれ", "at-tr"],
+    [".ev.now", "surprised", "開催中！", "at-tr"],
+    ["#nowCd", "surprised", "もうすぐ！", "at-tr"],
+    ["main .cd", "surprised", "もうすぐ！", "at-tr"]
+  ];
+  const place = () => {
+    if (!main || main.querySelector(".piyo-pop")) return;
+    for (let [sel, face, say, at] of SCENES) {
+      let el = main.querySelector(sel);
+      if (!el) continue;
+      if (sel === "#nowCd" || sel === "main .cd") {
+        // カウントダウンは中身で言い分ける。戦後・終了後は出さない
+        if (/回復|終了|おわり/.test(el.parentElement.textContent)) continue;
+        if (/開催中/.test(el.textContent)) say = "開催中！";
+        else if (/\d+日/.test(el.textContent)) say = "準備しよう！";
+        el = el.parentElement;
+      }
+      if (getComputedStyle(el).position === "static") el.style.position = "relative";
+      el.insertAdjacentHTML("beforeend", `<span class="piyo-pop ${at}">${small(face)}<b>${say}</b></span>`);
+      return;
+    }
+  };
+  const run = () => { hero(); place(); };
+  run();
+  if (main) new MutationObserver(run).observe(main, { childList: true, subtree: true });
+  new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ["data-page"] });
+})();
+</script>
+</body>
+</html>
