@@ -897,6 +897,44 @@
   .svswitch a b { display: block; font-size: 15px; } .svswitch a small { font-size: 12px; color: var(--muted); }
   .svswitch a[aria-current] { background: var(--accent); border-color: var(--accent); color: #FFFFFF; } .svswitch a[aria-current] small { color: #FFFFFF; }
   details.explain { margin: 16px 0; }
+  /* 英雄を比べる（2026-12-30） */
+  .hcard { position: relative; }
+  .hpick { position: absolute; top: 8px; right: 8px; z-index: 2; width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font: inherit; font-size: 16px; font-weight: 800; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .hpick[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+  .hcard.picked { box-shadow: 0 0 0 3px var(--accent); }
+  .hcmpbar { position: sticky; bottom: 8px; z-index: 20; margin-top: 16px; padding: 12px 16px; border-radius: 16px; background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 8px 24px rgba(20,26,50,.16); }
+  .hcb-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .hcb-n { display: flex; flex-wrap: wrap; gap: 4px; }
+  .hcb-chip { border: 0; border-radius: 999px; background: var(--accent-soft, #E8ECFB); color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; padding: 4px 12px; cursor: pointer; }
+  .hcb-act { display: flex; gap: 8px; }
+  .hcb-go { border: 0; border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 14px; font-weight: 800; color: #FFFFFF; background: var(--grad-btn, var(--accent)); cursor: pointer; }
+  .hcb-go:disabled { opacity: .45; cursor: default; }
+  .hcb-clr { border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 13px; color: var(--muted); background: var(--surface); cursor: pointer; }
+  .hcb-hint { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+  .hc-in { width: min(1000px, 100%); }
+  .hc-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .hc-t th, .hc-t td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; min-width: 120px; }
+  .hc-t tbody th { min-width: 72px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .hc-t thead th { cursor: pointer; }
+  .hc-t thead th:first-child { min-width: 64px; cursor: default; }
+  .hc-t tbody th, .hc-t thead th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+  @media (max-width: 560px) { .hc-t th, .hc-t td { min-width: 132px; } .hc-t tbody th, .hc-t thead th:first-child { min-width: 56px; width: 56px; white-space: normal; } }
+  .hc-t thead th b { display: block; font-size: 14px; } .hc-t thead th small { font-size: 12px; color: var(--muted); }
+  .hc-art { width: 72px; display: block; margin-bottom: 4px; }
+  .hc-best { color: var(--accent); font-weight: 800; background: var(--accent-soft, #E8ECFB); }
+  .hc-sk { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .hc-sk b { display: block; font-size: 13px; } .hc-sk span { font-size: 12px; color: var(--muted); }
+  /* 兵種比率の早見表（2026-12-30） */
+  .rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .rcard { padding: 16px; display: grid; gap: 8px; align-content: start; }
+  .rcard p { margin: 0; font-size: 14px; } .rcard small { font-size: 12px; }
+  .rhd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .rhd b { font-size: 15px; } .rhd .num { font-size: 18px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .rbar { display: flex; height: 28px; border-radius: 8px; overflow: hidden; background: var(--sunk); font-size: 12px; font-weight: 800; }
+  .rbar span { display: grid; place-items: center; min-width: 0; overflow: hidden; white-space: nowrap; }
+  .rbar .inf { background: #DCE4FF; color: #3E55B8; } .rbar .lan { background: #D9F3EA; color: #1E7A5C; } .rbar .mar { background: #FFE6D6; color: #B0561C; }
+  .rbar.none { color: var(--muted); font-weight: 700; } .rbar.none span { flex: 1; }
+  .rnote { margin: 8px 0; font-size: 14px; color: var(--muted); }
+  #rg7 { margin: 8px 0 4px; flex-wrap: wrap; }
 </style>
 <script src="gc.js" defer></script>
 </head>
@@ -1992,6 +2030,7 @@ async function viewHeroes() {
   const all = (d?.heroes || []).filter(h => h.gen <= cur); // まだ 3476 に出ていない世代は出さない
   const gens = [...new Set(all.map(h => h.gen))].sort((a, b) => b - a);
   let f = { troop: "", rarity: "", gen: "", q: "" };
+  const pick = new Set(); // 比べる英雄（最大4人。2026-12-30）
   app.innerHTML = `
     <h1>英雄データベース</h1>
     <p class="lead">3476 でいま出ている第${cur < 99 ? cur : ""}世代までの${all.length}人を、世代・兵種・レア度で探せます。名前は日本語名と英語名です。</p>
@@ -2003,7 +2042,8 @@ async function viewHeroes() {
     </div>
     <p class="dim" id="hcount"></p>
     <div id="hgrid"></div>
-    <p class="dim">英雄・世代・兵種・レア度は WoS Guru と altema.jp で突き合わせました。英雄を押すと、最大ステータス・スキルなどのくわしい情報が出ます。絵はゲームの英雄一覧から切り抜いたもので、絵がない英雄は「NO IMAGE」と出ます。第8世代より後の英雄は、3476 で出たら表示します。</p>`;
+    <div class="hcmpbar" id="hcmpbar" hidden></div>
+    <p class="dim">英雄・世代・兵種・レア度は WoS Guru と altema.jp で突き合わせました。英雄を押すと、最大ステータス・スキルなどのくわしい情報が出ます。右上の＋で2〜4人えらぶと、並べて比べられます。絵はゲームの英雄一覧から切り抜いたもので、絵がない英雄は「NO IMAGE」と出ます。第8世代より後の英雄は、3476 で出たら表示します。</p>`;
   const grid = app.querySelector("#hgrid");
   const draw = () => {
     const q = f.q.trim().toLowerCase();
@@ -2012,7 +2052,8 @@ async function viewHeroes() {
     app.querySelector("#hcount").textContent = `${list.length}人`;
     const byGen = [...new Set(list.map(h => h.gen))].sort((a, b) => b - a);
     grid.innerHTML = list.length ? byGen.map(g => `<h2 class="hgen">第${g}世代</h2><div class="hgrid">${list.filter(h => h.gen === g).map(h => `
-      <article class="card hcard ${h.troop}" role="button" tabindex="0" data-en="${esc(h.en)}" aria-label="${esc(h.ja)}のくわしい情報">
+      <article class="card hcard ${h.troop}${pick.has(h.en) ? " picked" : ""}" role="button" tabindex="0" data-en="${esc(h.en)}" aria-label="${esc(h.ja)}のくわしい情報">
+        <button type="button" class="hpick" aria-pressed="${pick.has(h.en)}" aria-label="${esc(h.ja)}を比べるリストに${pick.has(h.en) ? "入れている" : "入れる"}">${pick.has(h.en) ? "✓" : "＋"}</button>
         ${heroArt(h)}
         <div class="hb"><b class="hja">${esc(h.ja)}</b><small class="hen">${esc(h.en)}</small>
           <div class="htags"><span class="tr ${h.troop}">${TROOP_JA[h.troop] || ""}</span><span class="ra ${h.rarity}">${esc(h.rarity)}</span></div></div>
@@ -2043,8 +2084,60 @@ async function viewHeroes() {
     document.addEventListener("keydown", esc_);
     document.body.append(box); document.body.classList.add("hm-lock"); box.querySelector(".hm-x").focus();
   };
-  grid.addEventListener("click", e => { const c = e.target.closest(".hcard"); if (c) open(all.find(h => h.en === c.dataset.en)); });
-  grid.addEventListener("keydown", e => { const c = e.target.closest(".hcard"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(all.find(h => h.en === c.dataset.en)); } });
+  // 比べる（2026-12-30）：カードの右上の＋で選ぶ（4人まで）→ 下の帯の「並べて見る」
+  const bar = app.querySelector("#hcmpbar");
+  const drawBar = () => {
+    const L = [...pick].map(en => all.find(h => h.en === en)).filter(Boolean);
+    bar.hidden = !L.length;
+    bar.innerHTML = L.length ? `<div class="hcb-in"><span class="hcb-n">${L.map(h => `<button type="button" class="hcb-chip" data-en="${esc(h.en)}" aria-label="${esc(h.ja)}をはずす">${esc(h.ja)} ×</button>`).join("")}</span>
+      <span class="hcb-act"><button type="button" class="hcb-go"${L.length < 2 ? " disabled" : ""}>並べて見る（${L.length}人）</button><button type="button" class="hcb-clr">やめる</button></span></div>${L.length < 2 ? `<p class="hcb-hint">あと1人以上えらぶと比べられます（4人まで）</p>` : ""}` : "";
+  };
+  const toggle = en => {
+    if (pick.has(en)) pick.delete(en);
+    else { if (pick.size >= 4) { bar.querySelector(".hcb-hint")?.remove(); bar.insertAdjacentHTML("beforeend", `<p class="hcb-hint">比べられるのは4人までです</p>`); return; } pick.add(en); }
+    draw(); drawBar();
+  };
+  bar.addEventListener("click", e => {
+    const c = e.target.closest(".hcb-chip"); if (c) return toggle(c.dataset.en);
+    if (e.target.closest(".hcb-clr")) { pick.clear(); draw(); drawBar(); return; }
+    if (e.target.closest(".hcb-go")) compare([...pick].map(en => all.find(h => h.en === en)).filter(Boolean));
+  });
+  const compare = L => {
+    const best = (vals, i) => { const n = vals.map(v => parseFloat(String(v ?? "").replace(/,/g, ""))); const m = Math.max(...n.filter(Number.isFinite)); return Number.isFinite(n[i]) && n[i] === m && n.filter(x => x === m).length < n.length; };
+    const statRows = [["攻撃", 0, int], ["防御", 1, int], ["HP", 2, int], ["兵種の攻撃", 3, v => v], ["兵種の防御", 4, v => v]];
+    const row = (label, cells) => `<tr><th scope="row">${label}</th>${cells.join("")}</tr>`;
+    const skl = (list) => list?.length ? `<ul class="hc-sk">${list.map(([n, v]) => `<li><b>${esc(n)}</b>${v ? `<span>${esc(v)}</span>` : ""}</li>`).join("")}</ul>` : `<span class="dim">–</span>`;
+    const box = document.createElement("div");
+    box.className = "hmodal"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+    box.innerHTML = `<div class="hm-in card hc-in">
+      <button type="button" class="hm-x" aria-label="閉じる">×</button>
+      <h2 class="hm-name">英雄を比べる</h2>
+      <div class="tablewrap"><table class="hc-t"><thead><tr><th></th>${L.map(h => `<th scope="col">${heroArt(h).replace('class="hart"', 'class="hart hc-art"')}<b>${esc(h.ja)}</b><small>${esc(h.en)}</small></th>`).join("")}</tr></thead><tbody>
+        ${row("兵種", L.map(h => `<td><span class="tr ${h.troop}">${TROOP_JA[h.troop] || ""}</span></td>`))}
+        ${row("レア度・世代", L.map(h => `<td>${esc(h.rarity)}・第${h.gen}世代</td>`))}
+        ${row("入手方法", L.map(h => `<td>${esc(h.get || "–")}</td>`))}
+        ${statRows.map(([lab, i, fmt]) => row(lab, L.map((h, k) => { const v = h.stats?.[i]; return `<td class="num${v != null && best(L.map(x => x.stats?.[i]), k) ? " hc-best" : ""}">${v != null ? esc(String(fmt(v))) : "–"}</td>`; }))).join("")}
+        ${row("遠征スキル", L.map(h => `<td>${skl(h.expedition)}</td>`))}
+        ${row("専用武器", L.map(h => `<td>${h.widget ? skl(h.widget.skills) : `<span class="dim">–</span>`}</td>`))}
+        ${row("探検スキル", L.map(h => `<td>${skl(h.exploration)}</td>`))}
+      </tbody></table></div>
+      <p class="dim hm-src">ステータスは最大レベルの値で、いちばん高いものに色を付けています。スキルの数値は最大レベル（WoS Guru の英雄データベース）。英雄の絵や名前を押すと、くわしい説明が見られます。</p>
+    </div>`;
+    const close = () => { box.remove(); document.removeEventListener("keydown", esc_); document.body.classList.remove("hm-lock"); };
+    const esc_ = e => { if (e.key === "Escape") close(); };
+    box.addEventListener("click", e => {
+      if (e.target === box || e.target.closest(".hm-x")) return close();
+      const th = e.target.closest("thead th"); const i = th ? [...th.parentNode.children].indexOf(th) - 1 : -1;
+      if (i >= 0 && L[i]) { close(); open(L[i]); }
+    });
+    document.addEventListener("keydown", esc_);
+    document.body.append(box); document.body.classList.add("hm-lock"); box.querySelector(".hm-x").focus();
+  };
+  grid.addEventListener("click", e => {
+    const pb = e.target.closest(".hpick"); if (pb) { e.stopPropagation(); return toggle(pb.closest(".hcard").dataset.en); }
+    const c = e.target.closest(".hcard"); if (c) open(all.find(h => h.en === c.dataset.en));
+  });
+  grid.addEventListener("keydown", e => { if (e.target.closest(".hpick")) return; const c = e.target.closest(".hcard"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(all.find(h => h.en === c.dataset.en)); } });
   app.querySelector("#hg").onchange = e => { f.gen = e.target.value; draw(); };
   app.querySelector("#hq").oninput = e => { f.q = e.target.value; draw(); };
   draw();
@@ -2056,10 +2149,10 @@ const GROUPS = {
   prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["英雄", "#/heroes"], ["セカチャテスト", "#/quiz"]] },
   war:     { root: "wars/",   items: [["まとめ", "wars/"], ["SvS 対戦", "#/svs"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"]] },
   kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["地図", "#/map"], ["ランキング", "#/ranking"], ["個人", "#/player"], ["戦績", "#/record"], ["ルール", "#/rules"]] },
-  tools:   { root: "#/tools", items: [["一覧", "#/tools"], ["着弾時刻", "tools/rally/"], ["建造の時間と資源", "tools/building/"], ["ペット洗練", "tools/pet/"]] },
+  tools:   { root: "#/tools", items: [["一覧", "#/tools"], ["着弾時刻", "tools/rally/"], ["建造の時間と資源", "tools/building/"], ["ペット洗練", "tools/pet/"], ["兵種比率", "#/ratio"]] },
   start:   { root: "#/start", items: [["はじめての人へ", "#/start"], ["移民", "#/migration"]] },
 };
-const PAGE_GROUP = { prep: "prep", tools: "tools", quiz: "prep", heroes: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", player: "kingdom", map: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
+const PAGE_GROUP = { prep: "prep", tools: "tools", ratio: "tools", quiz: "prep", heroes: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", player: "kingdom", map: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
 function setNav(page) {
   const g = PAGE_GROUP[page] || "";
   document.querySelectorAll("#tabs a").forEach(a => {
@@ -2862,6 +2955,7 @@ const SITEMAP = [
     { name: "集結の着弾時刻", href: "tools/rally/", text: "複数の集結主が同時に着弾する時刻を出す" },
     { name: "建造の時間と資源", href: "tools/building/", text: "施設を上げる時間と資源の目安（火晶10まで）" },
     { name: "ペット洗練チェッカー", href: "tools/pet/", text: "洗練のスクショから品質と次に使う印を出す" },
+    { name: "兵種比率の早見表", href: "#/ratio", text: "集結・駐屯・熊などの盾:槍:弓の目安（出典つき）" },
   ] },
   { title: "はじめての人へ", icon: '<path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 10c0-4 3-6 8-6 0 4-3 6-8 6z"/>', items: [
     { name: "はじめての人へ", href: "#/start", text: "最初にやること、同盟の選び方、よく出てくる言葉" },
@@ -2911,6 +3005,54 @@ function viewQuiz() {
       </article>`).join("")}</div>`;
 }
 
+// ---------- 兵種比率の早見表（2026-12-30）。計算はせず、出典のある比率だけを並べる ----------
+const RATIO_BASIC = [
+  { k: "集結（攻撃）", r: [50, 20, 30], n: "いちばん基本の形。相手の編成が分からなくても崩れにくい", src: "heaven-guardian.com・buffget.com" },
+  { k: "駐屯（防衛）", r: [60, 40, 0], n: "盾兵を60%以上、残りを槍兵。弓兵は場合による", src: "buffget.com（王城の駐屯）・heaven-guardian.com" },
+  { k: "熊（集結を出す人）", r: [10, 10, 80], n: "熊はダメージ勝負なので弓兵を多く", src: "heaven-guardian.com・buffget.com" },
+  { k: "熊（集結に乗る人）", r: [0, 0, 100], n: "兵の数と同盟の方針が許すなら、弓兵だけ", src: "heaven-guardian.com" },
+  { k: "クレイジージョイ（同盟本部）", r: [90, 10, 0], n: "本部の守りでよく使われる形", src: "heaven-guardian.com" },
+  { k: "仲間の都市への援軍", r: null, n: "盾兵から送り、足りなければ槍兵。弓兵を送る理由はあまりない", src: "heaven-guardian.com" },
+];
+const RATIO_GEN7 = [
+  { k: "盾槍特化（迷ったらこれ）", note: "盾兵と槍兵を育て、弓兵は育てない", f: [["集結", [45, 55, 0], "エディス・ゴードン・グレッグ"], ["駐屯", [50, 50, 0], "エディス・ゴードン・ブラッドリー"]] },
+  { k: "3兵種を同じくらい育てている", note: "平均育成", f: [["集結", [60, 35, 5], "エディス・ゴードン・グレッグ"], ["駐屯", [50, 45, 5], "エディス・ノラ・ブラッドリー"]] },
+  { k: "盾弓特化", note: "盾兵と弓兵を育て、槍兵は育てない", f: [["集結", [30, 0, 70], "ヘクトー・ミア・ブラッドリー"], ["駐屯", [50, 0, 50], "ヘクトー・フレンダー・ブラッドリー"], ["駐屯（ウェインがいる）", [35, 5, 60], "ヘクトー・ジャスミン・ウェイン"]] },
+];
+function ratioBar(r) {
+  if (!r) return `<div class="rbar none"><span>比率ではなく、送る順番</span></div>`;
+  return `<div class="rbar" role="img" aria-label="盾${r[0]}% 槍${r[1]}% 弓${r[2]}%">${r.map((v, i) => v ? `<span class="${["inf", "lan", "mar"][i]}" style="flex:${v}">${v >= 12 ? `${["盾", "槍", "弓"][i]}${v}` : v}</span>` : "").join("")}</div>`;
+}
+const ratioText = r => r ? `${r[0]} : ${r[1]} : ${r[2]}` : "–";
+function viewRatio() {
+  app.innerHTML = `
+    <h1>兵種比率の早見表</h1>
+    <p class="lead">盾兵：槍兵：弓兵 の目安です。場面ごとの基本と、第7世代の検証結果をまとめました。自分の英雄と育て方に合わせて調整してください。</p>
+    <h2>場面ごとの基本 <small>攻略サイトでよく使われる形</small></h2>
+    <div class="rgrid">${RATIO_BASIC.map(x => `<section class="card rcard">
+      <div class="rhd"><b>${esc(x.k)}</b><span class="num">${ratioText(x.r)}</span></div>
+      ${ratioBar(x.r)}<p>${esc(x.n)}</p><small class="dim">${esc(x.src)}</small></section>`).join("")}</div>
+    <h2>第7世代の検証結果 <small>育て方ごと・同じ強さの相手</small></h2>
+    <p class="dim">YouTube の ihana 氏「戦闘の常識が変わる 第6，7世代」で紹介された戦闘シミュレーターの結果です。本人が作ったシミュレーターで、ゲーム内の実測ではありません。</p>
+    <div class="seg" id="rg7">${RATIO_GEN7.map((x, i) => `<button type="button" data-i="${i}" aria-selected="${i === 0}">${esc(x.k.replace("（迷ったらこれ）", ""))}</button>`).join("")}</div>
+    <div id="rg7box"></div>
+    <details class="srcbox explain"><summary>比率の考え方と出典</summary><ul>
+      <li>公式の Combat FAQ：盾兵は前列、槍兵は中列、弓兵は後列。攻撃はふつう相手の前列から当たり、槍兵はときどき後列の弓兵を直接狙う。ダメージを受け止める盾兵を十分に入れると、後ろの兵が攻撃しやすくなり勝ちやすい（centurygames.helpshift.com「Combat FAQ」）。</li>
+      <li>場面ごとの基本：heaven-guardian.com「Troop Formation Guide」（2026年12月）、buffget.com「Sunfire Castle: Complete SvS Formation Guide」「Bear Hunt: Best 10/10/80 Troop Ratio Guide」。</li>
+      <li>第7世代の検証：ihana 氏の動画。条件は T11・FC8、兵数150万人、ペットは第6世代まで。平均育成は3兵種とも主要ステータス760%、盾槍特化・盾弓特化は育てる2兵種を970%・育てない兵種を380%。対戦ごとに64〜256戦。同じ用途でも検証によって比率が少し違うことがあります。</li>
+      <li>計算で比率を出すツールは、英雄のデータや計算のしかたに確かめられない部分が多いため、ここでは載せていません。</li>
+    </ul></details>`;
+  const box = app.querySelector("#rg7box");
+  const draw = i => {
+    const g = RATIO_GEN7[i];
+    app.querySelectorAll("#rg7 button").forEach(b => b.setAttribute("aria-selected", b.dataset.i === String(i)));
+    box.innerHTML = `<p class="rnote">${esc(g.note)}</p><div class="rgrid">${g.f.map(([k, r, h]) => `<section class="card rcard">
+      <div class="rhd"><b>${esc(k)}</b><span class="num">${ratioText(r)}</span></div>${ratioBar(r)}<p><small class="dim">${k.startsWith("集結") ? "集結を出す人" : "駐屯の主役"}の英雄</small><br>${esc(h)}</p></section>`).join("")}</div>`;
+  };
+  app.querySelectorAll("#rg7 button").forEach(b => b.onclick = () => draw(Number(b.dataset.i)));
+  draw(0);
+}
+
 // ---------- 画面の切り替え ----------
 async function route() {
   const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
@@ -2933,6 +3075,7 @@ async function route() {
     else if (page === "map") await viewMap(query);
     else if (page === "heroes") await viewHeroes();
     else if (page === "quiz") viewQuiz();
+    else if (page === "ratio") viewRatio();
     else if (page === "player" && parts[1]) await viewPlayer(parts[1]);
     else if (page === "player") await viewPlayers();
     else if (page === "record") await viewRecord();
