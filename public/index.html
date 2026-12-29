@@ -2989,7 +2989,7 @@ const SITEMAP = [
     { name: "集結の着弾時刻", href: "tools/rally/", text: "複数の集結主が同時に着弾する時刻を出す" },
     { name: "建造の時間と資源", href: "tools/building/", text: "施設を上げる時間と資源の目安（火晶10まで）" },
     { name: "ペット洗練チェッカー", href: "tools/pet/", text: "洗練のスクショから品質と次に使う印を出す" },
-    { name: "兵種比率の早見表", href: "#/ratio", text: "集結・駐屯・熊などの盾:槍:弓の目安（出典つき）" },
+    { name: "兵種比率の早見表", href: "#/ratio", text: "集結・駐屯の盾:槍:弓の目安（出典つき）" },
   ] },
   { title: "はじめての人へ", icon: '<path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 10c0-4 3-6 8-6 0 4-3 6-8 6z"/>', items: [
     { name: "はじめての人へ", href: "#/start", text: "最初にやること、同盟の選び方、よく出てくる言葉" },
@@ -3169,9 +3169,6 @@ function viewTeam() {
 const RATIO_BASIC = [
   { k: "集結（攻撃）", r: [50, 20, 30], n: "いちばん基本の形。相手の編成が分からなくても崩れにくい", src: "heaven-guardian.com・buffget.com" },
   { k: "駐屯（防衛）", r: [60, 40, 0], n: "盾兵を60%以上、残りを槍兵。弓兵は場合による", src: "buffget.com（王城の駐屯）・heaven-guardian.com" },
-  { k: "熊（集結を出す人）", r: [10, 10, 80], n: "熊はダメージ勝負なので弓兵を多く", src: "heaven-guardian.com・buffget.com" },
-  { k: "熊（集結に乗る人）", r: [0, 0, 100], n: "兵の数と同盟の方針が許すなら、弓兵だけ", src: "heaven-guardian.com" },
-  { k: "クレイジージョイ（同盟本部）", r: [90, 10, 0], n: "本部の守りでよく使われる形", src: "heaven-guardian.com" },
   { k: "仲間の都市への援軍", r: null, n: "盾兵から送り、足りなければ槍兵。弓兵を送る理由はあまりない", src: "heaven-guardian.com" },
 ];
 const RATIO_GEN7 = [
@@ -3198,7 +3195,7 @@ function viewRatio() {
     <div id="rg7box"></div>
     <details class="srcbox explain"><summary>比率の考え方と出典</summary><ul>
       <li>公式の Combat FAQ：盾兵は前列、槍兵は中列、弓兵は後列。攻撃はふつう相手の前列から当たり、槍兵はときどき後列の弓兵を直接狙う。ダメージを受け止める盾兵を十分に入れると、後ろの兵が攻撃しやすくなり勝ちやすい（centurygames.helpshift.com「Combat FAQ」）。</li>
-      <li>場面ごとの基本：heaven-guardian.com「Troop Formation Guide」（2026年12月）、buffget.com「Sunfire Castle: Complete SvS Formation Guide」「Bear Hunt: Best 10/10/80 Troop Ratio Guide」。</li>
+      <li>場面ごとの基本：heaven-guardian.com「Troop Formation Guide」（2026年12月）、buffget.com「Sunfire Castle: Complete SvS Formation Guide」。</li>
       <li>第7世代の検証：ihana 氏の動画。条件は T11・FC8、兵数150万人、ペットは第6世代まで。平均育成は3兵種とも主要ステータス760%、盾槍特化・盾弓特化は育てる2兵種を970%・育てない兵種を380%。対戦ごとに64〜256戦。同じ用途でも検証によって比率が少し違うことがあります。</li>
       <li>計算で比率を出すツールは、英雄のデータや計算のしかたに確かめられない部分が多いため、ここでは載せていません。</li>
     </ul></details>`;
