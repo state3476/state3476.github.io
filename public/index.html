@@ -987,6 +987,15 @@
   .fbhp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .fbmsg { font-size: 14px; color: var(--muted); }
   .fbdone { margin: 0; padding: 16px; border-radius: 12px; background: var(--mint-soft, #E6F6EF); font-weight: 700; }
+
+  /* フッター（2026-12-31 作り直し）：上に雪の波、リンクはチップ、注記は小さく */
+  footer { max-width: none; position: relative; margin: 48px 0 0; padding: 24px 16px 40px; background: linear-gradient(180deg, #E6EBF9 0%, #DCE3F7 100%); text-align: center; font-size: 12px; color: var(--muted); }
+  footer::before { content: ""; position: absolute; left: 0; right: 0; top: -11px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 12V6Q10 1 20 6T40 6T60 6T80 6T100 6T120 6V12Z' fill='%23E6EBF9'/%3E%3C/svg%3E") repeat-x; background-size: 120px 12px; }
+  footer .footnav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0 16px; }
+  footer .footnav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--surface); color: var(--accent); font-size: 13px; font-weight: 700; text-decoration: none; box-shadow: 0 1px 2px rgba(42,45,74,.08); }
+  footer .footnav a:hover { background: var(--accent-soft); text-decoration: none; }
+  footer .footnote { margin: 0 auto; max-width: 36em; line-height: 1.8; text-wrap: balance; }
+  footer .footname { margin: 12px 0 0; font-family: var(--font-round); font-size: 13px; font-weight: 700; color: #3F74B5; letter-spacing: .04em; }
 </style>
 <script src="gc.js" defer></script>
 </head>
@@ -1056,7 +1065,11 @@
 </script>
 <nav class="subnav" id="subnav" aria-label="このまとまりのページ" hidden></nav>
 <main id="app"><p class="dim">読み込み中…</p></main>
-<footer id="foot">非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。ランキングのデータは Whiteout Stats API から毎日取得しています。　<a href="#/tools">ツール</a>　<a href="#/sitemap">サイトマップ</a>　<a href="#/contact">お問い合わせ</a></footer>
+<footer id="foot">
+  <nav class="footnav" aria-label="サイトの案内"><a href="#/tools">ツール</a><a href="#/sitemap">サイトマップ</a><a href="#/contact">お問い合わせ</a></nav>
+  <p class="footnote">王国3476のプレイヤーが有志でつくっているサイトです。<br>ゲーム公式（Century Games）とは関係ありません。</p>
+  <p class="footname">3476 王国ポータル</p>
+</footer>
 
 <script>
 "use strict";
