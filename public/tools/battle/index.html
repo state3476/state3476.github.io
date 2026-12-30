@@ -462,20 +462,20 @@
 <main>
   <h1>簡易 戦闘シミュレーター<small class="bs-ref">簡易版・参考</small></h1>
   <p class="lead">英雄3人・兵種比率・育成だけで、集結と駐屯がぶつかったときの流れをおおまかに試算する簡易版です。乗せ英雄・ペット・英雄のスキルダメージは入っていません。</p>
-  <p class="bs-warn">公式はダメージの計算式を公開していません。兵士のステータスと戦闘のルールは公開情報どおりですが、ダメージの式と英雄スキルの換算（確率・周期を平均にならしたもの）はこのツールの推定です。勝ち負けより「どちらが有利か・何が効くか」を見る使い方をしてください。</p>
+  <p class="bs-warn">公式はダメージの計算式を公開していません。兵士のステータスと戦闘のルールは公開情報どおりですが、ダメージの式と英雄スキルの扱いはこのツールの推定です。確率で出るスキルは毎回サイコロを振り、何百〜何千回戦わせた勝率で見せます。勝ち負けより「どちらが有利か・何が効くか」を見る使い方をしてください。</p>
   <section class="card bs-chk">
     <p class="bs-lab">ihana 氏の検証との照合<small>同じ条件（T11・FC8・兵数150万人・第7世代の推奨編成）で比べた結果</small></p>
     <p class="bs-chk-sum"><b>7つの対戦のうち4つが一致、3つは勝ち負けが逆</b>でした。迷ったら<a href="../../#/team">編成ファインダー</a>（検証で強かった編成）を優先してください。</p>
-    <div class="tablewrap"><table class="bs-t"><thead><tr><th>集結 vs 駐屯</th><th class="num">検証<br><small>集結の勝率</small></th><th>このツール<br><small>勝った側</small></th></tr></thead><tbody>
-      <tr><td>盾槍特化 vs 平均育成</td><td class="num">99.61%</td><td>集結 ○</td></tr>
-      <tr><td>盾槍特化 vs 盾槍特化</td><td class="num">10.94%</td><td>駐屯 ○</td></tr>
-      <tr><td>盾弓特化 vs 平均育成</td><td class="num">78.52%</td><td>集結 ○</td></tr>
-      <tr><td>平均育成 vs 盾槍特化</td><td class="num">0.00%</td><td>駐屯 ○</td></tr>
-      <tr class="bs-ng"><td>平均育成 vs 平均育成</td><td class="num">20.70%</td><td>集結 ×</td></tr>
-      <tr class="bs-ng"><td>盾槍特化 vs 盾弓特化</td><td class="num">89.84%</td><td>駐屯 ×</td></tr>
-      <tr class="bs-ng"><td>盾弓特化 vs 盾槍特化</td><td class="num">1.95%</td><td>集結 ×</td></tr>
+    <div class="tablewrap"><table class="bs-t"><thead><tr><th>集結 vs 駐屯</th><th class="num">検証<br><small>集結の勝率</small></th><th class="num">このツール<br><small>集結の勝率</small></th><th>有利な側</th></tr></thead><tbody>
+      <tr><td>盾槍特化 vs 平均育成</td><td class="num">99.61%</td><td class="num">100%</td><td>一致 ○</td></tr>
+      <tr><td>盾槍特化 vs 盾槍特化</td><td class="num">10.94%</td><td class="num">10.6%</td><td>一致 ○</td></tr>
+      <tr><td>盾弓特化 vs 平均育成</td><td class="num">78.52%</td><td class="num">100%</td><td>一致 ○</td></tr>
+      <tr><td>平均育成 vs 盾槍特化</td><td class="num">0.00%</td><td class="num">0%</td><td>一致 ○</td></tr>
+      <tr class="bs-ng"><td>平均育成 vs 平均育成</td><td class="num">20.70%</td><td class="num">100%</td><td>逆 ×</td></tr>
+      <tr class="bs-ng"><td>盾槍特化 vs 盾弓特化</td><td class="num">89.84%</td><td class="num">0.6%</td><td>逆 ×</td></tr>
+      <tr class="bs-ng"><td>盾弓特化 vs 盾槍特化</td><td class="num">1.95%</td><td class="num">65.6%</td><td>逆 ×</td></tr>
     </tbody></table></div>
-    <p class="bs-sub">検証は YouTube の ihana 氏「戦闘の常識が変わる 第6，7世代」のシミュレーター（乗せ英雄・ペット込み、64〜256戦）。このツールは乗せ英雄・ペット・英雄のスキルダメージを入れていないため、とくに盾弓特化が絡む対戦でずれます。</p>
+    <p class="bs-sub">検証は YouTube の ihana 氏「戦闘の常識が変わる 第6，7世代」のシミュレーター（乗せ英雄・ペット込み、64〜256戦）。このツールの勝率は、それぞれ2,000回以上戦わせた値です（2026-12-30）。このツールは乗せ英雄・ペット・英雄のスキルダメージを入れていないため、とくに盾弓特化が絡む対戦でずれます。</p>
   </section>
   <div class="bs">
     <div class="bs-mode seg" id="bsmode"><button type="button" data-v="rally" aria-selected="true">自分が集結（攻める）</button><button type="button" data-v="garrison" aria-selected="false">自分が駐屯（守る）</button></div>
@@ -510,32 +510,33 @@ function fcSkill(t, fc) {
   else { const p = fc >= 5 ? 0.375 : 0.25; o.taken *= 1 - (fc >= 5 ? 0.15 : 0.10); if (fc >= 8) { o.def *= 1 + (fc >= 10 ? 0.06 : 0.04); o.taken *= 1 - p * (fc >= 10 ? 0.15 : 0.10); } } // 結晶シールド（確率で36ダメージを打ち消す→推定）・光の体（発動時だけ追加軽減）
   return o;
 }
-// ---------- 英雄の遠征スキル（WoS Guru の最大レベルの値。確率・周期は平均にならした期待値） ----------
-// b: [範囲, 種類, 値, 説明]。種類＝dealt 与ダメ / taken 被ダメ / hp / atk / def / leth、e で始まるものは相手にかかる（edealt 相手の与ダメ など）。
-// on: "rally" は集結のときだけ。eq: 専用武器の遠征スキル（集結 or 駐屯のときだけ +15%）。
+// ---------- 英雄の遠征スキル（WoS Guru の最大レベルの値） ----------
+// b: [範囲, 種類, 値, 出かた, 説明, 集結だけ]。種類＝dealt 与ダメ / taken 被ダメ / hp / atk / def / leth、e で始まるものは相手にかかる。
+// 出かた：c＝いつも / ["p", 確率]＝攻撃のたびに確率で / ["pt", 確率]＝攻撃を受けるたびに確率で / ["cyc", 周期, 長さ]＝周期ターンのうち長さターン / ["pd", 確率, 長さ]＝毎ターン確率で発動し長さターン続く。
+// 戦わせるたびにサイコロを振るので、同じ入力でも結果が変わる。eq: 専用武器の遠征スキル（集結 or 駐屯のときだけ +15%）。
 const HEROES = {
-  "ジェロニモ": { t: "shield", b: [["all", "dealt", .25, "決起集会"], ["all", "atk", .25, "剣術指導"], ["all", "dealt", .15, "練達なる剣技 +30%×4ターン中2ターン"]], eq: ["rally", "atk"] },
-  "ナタリア": { t: "shield", b: [["all", "taken", -.20, "野性の守護 40%で−50%"], ["all", "atk", .25, "獣群の王"], ["all", "dealt", .25, "野獣召喚"]], eq: ["rally", "leth"] },
-  "フリント": { t: "shield", b: [["shield", "dealt", 1.0, "野火"], ["all", "atk", .25, "森林火災"], ["all", "leth", .25, "灼熱の魂"]], eq: ["garrison", "atk"] },
-  "ローガン": { t: "shield", b: [["all", "eatk", -.20, "怒れる獅子の威"], ["all", "taken", -.20, "猛き獅子の威嚇"], ["all", "hp", .25, "リーダーの鼓舞"]], eq: ["garrison", "def"] },
-  "アクモス": { t: "shield", b: [["shield", "taken", -.25, "マムシ方陣 2ターン/4ターン（推定）"], ["shield", "dealt", 1.0, "火の祈願"], ["shield", "dealt", .60, "光鍛の刃"], ["all", "etaken", .25, "光鍛の刃 相手の被ダメ+25%"]], eq: ["garrison", "hp"] },
-  "ヘクトー": { t: "shield", b: [["all", "taken", -.20, "生存本能 40%で−50%"], ["shield", "dealt", 1.07, "雷の突撃 +200%（10回で減る→平均）"], ["archer", "dealt", .535, "雷の突撃 +100%（平均）"], ["all", "dealt", .50, "疾風猛襲 25%で+200%"]], eq: ["garrison", "atk"] },
-  "無名": { t: "shield", b: [["all", "taken", -.25, "避風補雨（通常攻撃）"], ["all", "dealt", .20, "半月飛翔"]], eq: ["garrison", "def"], note: "四象明晰（スキル与ダメ+25%）は兵の通常攻撃にかからないので入れていない" },
-  "エディス": { t: "shield", b: [["archer", "taken", -.20, "攻守両立"], ["spear", "dealt", .20, "攻守両立"], ["shield", "taken", -.20, "銅頭鉄腕"], ["all", "hp", .25, "鋼甲護体"]], eq: ["garrison", "hp"] },
-  "ジャスミン": { t: "spear", b: [["all", "taken", -.20, "雪霧の庇護 40%で−50%"], ["all", "dealt", .25, "氷結の領域 50%で+50%"], ["all", "dealt", .25, "不機嫌少女"]], eq: ["garrison", "leth"] },
-  "フレンダー": { t: "spear", b: [["all", "atk", .15, "強健の秘訣"], ["all", "def", .10, "強健の秘訣"], ["all", "dealt", .50, "強化薬剤 25%で+200%"], ["all", "taken", -.20, "専心の神薬 40%で−50%"]], eq: ["garrison", "hp"] },
-  "ミア": { t: "spear", b: [["all", "etaken", .25, "不幸の連鎖 50%で+50%"], ["all", "dealt", .25, "幸運の加護 50%で+50%"], ["all", "taken", -.20, "秘儀の解読 40%で−50%"]], eq: ["rally", "atk"] },
-  "レイナ": { t: "spear", b: [["all", "dealt", .30, "暗殺者の本能"], ["all", "taken", -.20, "残像の足跡 回避20%", "rally"], ["spear", "dealt", .50, "影刃 25%で+200%"]], eq: ["rally", "leth"] },
-  "ノラ": { t: "spear", b: [["shield", "taken", -.15, "多兵種戦術"], ["archer", "taken", -.15, "多兵種戦術"], ["shield", "dealt", .15, "多兵種戦術"], ["archer", "dealt", .15, "多兵種戦術"], ["spear", "dealt", .20, "急所突き 20%で+100%"], ["all", "dealt", .10, "追撃攻勢 +25%×5回中2ターン"], ["all", "taken", -.10, "追撃攻勢 −25%×5回中2ターン"]], eq: ["garrison", "def"] },
-  "レネ": { t: "spear", b: [["spear", "dealt", 1.0, "夢の痕跡 +200%×2ターンに1回"], ["all", "dealt", .375, "ドリームイーター・夢の欠片（印の相手へ。半分のターンで印があると推定）"]], eq: ["rally", "leth"] },
-  "ゴードン": { t: "spear", b: [["spear", "dealt", .50, "毒の刃 2回攻撃ごと+100%"], ["all", "edealt", -.20, "毒の刃 毒で相手の与ダメ−20%"], ["spear", "dealt", .50, "毒の恐怖 +150%×3ターンに1回"], ["all", "edealt", -.10, "毒の恐怖 −30%×3ターンに1回"], ["shield", "etaken", .15, "劇毒の霧 相手の盾兵の被ダメ+30%×半分"], ["archer", "edealt", -.15, "劇毒の霧 相手の弓兵の与ダメ−30%×半分"]], eq: ["rally", "leth"] },
-  "ジンマン": { t: "archer", b: [["all", "def", .10, "堅固"], ["all", "hp", .10, "堅固"], ["all", "leth", .25, "陣地戦の強者"]], eq: ["garrison", "atk"] },
-  "アロンゾ": { t: "archer", b: [["all", "leth", .20, "波瀾万丈 40%で+50%"], ["all", "edealt", -.18, "鋼鉄意志 20%で2ターン−50%"], ["all", "dealt", .25, "毒の銛 50%で+50%"]], eq: ["rally", "leth"] },
-  "グレッグ": { t: "archer", b: [["all", "dealt", .195, "正義の剣 20%で3ターン+40%"], ["all", "edealt", -.18, "律令の脅威 20%で2ターン−50%"], ["all", "hp", .25, "秩序の庇護", "rally"]], eq: ["rally", "hp"] },
-  "リオン": { t: "archer", b: [["all", "dealt", .20, "獅子の歌 40%で+50%"], ["all", "edealt", -.20, "悲しき音色"]], eq: ["garrison", "leth"], note: "オーナイのカデンツァ（攻撃力を少しずつ重ねる）は入れていない" },
-  "グエン": { t: "archer", b: [["all", "etaken", .25, "ホークアイ"], ["all", "dealt", .20, "空中制圧 5回攻撃ごと+100%"], ["archer", "dealt", .125, "小隊爆破 4回攻撃ごと+50%"]], eq: ["rally", "leth"] },
-  "ウェイン": { t: "archer", b: [["all", "dealt", .25, "サンダーサプライズ 4ターンごと+100%"], ["spear", "etaken", .20, "迂回攻撃 対槍兵+40%×1回おき"], ["archer", "etaken", .10, "迂回攻撃 対弓兵+20%×1回おき"]], eq: ["garrison", "leth"], note: "電光石火（会心率+25%）は会心の倍率が分からないので入れていない" },
-  "ブラッドリー": { t: "archer", b: [["all", "atk", .25, "老兵の誇り"], ["spear", "etaken", .30, "正面突破 対槍兵"], ["shield", "etaken", .25, "正面突破 対盾兵"], ["all", "dealt", .15, "戦局洞察 +30%×4ターン中2ターン"]], eq: ["garrison", "atk"] },
+  "ジェロニモ": { t: "shield", b: [["all", "dealt", .25, "c", "決起集会"], ["all", "atk", .25, "c", "剣術指導"], ["all", "dealt", .30, ["cyc", 4, 2], "練達なる剣技 4ターンごとに2ターン"]], eq: ["rally", "atk"] },
+  "ナタリア": { t: "shield", b: [["all", "taken", -.50, ["pt", .40], "野性の守護 40%で被ダメ半分"], ["all", "atk", .25, "c", "獣群の王"], ["all", "dealt", .25, "c", "野獣召喚"]], eq: ["rally", "leth"] },
+  "フリント": { t: "shield", b: [["shield", "dealt", 1.0, "c", "野火"], ["all", "atk", .25, "c", "森林火災"], ["all", "leth", .25, "c", "灼熱の魂"]], eq: ["garrison", "atk"] },
+  "ローガン": { t: "shield", b: [["all", "eatk", -.20, "c", "怒れる獅子の威"], ["all", "taken", -.20, "c", "猛き獅子の威嚇"], ["all", "hp", .25, "c", "リーダーの鼓舞"]], eq: ["garrison", "def"] },
+  "アクモス": { t: "shield", b: [["shield", "taken", -.50, ["cyc", 4, 2], "マムシ方陣 4ターンごとに2ターン（軽減の大きさは推定）"], ["shield", "dealt", 1.0, "c", "火の祈願"], ["shield", "dealt", .60, "c", "光鍛の刃"], ["all", "etaken", .25, "c", "光鍛の刃 相手の被ダメ+25%"]], eq: ["garrison", "hp"] },
+  "ヘクトー": { t: "shield", b: [["all", "taken", -.50, ["pt", .40], "生存本能 40%で被ダメ半分"], ["shield", "dealt", 1.07, "c", "雷の突撃 +200%（10回で減っていく→平均）"], ["archer", "dealt", .535, "c", "雷の突撃 +100%（平均）"], ["all", "dealt", 2.0, ["p", .25], "疾風猛襲 25%で+200%"]], eq: ["garrison", "atk"] },
+  "無名": { t: "shield", b: [["all", "taken", -.25, "c", "避風補雨（通常攻撃）"], ["all", "dealt", .20, "c", "半月飛翔"]], eq: ["garrison", "def"] },
+  "エディス": { t: "shield", b: [["archer", "taken", -.20, "c", "攻守両立"], ["spear", "dealt", .20, "c", "攻守両立"], ["shield", "taken", -.20, "c", "銅頭鉄腕"], ["all", "hp", .25, "c", "鋼甲護体"]], eq: ["garrison", "hp"] },
+  "ジャスミン": { t: "spear", b: [["all", "taken", -.50, ["pt", .40], "雪霧の庇護 40%で被ダメ半分"], ["all", "dealt", .50, ["p", .50], "氷結の領域 50%で+50%"], ["all", "dealt", .25, "c", "不機嫌少女"]], eq: ["garrison", "leth"] },
+  "フレンダー": { t: "spear", b: [["all", "atk", .15, "c", "強健の秘訣"], ["all", "def", .10, "c", "強健の秘訣"], ["all", "dealt", 2.0, ["p", .25], "強化薬剤 25%で+200%"], ["all", "taken", -.50, ["pt", .40], "専心の神薬 40%で被ダメ半分"]], eq: ["garrison", "hp"] },
+  "ミア": { t: "spear", b: [["all", "dealt", .50, ["p", .50], "不幸の連鎖 50%で相手の被ダメ+50%"], ["all", "dealt", .50, ["p", .50], "幸運の加護 50%で+50%"], ["all", "taken", -.50, ["pt", .40], "秘儀の解読 40%で被ダメ半分"]], eq: ["rally", "atk"] },
+  "レイナ": { t: "spear", b: [["all", "dealt", .30, "c", "暗殺者の本能"], ["all", "taken", -1.0, ["pt", .20], "残像の足跡 20%で回避", "rally"], ["spear", "dealt", 2.0, ["p", .25], "影刃 25%で+200%"]], eq: ["rally", "leth"] },
+  "ノラ": { t: "spear", b: [["shield", "taken", -.15, "c", "多兵種戦術"], ["archer", "taken", -.15, "c", "多兵種戦術"], ["shield", "dealt", .15, "c", "多兵種戦術"], ["archer", "dealt", .15, "c", "多兵種戦術"], ["spear", "dealt", 1.0, ["p", .20], "急所突き 20%で+100%"], ["all", "dealt", .25, ["cyc", 5, 2], "追撃攻勢 5ターンごとに2ターン"], ["all", "taken", -.25, ["cyc", 5, 2], "追撃攻勢 5ターンごとに2ターン"]], eq: ["garrison", "def"] },
+  "レネ": { t: "spear", b: [["spear", "dealt", 2.0, ["cyc", 2, 1], "夢の痕跡 2ターンに1回+200%"], ["all", "dealt", .75, ["p", .50], "ドリームイーター・夢の欠片（印のある相手へ。半分の攻撃で印があると推定）"]], eq: ["rally", "leth"] },
+  "ゴードン": { t: "spear", b: [["spear", "dealt", 1.0, ["cyc", 2, 1], "毒の刃 2回攻撃ごと+100%"], ["all", "edealt", -.20, "c", "毒の刃 毒で相手の与ダメ−20%"], ["spear", "dealt", 1.5, ["cyc", 3, 1], "毒の恐怖 3ターンに1回+150%"], ["all", "edealt", -.30, ["cyc", 3, 1], "毒の恐怖 3ターンに1回 相手の与ダメ−30%"], ["shield", "etaken", .30, ["cyc", 4, 2], "劇毒の霧 相手の盾兵の被ダメ+30%"], ["archer", "edealt", -.30, ["cyc", 4, 2], "劇毒の霧 相手の弓兵の与ダメ−30%"]], eq: ["rally", "leth"] },
+  "ジンマン": { t: "archer", b: [["all", "def", .10, "c", "堅固"], ["all", "hp", .10, "c", "堅固"], ["all", "leth", .25, "c", "陣地戦の強者"]], eq: ["garrison", "atk"] },
+  "アロンゾ": { t: "archer", b: [["all", "leth", .50, ["p", .40], "波瀾万丈 40%で+50%"], ["all", "edealt", -.50, ["pd", .20, 2], "鋼鉄意志 20%で2ターン 相手の与ダメ半分"], ["all", "dealt", .50, ["p", .50], "毒の銛 50%で+50%"]], eq: ["rally", "leth"] },
+  "グレッグ": { t: "archer", b: [["all", "dealt", .40, ["pd", .20, 3], "正義の剣 20%で3ターン+40%"], ["all", "edealt", -.50, ["pd", .20, 2], "律令の脅威 20%で2ターン 相手の与ダメ半分"], ["all", "hp", .25, "c", "秩序の庇護", "rally"]], eq: ["rally", "hp"] },
+  "リオン": { t: "archer", b: [["all", "dealt", .50, ["p", .40], "獅子の歌 40%で+50%"], ["all", "edealt", -.20, "c", "悲しき音色"]], eq: ["garrison", "leth"] },
+  "グエン": { t: "archer", b: [["all", "etaken", .25, "c", "ホークアイ"], ["all", "dealt", 1.0, ["cyc", 5, 1], "空中制圧 5回攻撃ごと+100%"], ["archer", "dealt", .50, ["cyc", 4, 1], "小隊爆破 4回攻撃ごと+50%"]], eq: ["rally", "leth"] },
+  "ウェイン": { t: "archer", b: [["all", "dealt", 1.0, ["cyc", 4, 1], "サンダーサプライズ 4ターンごと+100%"], ["spear", "etaken", .40, ["cyc", 2, 1], "迂回攻撃 対槍兵+40%（1回おき）"], ["archer", "etaken", .20, ["cyc", 2, 1], "迂回攻撃 対弓兵+20%（1回おき）"]], eq: ["garrison", "leth"] },
+  "ブラッドリー": { t: "archer", b: [["all", "atk", .25, "c", "老兵の誇り"], ["spear", "etaken", .30, "c", "正面突破 対槍兵"], ["shield", "etaken", .25, "c", "正面突破 対盾兵"], ["all", "dealt", .30, ["cyc", 4, 2], "戦局洞察 4ターンごとに2ターン"]], eq: ["garrison", "atk"] },
 };
 const BY_T = t => Object.keys(HEROES).filter(n => HEROES[n].t === t);
 const DEF_SIDE = m => ({ h: m === "rally" ? ["エディス", "ゴードン", "グレッグ"] : ["エディス", "ゴードン", "ブラッドリー"], r: m === "rally" ? [45, 55, 0] : [50, 50, 0], eq: true, n: 1500000, tier: 11, fc: 8, g: [970, 970, 380] }); // 最初は第7世代・盾槍特化の推奨どうし（検証と一致する対戦）
@@ -582,18 +583,21 @@ function drawSides() {
 $("bsmode").querySelectorAll("button").forEach(b => { b.setAttribute("aria-selected", b.dataset.v === st.mode); b.onclick = () => {
   if (st.mode !== b.dataset.v) { st.mode = b.dataset.v; const u = st.us, t = st.them; st.us = t; st.them = u; } // 役を入れかえる
   $("bsmode").querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b)); save(); drawSides(); $("bsout").innerHTML = ""; }; });
-// ---------- 計算 ----------
-const fresh = () => Object.fromEntries(["all", ...T].map(s => [s, { dealt: 1, taken: 1, hp: 1, atk: 1, def: 1, leth: 1 }]));
-const SC = { all: "all", shield: "shield", spear: "spear", archer: "archer" };
-function buildMods(side, role, other, otherRole) {
-  const m = fresh(), log = [];
+// ---------- 計算（戦わせるたびにサイコロを振る。2026-12-30） ----------
+const STATS = ["dealt", "taken", "hp", "atk", "def", "leth"];
+const fresh = () => Object.fromEntries(["all", ...T].map(s => [s, Object.fromEntries(STATS.map(k => [k, 1]))]));
+// 片方の陣営にかかる効果を集める（自分の英雄の効果 ＋ 相手の英雄の「相手にかかる効果」）
+function collect(side, role, other, otherRole) {
+  const list = [];
   for (const n of side.h) { const H = HEROES[n]; if (!H) continue;
-    for (const [sc, k, v, why, on] of H.b) { if (k[0] === "e" || (on && on !== role)) continue; m[SC[sc]][k] *= 1 + v; log.push([n, sc, k, v, why]); }
-    if (side.eq && H.eq[0] === role) { m.all[H.eq[1]] *= 1.15; log.push([n, "all", H.eq[1], .15, "専用武器の遠征スキル"]); } }
+    for (const [sc, k, v, how, why, on] of H.b) { if (k[0] === "e" || (on && on !== role)) continue; list.push({ who: n, sc, k, v, how, why }); }
+    if (side.eq && H.eq[0] === role) list.push({ who: n, sc: "all", k: H.eq[1], v: .15, how: "c", why: "専用武器の遠征スキル" }); }
   for (const n of other.h) { const H = HEROES[n]; if (!H) continue;
-    for (const [sc, k, v, why, on] of H.b) { if (k[0] !== "e" || (on && on !== otherRole)) continue; const kk = k.slice(1); m[SC[sc]][kk] *= 1 + v; log.push([n + "（相手）", sc, kk, v, why]); } }
-  return { m, log };
+    for (const [sc, k, v, how, why, on] of H.b) { if (k[0] !== "e" || (on && on !== otherRole)) continue; list.push({ who: n + "（相手）", sc, k: k.slice(1), v, how, why }); } }
+  return list;
 }
+const isC = x => x.how === "c";
+function baseMods(list) { const m = fresh(); for (const x of list) if (isC(x) || x.how[0] === "cyc" || x.how[0] === "pd") { if (isC(x)) m[x.sc][x.k] *= 1 + x.v; } return m; }
 function unitStats(side, t, M) {
   const b = baseStats(t, side.tier, side.fc), g = side.g[T.indexOf(t)], o = {};
   for (const k of ["atk", "def", "hp", "leth"]) o[k] = b[k] * (1 + (MAIN[t].includes(k) ? g : Math.max(0, g - 50)) / 100) * M.all[k] * M[t][k];
@@ -605,48 +609,83 @@ function dmg(at, A, aSide, aM, tt, D, dSide, dM) {
   let def = D.def; if (tt === "shield" && at === "spear") def *= 1.10; // 盾兵 T7「鋼の帯」
   let d = A.atk * A.leth / (A.leth + def);
   if (COUNTER[at] === tt) d *= 1.10;          // 兵種の相性 +10%
-  if (at === "archer") d *= 1.10;             // 弓兵 T7「連射」10%で2回
   d *= fcSkill(at, aSide.fc).dealt * fcSkill(tt, dSide.fc).taken;
   d *= aM.all.dealt * aM[at].dealt * dM.all.taken * dM[tt].taken;
   return d;
 }
-function setup(us, uRole, them, tRole) {
-  const U = buildMods(us, uRole, them, tRole), V = buildMods(them, tRole, us, uRole);
+function prepare(us, uRole, them, tRole) {
+  const LU = collect(us, uRole, them, tRole), LV = collect(them, tRole, us, uRole);
+  const MU = baseMods(LU), MV = baseMods(LV);
   const mk = (side, M) => { const tot = side.r.reduce((a, b) => a + b, 0) || 1; return T.map((t, i) => ({ t, st: unitStats(side, t, M), n: side.n * side.r[i] / tot })); };
-  return { U, V, u: mk(us, U.m), v: mk(them, V.m) };
+  const P = { us, them, LU, LV, MU, MV, u: mk(us, MU), v: mk(them, MV) };
+  // ダメージの大きさの目安合わせ：同じ兵が同数でぶつかったとき、だいたい60ターンで決着する尺度（勝ち負けには影響しない）
+  let a = 0; for (const x of P.u) for (const y of P.v) a += dmg(x.t, x.st, us, MU, y.t, y.st, them, MV);
+  P.scale = (P.v.reduce((s, y) => s + y.st.hp, 0) / 3) / (a / 9 * 60);
+  return P;
 }
-function battle(us, uRole, them, tRole, rec) {
-  const S = setup(us, uRole, them, tRole);
-  // ダメージの大きさの目安合わせ：同じ兵が同数でぶつかったとき、だいたい60ターンで決着する尺度にそろえる（勝ち負けには影響しない）
-  let a = 0; for (const x of S.u) for (const y of S.v) a += dmg(x.t, x.st, us, S.U.m, y.t, y.st, them, S.V.m);
-  const avgHP = S.v.reduce((s, y) => s + y.st.hp, 0) / 3, scale = avgHP / (a / 9 * 60);
-  const hp = s => s.map(x => x.n * x.st.hp), uh = hp(S.u), vh = hp(S.v), u0 = uh.reduce((p, q) => p + q, 0), v0 = vh.reduce((p, q) => p + q, 0);
-  const tl = [];
-  let turn = 0;
+// 1回戦わせる
+function fight(P, rec) {
+  const R = Math.random;
+  const dyn = L => L.filter(x => !isC(x)).map(x => ({ ...x, left: 0 }));
+  const DU = dyn(P.LU), DV = dyn(P.LV);
+  const uh = P.u.map(x => x.n * x.st.hp), vh = P.v.map(x => x.n * x.st.hp);
+  const u0 = uh.reduce((p, q) => p + q, 0), v0 = vh.reduce((p, q) => p + q, 0);
   const front = h => h.findIndex(x => x > 1e-6);
+  const tl = rec ? [] : null;
+  let turn = 0;
   while (turn < 2000) {
-    const fu = front(uh), fv = front(vh); if (fu < 0 || fv < 0) break;
+    if (front(uh) < 0 || front(vh) < 0) break;
     turn++;
-    const hit = (atk, ah, aS, aM, def, dh, dS, dM) => { // 両軍同時：ターンの初めの兵数で攻撃
+    // このターンに効いている周期・持続の効果
+    const turnMods = (D) => { const m = fresh();
+      for (const x of D) { const h = x.how;
+        let on = false;
+        if (h[0] === "cyc") on = (turn - 1) % h[1] >= h[1] - h[2];
+        else if (h[0] === "pd") { if (x.left > 0) { on = true; x.left--; } else if (R() < h[1]) { on = true; x.left = h[2] - 1; } }
+        if (on) m[x.sc][x.k] *= 1 + x.v; }
+      return m; };
+    const TU = turnMods(DU), TV = turnMods(DV);
+    const mul = (A, B) => { const m = fresh(); for (const s of ["all", ...T]) for (const k of STATS) m[s][k] = A[s][k] * B[s][k]; return m; };
+    const MU = mul(P.MU, TU), MV = mul(P.MV, TV);
+    const hit = (atk, ah, aSide, aM, aD, def, dh, dSide, dM, dD) => {
       const out = [0, 0, 0];
       atk.forEach((x, i) => { const alive = ah[i] / x.st.hp; if (alive <= 0) return;
-        const tg = front(dh); if (tg < 0) return;
-        const d = (j) => alive * dmg(x.t, x.st, aS, aM, def[j].t, def[j].st, dS, dM) * scale;
-        if (x.t === "spear" && dh[2] > 1e-6 && tg !== 2) { out[2] += d(2) * 0.20; out[tg] += d(tg) * 0.80; } // 槍兵 T7「奇襲」20%で後列の弓兵へ
-        else out[tg] += d(tg); });
+        let tg = front(dh); if (tg < 0) return;
+        if (x.t === "spear" && dh[2] > 1e-6 && tg !== 2 && R() < 0.20) tg = 2;   // 槍兵 T7「奇襲」20%で後列の弓兵へ
+        let d = alive * dmg(x.t, x.st, aSide, aM, def[tg].t, def[tg].st, dSide, dM) * P.scale;
+        if (x.t === "archer" && R() < 0.10) d *= 2;                               // 弓兵 T7「連射」10%で2回
+        for (const y of aD) if (y.how[0] === "p" && y.k === "dealt" && (y.sc === "all" || y.sc === x.t) && R() < y.how[1]) d *= 1 + y.v;
+        for (const y of aD) if (y.how[0] === "p" && y.k === "leth" && (y.sc === "all" || y.sc === x.t) && R() < y.how[1]) d *= 1 + y.v * 0.5; // 殺傷力の上がり分（式で半分ほど効く→推定）
+        for (const y of dD) if (y.how[0] === "pt" && (y.sc === "all" || y.sc === def[tg].t) && R() < y.how[1]) d *= Math.max(0, 1 + y.v);
+        out[tg] += d; });
       return out;
     };
-    const toV = hit(S.u, uh, us, S.U.m, S.v, vh, them, S.V.m), toU = hit(S.v, vh, them, S.V.m, S.u, uh, us, S.U.m);
-    const apply = (h, o) => { let carry = 0; for (let j = 0; j < 3; j++) { let d = o[j] + (j === front(h) ? carry : 0); carry = 0; if (h[j] <= 1e-6) { carry += d; continue; } const take = Math.min(h[j], d); h[j] -= take; carry = d - take; } };
+    const toV = hit(P.u, uh, P.us, MU, DU, P.v, vh, P.them, MV, DV), toU = hit(P.v, vh, P.them, MV, DV, P.u, uh, P.us, MU, DU);
+    const apply = (h, o) => { let carry = 0; for (let j = 0; j < 3; j++) { const d = o[j] + carry; carry = 0; if (h[j] <= 1e-6) { carry = d; continue; } const take = Math.min(h[j], d); h[j] -= take; carry = d - take; } };
     apply(vh, toV); apply(uh, toU);
     if (rec) tl.push([uh.reduce((p, q) => p + q, 0) / u0, vh.reduce((p, q) => p + q, 0) / v0]);
   }
   const ur = uh.reduce((p, q) => p + q, 0) / u0, vr = vh.reduce((p, q) => p + q, 0) / v0;
-  const left = (h, s) => h.map((x, i) => x / s[i].st.hp);
-  return { turn, ur, vr, win: vr <= 1e-6 && ur > 1e-6 ? 1 : ur <= 1e-6 && vr > 1e-6 ? -1 : 0, uLeft: left(uh, S.u), vLeft: left(vh, S.v), u0n: S.u.map(x => x.n), v0n: S.v.map(x => x.n), tl, logU: S.U.log, logV: S.V.log };
+  return { turn, ur, vr, win: vr <= 1e-6 && ur > 1e-6 ? 1 : ur <= 1e-6 && vr > 1e-6 ? -1 : 0, uLeft: uh.map((x, i) => x / P.u[i].st.hp), vLeft: vh.map((x, i) => x / P.v[i].st.hp), tl };
 }
+// 何回も戦わせる。勝率の誤差（95%の範囲の半分）が ±2ポイント以下になるまで増やす（最低400回・最大3,000回）
+const MC = { min: 400, max: 3000, step: 200, half: 0.02 };
+const ci = (w, n) => 1.96 * Math.sqrt(Math.max(w / n * (1 - w / n), 1 / n) / n);
+async function monte(P, opt = {}) {
+  const min = opt.min ?? MC.min, max = opt.max ?? MC.max, half = opt.half ?? MC.half, rs = [];
+  let w = 0;
+  while (rs.length < max) {
+    for (let i = 0; i < MC.step && rs.length < max; i++) { const r = fight(P, !!opt.rec); rs.push(r); if (r.win > 0) w++; }
+    if (opt.progress) { opt.progress(rs.length); await new Promise(f => setTimeout(f, 0)); }
+    if (rs.length >= min && ci(w, rs.length) <= half) break;
+  }
+  return rs;
+}
+const qt = (a, q) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.max(0, Math.round(q * (s.length - 1))))]; };
+const mean = a => a.reduce((p, q) => p + q, 0) / (a.length || 1);
 const roles = () => [st.mode, st.mode === "rally" ? "garrison" : "rally"];
 const fmtN = n => n >= 1e4 ? `${(n / 1e4).toFixed(n >= 1e5 ? 0 : 1)}万` : String(Math.round(n));
+const pc = x => `${(x * 100).toFixed(1)}%`;
 function chart(tl) {
   const W = 600, H = 180, P = 28, n = Math.max(2, tl.length);
   const x = i => P + (W - P - 8) * i / (n - 1), y = v => 8 + (H - P - 8) * (1 - v);
@@ -658,40 +697,72 @@ function chart(tl) {
 }
 function bars(left, n0) { return T.map((t, i) => { const p = n0[i] ? left[i] / n0[i] : 0; return `<div class="bs-bar ${TC[t]}"><span>${TJ[t]}</span><i><b style="width:${(p * 100).toFixed(1)}%"></b></i><span>${fmtN(left[i])}</span></div>`; }).join(""); }
 const SCJ = { all: "全部隊", shield: "盾兵", spear: "槍兵", archer: "弓兵" }, KJ = { dealt: "与ダメージ", taken: "被ダメージ", hp: "HP", atk: "攻撃力", def: "防御力", leth: "殺傷力" };
-const logTable = (log) => `<table class="bs-t"><tbody>${log.map(([n, sc, k, v, why]) => `<tr><td>${esc(n)}</td><td>${SCJ[sc]}の${KJ[k]} ${v >= 0 ? "+" : ""}${Math.round(v * 1000) / 10}%</td><td class="dim">${esc(why)}</td></tr>`).join("")}</tbody></table>`;
-$("bsgo").onclick = () => {
-  const [ur, tr] = roles(), r = battle(st.us, ur, st.them, tr, true);
-  const res = r.win > 0 ? ["w", "自分の勝ち"] : r.win < 0 ? ["l", "相手の勝ち"] : ["d", "決着つかず"];
+const howJ = h => h === "c" ? "いつも" : h[0] === "p" ? `攻撃のたび${h[1] * 100}%` : h[0] === "pt" ? `受けるたび${h[1] * 100}%` : h[0] === "cyc" ? `${h[1]}ターンに${h[2]}ターン` : `毎ターン${h[1] * 100}%で${h[2]}ターン`;
+const logTable = L => `<table class="bs-t"><tbody>${L.map(x => `<tr><td>${esc(x.who)}</td><td>${SCJ[x.sc]}の${KJ[x.k]} ${x.v >= 0 ? "+" : ""}${Math.round(x.v * 1000) / 10}%</td><td>${howJ(x.how)}</td><td class="dim">${esc(x.why)}</td></tr>`).join("")}</tbody></table>`;
+const busy = (on, msg) => { for (const id of ["bsgo", "bsfind"]) $(id).disabled = on; if (on) $("bsout").innerHTML = `<section class="card bs-res"><p class="bs-sub" id="bsprog">${msg}</p></section>`; };
+$("bsgo").onclick = async () => {
+  const [ur, tr] = roles(), P = prepare(st.us, ur, st.them, tr);
+  busy(true, "戦わせています…");
+  const rs = await monte(P, { rec: true, progress: n => { const e = $("bsprog"); if (e) e.textContent = `戦わせています… ${n}回`; } });
+  busy(false);
+  const n = rs.length, w = rs.filter(r => r.win > 0).length, l = rs.filter(r => r.win < 0).length, h = ci(w, n);
+  const wr = w / n, lo = Math.max(0, wr - h), hi = Math.min(1, wr + h);
+  const urs = rs.map(r => r.ur), vrs = rs.map(r => r.vr), turns = rs.map(r => r.turn);
+  // 真ん中あたりの1回（自分の残りが中央値に近いもの）をグラフにする
+  const med = qt(urs.map((u, i) => u - vrs[i]), .5), rep = rs.reduce((b, r) => Math.abs((r.ur - r.vr) - med) < Math.abs((b.ur - b.vr) - med) ? r : b, rs[0]);
+  const res = wr >= .6 ? ["w", "自分が有利"] : wr <= .4 ? ["l", "相手が有利"] : ["d", "ほぼ五分"];
   $("bsout").innerHTML = `<section class="card bs-res">
-    <p class="bs-win ${res[0]}">${res[1]}</p>
-    <p class="bs-sub">${r.turn}ターンで決着・自分の兵は ${(r.ur * 100).toFixed(1)}%、相手の兵は ${(r.vr * 100).toFixed(1)}% 残りました（HPの合計で）</p>
-    <div class="bs-chart">${chart(r.tl)}<div class="bs-key"><span><i style="background:var(--accent)"></i>自分</span><span><i style="background:#E8784A"></i>相手</span></div></div>
-    <div class="bs-rem"><div><h3>自分の残り</h3>${bars(r.uLeft, r.u0n)}</div><div><h3>相手の残り</h3>${bars(r.vLeft, r.v0n)}</div></div>
-    <details><summary>入れた英雄の効果（平均にならした値）</summary><h3 class="ph3">自分</h3>${logTable(r.logU)}<h3 class="ph3">相手</h3>${logTable(r.logV)}</details>
+    <p class="bs-win ${res[0]}">${res[1]}　勝率 ${pc(wr)}</p>
+    <p class="bs-sub">${n.toLocaleString()}回戦わせた結果です（${w.toLocaleString()}勝 ${l.toLocaleString()}敗${n - w - l ? ` ${n - w - l}引き分け` : ""}）。勝率の95%の範囲は ${pc(lo)}〜${pc(hi)}。</p>
+    <div class="tablewrap"><table class="bs-t"><thead><tr><th></th><th class="num">平均</th><th class="num">10%〜90%の範囲</th></tr></thead><tbody>
+      <tr><td>自分の兵の残り</td><td class="num">${pc(mean(urs))}</td><td class="num">${pc(qt(urs, .1))}〜${pc(qt(urs, .9))}</td></tr>
+      <tr><td>相手の兵の残り</td><td class="num">${pc(mean(vrs))}</td><td class="num">${pc(qt(vrs, .1))}〜${pc(qt(vrs, .9))}</td></tr>
+      <tr><td>決着までのターン</td><td class="num">${mean(turns).toFixed(0)}</td><td class="num">${qt(turns, .1)}〜${qt(turns, .9)}</td></tr>
+    </tbody></table></div>
+    <h3 class="ph3">真ん中くらいの1回（${rep.win > 0 ? "自分の勝ち" : rep.win < 0 ? "相手の勝ち" : "引き分け"}・${rep.turn}ターン）</h3>
+    <div class="bs-chart">${chart(rep.tl)}<div class="bs-key"><span><i style="background:var(--accent)"></i>自分</span><span><i style="background:#E8784A"></i>相手</span></div></div>
+    <div class="bs-rem"><div><h3>自分の残り</h3>${bars(rep.uLeft, P.u.map(x => x.n))}</div><div><h3>相手の残り</h3>${bars(rep.vLeft, P.v.map(x => x.n))}</div></div>
+    <details><summary>入れた英雄の効果</summary><h3 class="ph3">自分にかかる効果</h3>${logTable(P.LU)}<h3 class="ph3">相手にかかる効果</h3>${logTable(P.LV)}</details>
   </section>`;
 };
-$("bsfind").onclick = () => {
+$("bsfind").onclick = async () => {
   const [ur, tr] = roles(), list = [];
+  busy(true, "比率を試しています…");
+  // 1回目：5%刻みの231通りを、それぞれ100回ずつ戦わせてふるいにかける
+  let k = 0;
   for (let s = 0; s <= 100; s += 5) for (let p = 0; p <= 100 - s; p += 5) {
-    const me = { ...st.us, r: [s, p, 100 - s - p] }, r = battle(me, ur, st.them, tr, false);
-    list.push({ r: me.r, win: r.win, ur: r.ur, vr: r.vr, score: r.win > 0 ? 1 + r.ur : r.win < 0 ? -r.vr : 0 });
+    const me = { ...st.us, r: [s, p, 100 - s - p] }, P = prepare(me, ur, st.them, tr);
+    let w = 0, u = 0; for (let i = 0; i < 100; i++) { const r = fight(P, false); if (r.win > 0) w++; u += r.ur; }
+    list.push({ r: me.r, P, w: w / 100, u: u / 100 });
+    if (++k % 10 === 0) { const e = $("bsprog"); if (e) e.textContent = `比率を試しています… ${k}／231`; await new Promise(f => setTimeout(f, 0)); }
   }
-  list.sort((a, b) => b.score - a.score);
-  const cur = battle(st.us, ur, st.them, tr, false), wins = list.filter(x => x.win > 0).length;
+  list.sort((a, b) => b.w - a.w || b.u - a.u);
+  // 2回目：上位8つを、誤差 ±2ポイント以内になるまで戦わせ直す
+  const top = list.slice(0, 8);
+  for (let i = 0; i < top.length; i++) {
+    const e = $("bsprog"); if (e) e.textContent = `上位の比率を確かめています… ${i + 1}／${top.length}`;
+    const rs = await monte(top[i].P); const w = rs.filter(r => r.win > 0).length;
+    Object.assign(top[i], { n: rs.length, w: w / rs.length, h: ci(w, rs.length), u: mean(rs.map(r => r.ur)) });
+  }
+  top.sort((a, b) => b.w - a.w || b.u - a.u);
+  const curP = prepare(st.us, ur, st.them, tr), crs = await monte(curP), cw = crs.filter(r => r.win > 0).length / crs.length;
+  busy(false);
+  const b = top[0];
   $("bsout").innerHTML = `<section class="card bs-res">
-    <p class="bs-win ${list[0].win > 0 ? "w" : "l"}">${list[0].win > 0 ? `いちばん強い比率 ${list[0].r.join(" : ")}` : "どの比率でも勝てませんでした"}</p>
-    <p class="bs-sub">いまの相手（${st.them.h.join("・")}、${st.them.r.join(":")}）に対して、自分の比率を5%ずつ全部（231通り）試しました。勝てたのは ${wins} 通り。いまの比率 ${st.us.r.join(":")} は ${cur.win > 0 ? `勝ち（兵が ${(cur.ur * 100).toFixed(1)}% 残る）` : "負け"}。</p>
-    <table class="bs-t"><thead><tr><th>盾 : 槍 : 弓</th><th>結果</th><th class="num">自分の残り</th><th class="num">相手の残り</th></tr></thead><tbody>
-    ${list.slice(0, 8).map((x, i) => `<tr class="${i === 0 ? "bs-best" : ""}"><td>${x.r.join(" : ")}</td><td>${x.win > 0 ? "勝ち" : x.win < 0 ? "負け" : "引き分け"}</td><td class="num">${(x.ur * 100).toFixed(1)}%</td><td class="num">${(x.vr * 100).toFixed(1)}%</td></tr>`).join("")}</tbody></table>
-    <p class="bs-sub">相手の比率が変われば答えも変わります。相手が分からないときは、編成ファインダー（検証で強かった編成）も見てください。</p>
-    <button type="button" class="bs-mini" id="bsuse">${list[0].r.join(" : ")} を自分の比率に入れる</button>
+    <p class="bs-win ${b.w >= .5 ? "w" : "l"}">いちばん勝ちやすい比率 ${b.r.join(" : ")}（勝率 ${pc(b.w)}）</p>
+    <p class="bs-sub">いまの相手（${st.them.h.join("・")}、${st.them.r.join(":")}）に対して、自分の比率を5%ずつ231通り、それぞれ100回戦わせ、上位8つを誤差 ±2ポイント以内になるまで戦わせ直しました。いまの比率 ${st.us.r.join(":")} の勝率は ${pc(cw)}（${crs.length.toLocaleString()}回）。</p>
+    <div class="tablewrap"><table class="bs-t"><thead><tr><th>盾 : 槍 : 弓</th><th class="num">勝率</th><th class="num">95%の範囲</th><th class="num">自分の残り</th><th class="num">回数</th></tr></thead><tbody>
+    ${top.map((x, i) => `<tr class="${i === 0 ? "bs-best" : ""}"><td>${x.r.join(" : ")}</td><td class="num">${pc(x.w)}</td><td class="num">±${(x.h * 100).toFixed(1)}</td><td class="num">${pc(x.u)}</td><td class="num">${x.n.toLocaleString()}</td></tr>`).join("")}</tbody></table></div>
+    <p class="bs-sub">範囲が重なっている比率どうしは、差がないと考えてください。相手の比率が変われば答えも変わります。</p>
+    <button type="button" class="bs-mini" id="bsuse">${b.r.join(" : ")} を自分の比率に入れる</button>
   </section>`;
-  $("bsuse").onclick = () => { st.us.r = [...list[0].r]; save(); drawSides(); $("bsgo").click(); };
+  $("bsuse").onclick = () => { st.us.r = [...b.r]; save(); drawSides(); $("bsgo").click(); };
 };
 $("bssrc").innerHTML = [
   "兵士のステータス（攻撃・防御・HP・殺傷力、T10・T11、火晶0〜10）と兵種スキル（相性+10%、盾兵の鋼の帯、槍兵の奇襲20%、弓兵の連射、火晶スキル）：wostools.net の兵種ページ。",
+  "試行回数：勝率の95%の範囲が ±2ポイント以内になるまで、200回ずつ戦わせる回数を増やします（最低400回・最大3,000回）。勝率が50%くらいなら約2,400回で ±2ポイントになります。",
   "戦闘のルール：盾兵は前列・槍兵は中列・弓兵は後列、攻撃は相手の前列から、槍兵はときどき後列の弓兵を狙う（公式の Combat FAQ）。このツールは両軍が同時に攻撃し、生きている兵の数だけダメージが出る形で計算します。",
-  "英雄のスキル：WoS Guru の英雄データベースの最大レベルの値。確率で出るものは「確率×効果」、周期で出るものは「効く割合×効果」にならしています（各英雄の効果は結果の下の「入れた英雄の効果」に全部出ます）。",
+  "英雄のスキル：WoS Guru の英雄データベースの最大レベルの値。確率で出るもの・周期で出るもの・確率で何ターンか続くものを、戦わせるたびにサイコロで決めます（各英雄の効果と出かたは、結果の下の「入れた英雄の効果」に全部出ます）。兵種スキルの奇襲（20%）・連射（10%）も毎回サイコロです。火晶スキルは平均の値です。",
   "推定しているところ：ダメージの式（攻撃力×殺傷力÷（殺傷力＋相手の防御力））、盾兵の結晶シールド（36ダメージを打ち消す）の大きさ、レネの印・アクモスの守りの構えの効く割合。公式は計算式を公開していません。",
   "入れていないもの：乗る人の英雄（乗せ英雄）、ペット、執政官などのバフ、英雄のスキルダメージ、会心。育成は ihana 氏の検証の設定（主要ステータス、残りは50少なく）にならっています。",
 ].map(x => `<li>${x}</li>`).join("");
