@@ -316,6 +316,9 @@
   .tool h3 { margin: 0; font-family: var(--font-round); font-size: 16px; }
   .tool p { margin: 0; font-size: 13px; color: var(--muted); flex: 1; }
   .tool .go { margin-top: 8px; font-size: 14px; }
+  .soonlist { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .soonlist li { padding: 8px 16px; border: 1px dashed var(--line); border-radius: 12px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .soonlist small { display: block; font-size: 12px; font-weight: 400; }
   .tool.off { opacity: .65; }
 
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 24px; }
@@ -2176,7 +2179,7 @@ const GROUPS = {
   prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["英雄", "#/heroes"], ["セカチャテスト", "#/quiz"]] },
   war:     { root: "wars/",   items: [["まとめ", "wars/"], ["SvS 対戦", "#/svs"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"]] },
   kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["地図", "#/map"], ["ランキング", "#/ranking"], ["個人", "#/player"], ["戦績", "#/record"], ["ルール", "#/rules"]] },
-  tools:   { root: "#/tools", items: [["一覧", "#/tools"], ["編成", "#/team"], ["戦闘シミュレーター", "tools/battle/"], ["着弾時刻", "tools/rally/"], ["建造の時間と資源", "tools/building/"], ["ペット洗練", "tools/pet/"]] },
+  tools:   { root: "#/tools", items: [["一覧", "#/tools"], ["編成", "#/team"], ["簡易シミュレーター", "tools/battle/"], ["着弾時刻", "tools/rally/"], ["建造の時間と資源", "tools/building/"], ["ペット洗練", "tools/pet/"]] },
   start:   { root: "#/start", items: [["はじめての人へ", "#/start"], ["移民", "#/migration"]] },
 };
 const PAGE_GROUP = { prep: "prep", tools: "tools", team: "tools", quiz: "prep", heroes: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", player: "kingdom", map: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
@@ -2980,7 +2983,7 @@ const SITEMAP = [
   { title: "ツール", icon: '<path d="M14.5 6.5a4 4 0 0 0 5 5L13 18l-3 3-4-4 3-3 6.5-6.5a4 4 0 0 0-1-1z"/>', items: [
     { name: "ツール一覧", href: "#/tools", text: "王国の誰でも使えるツール" },
     { name: "編成ファインダー", href: "#/team", text: "持っている英雄から、集結・駐屯・乗るときの編成を選ぶ" },
-    { name: "戦闘シミュレーター（参考）", href: "tools/battle/", text: "自分と相手の英雄・比率・育成を入れて、集結と駐屯の戦いを試算する" },
+    { name: "簡易 戦闘シミュレーター（参考）", href: "tools/battle/", text: "簡易版。自分と相手の英雄・比率・育成を入れて、集結と駐屯の戦いをおおまかに試算する" },
     { name: "集結の着弾時刻", href: "tools/rally/", text: "複数の集結主が同時に着弾する時刻を出す" },
     { name: "建造の時間と資源", href: "tools/building/", text: "施設を上げる時間と資源の目安（火晶10まで）" },
     { name: "ペット洗練チェッカー", href: "tools/pet/", text: "洗練のスクショから品質と次に使う印を出す" },
@@ -3004,15 +3007,21 @@ async function viewSitemap() {
 // ---------- ツール ----------
 async function viewTools() {
   const t = await load("content/tools.json");
-  app.innerHTML = `
-    <h1>ツール</h1>
-    <p class="lead">${esc(t?.note || "")}</p>
-    <div class="toolgrid">${(t?.tools || []).map(x => `
+  const tools = t?.tools || [], cats = t?.categories || [];
+  // カテゴリーごとに並べる。url が空のもの（準備中）は、いちばん下にまとめる（2026-12-30）
+  const card = x => `
       <article class="card tool${x.url ? "" : " off"}">
         <h3>${esc(x.name)}</h3>
         <p>${esc(x.description || "")}</p>
         <div class="go">${x.url ? (/^https?:/.test(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">開く ↗</a>` : `<a href="${esc(x.url)}">開く</a>`) : `<span class="dim">準備中</span>`}</div>
-      </article>`).join("")}</div>`;
+      </article>`;
+  const ready = tools.filter(x => x.url), soon = tools.filter(x => !x.url);
+  const groups = [...cats.map(c => ({ ...c, list: ready.filter(x => x.cat === c.id) })), { name: "その他", list: ready.filter(x => !cats.some(c => c.id === x.cat)) }].filter(g => g.list.length);
+  app.innerHTML = `
+    <h1>ツール</h1>
+    <p class="lead">${esc(t?.note || "")}</p>
+    ${groups.map(g => `<h2>${esc(g.name)}${g.text ? ` <small>${esc(g.text)}</small>` : ""}</h2><div class="toolgrid">${g.list.map(card).join("")}</div>`).join("")}
+    ${soon.length ? `<h2>準備中 <small>これから公開するもの</small></h2><ul class="soonlist">${soon.map(x => `<li>${esc(x.name)}${x.description ? `<small>${esc(x.description)}</small>` : ""}</li>`).join("")}</ul>` : ""}`;
 }
 
 // ---------- セカチャテスト（2026-12-29）。テストのページは quiz/ の下。回が増えたら QUIZZES に足す ----------

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>戦闘シミュレーター（参考）｜3476 王国ポータル</title>
-<meta name="description" content="自分と相手の英雄・兵種比率・育成を入れて、集結と駐屯の戦いを試算します。">
+<title>簡易 戦闘シミュレーター（参考）｜3476 王国ポータル</title>
+<meta name="description" content="簡易版。自分と相手の英雄・兵種比率・育成を入れて、集結と駐屯の戦いをおおまかに試算します。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 10 160 170'%3E%3Cpath d='M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z' fill='%23F08A3C'/%3E%3Cellipse cx='40' cy='124' rx='14' ry='23' transform='rotate(-22 40 124)' fill='%23FFC93A'/%3E%3Cellipse cx='160' cy='124' rx='14' ry='23' transform='rotate(22 160 124)' fill='%23FFC93A'/%3E%3Cellipse cx='100' cy='112' rx='66' ry='64' fill='%23FFD95A'/%3E%3Cellipse cx='100' cy='134' rx='42' ry='34' fill='%23FFE68C'/%3E%3Cpath d='M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z' fill='%238FD3C7'/%3E%3Cellipse cx='64' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='136' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='78' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Cellipse cx='122' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Ccircle cx='80' cy='101' r='2.3' fill='%23FFF'/%3E%3Ccircle cx='124' cy='101' r='2.3' fill='%23FFF'/%3E%3Cpath d='M91 116 L109 116 L100 127 Z' fill='%23F2A03D' stroke='%23F2A03D' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -452,16 +452,16 @@
   .bs-t th, .bs-t td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
   .bs-t td.num { text-align: right; }
   .bs-best { background: var(--accent-soft, #E8ECFB); font-weight: 800; }
-  .bs-ref { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: #FFFFFF; color: #B4502A; font-size: 14px; vertical-align: middle; }
+  .bs-ref { text-shadow: none; letter-spacing: 0; display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: #FFFFFF; color: #B4502A; font-size: 14px; vertical-align: middle; }
   .bs-chk { padding: 16px; display: grid; gap: 8px; margin-bottom: 12px; } .bs-chk-sum { margin: 0; font-size: 14px; } .bs-ng td { background: #FDEDE6; }
   .bs-warn { margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--flame-soft, #FFE6D6); color: var(--flame-ink, #8A3418); font-size: 13px; }
   @media (max-width: 560px) { .bs-rem { grid-template-columns: 1fr; } }
   @media (min-width: 860px) { .bs-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; } }
 </style>
-<nav class="subnav" aria-label="このまとまりのページ"><a href="../../#/tools">一覧</a><a href="../../#/team">編成</a><a href="../../tools/battle/" aria-current="page">戦闘シミュレーター</a><a href="../../tools/rally/">着弾時刻</a><a href="../../tools/building/">建造の時間と資源</a><a href="../../tools/pet/">ペット洗練</a></nav>
+<nav class="subnav" aria-label="このまとまりのページ"><a href="../../#/tools">一覧</a><a href="../../#/team">編成</a><a href="../../tools/battle/" aria-current="page">簡易シミュレーター</a><a href="../../tools/rally/">着弾時刻</a><a href="../../tools/building/">建造の時間と資源</a><a href="../../tools/pet/">ペット洗練</a></nav>
 <main>
-  <h1>戦闘シミュレーター<small class="bs-ref">参考</small></h1>
-  <p class="lead">自分と相手の英雄・兵種比率・育成を入れて、集結と駐屯がぶつかったときの流れを試算します。結果は目安です。</p>
+  <h1>簡易 戦闘シミュレーター<small class="bs-ref">簡易版・参考</small></h1>
+  <p class="lead">英雄3人・兵種比率・育成だけで、集結と駐屯がぶつかったときの流れをおおまかに試算する簡易版です。乗せ英雄・ペット・英雄のスキルダメージは入っていません。</p>
   <p class="bs-warn">公式はダメージの計算式を公開していません。兵士のステータスと戦闘のルールは公開情報どおりですが、ダメージの式と英雄スキルの換算（確率・周期を平均にならしたもの）はこのツールの推定です。勝ち負けより「どちらが有利か・何が効くか」を見る使い方をしてください。</p>
   <section class="card bs-chk">
     <p class="bs-lab">ihana 氏の検証との照合<small>同じ条件（T11・FC8・兵数150万人・第7世代の推奨編成）で比べた結果</small></p>
