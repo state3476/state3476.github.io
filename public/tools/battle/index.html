@@ -453,8 +453,8 @@
   .bs-t td.num { text-align: right; }
   .bs-best { background: var(--accent-soft, #E8ECFB); font-weight: 800; }
   .bs-ref { text-shadow: none; letter-spacing: 0; display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: #FFFFFF; color: #B4502A; font-size: 14px; vertical-align: middle; }
-  .bs-chk { padding: 16px; display: grid; gap: 8px; margin-bottom: 12px; } .bs-chk-sum { margin: 0; font-size: 14px; } .bs-ng td { background: #FDEDE6; }
-  .bs-warn { margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--flame-soft, #FFE6D6); color: var(--flame-ink, #8A3418); font-size: 13px; }
+  .bs-chk { padding: 16px; display: grid; gap: 8px; margin-top: 8px; } details.bs-srcbox { margin-top: 8px; } .bs-chk-sum { margin: 0; font-size: 14px; } .bs-ng td { background: #FDEDE6; }
+  .bs-warn { margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; background: var(--flame-soft, #FFE6D6); color: var(--flame-ink, #8A3418); font-size: 13px; }
   @media (max-width: 560px) { .bs-rem { grid-template-columns: 1fr; } }
   @media (min-width: 860px) { .bs-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; } }
 </style>
@@ -463,8 +463,15 @@
   <h1>簡易 戦闘シミュレーター<small class="bs-ref">簡易版・参考</small></h1>
   <p class="lead">英雄3人・兵種比率・育成だけで、集結と駐屯がぶつかったときの流れをおおまかに試算する簡易版です。乗せ英雄・ペット・英雄のスキルダメージは入っていません。</p>
   <p class="bs-warn">公式はダメージの計算式を公開していません。兵士のステータスと戦闘のルールは公開情報どおりですが、ダメージの式と英雄スキルの扱いはこのツールの推定です。確率で出るスキルは毎回サイコロを振り、何百〜何千回戦わせた勝率で見せます。勝ち負けより「どちらが有利か・何が効くか」を見る使い方をしてください。</p>
-  <section class="card bs-chk">
-    <p class="bs-lab">ihana 氏の検証との照合<small>同じ条件（T11・FC8・兵数150万人・第7世代の推奨編成）で比べた結果</small></p>
+  <div class="bs">
+    <div class="bs-mode seg" id="bsmode"><button type="button" data-v="rally" aria-selected="true">自分が集結（攻める）</button><button type="button" data-v="garrison" aria-selected="false">自分が駐屯（守る）</button></div>
+    <div class="bs-sides" id="bssides"></div>
+    <div class="bs-run"><button type="button" id="bsgo">戦わせる</button><button type="button" class="sub" id="bsfind">この相手に強い比率を探す</button></div>
+    <div id="bsout"></div>
+  </div>
+  <details class="srcbox explain bs-chkbox"><summary>ihana 氏の検証との照合（7つ中4つ一致）</summary>
+  <div class="card bs-chk">
+    <p class="bs-sub">同じ条件（T11・FC8・兵数150万人・第7世代の推奨編成）で比べた結果</p>
     <p class="bs-chk-sum"><b>7つの対戦のうち4つが一致、3つは勝ち負けが逆</b>でした。迷ったら<a href="../../#/team">編成ファインダー</a>（検証で強かった編成）を優先してください。</p>
     <div class="tablewrap"><table class="bs-t"><thead><tr><th>集結 vs 駐屯</th><th class="num">検証<br><small>集結の勝率</small></th><th class="num">このツール<br><small>集結の勝率</small></th><th>有利な側</th></tr></thead><tbody>
       <tr><td>盾槍特化 vs 平均育成</td><td class="num">99.61%</td><td class="num">100%</td><td>一致 ○</td></tr>
@@ -476,14 +483,9 @@
       <tr class="bs-ng"><td>盾弓特化 vs 盾槍特化</td><td class="num">1.95%</td><td class="num">65.6%</td><td>逆 ×</td></tr>
     </tbody></table></div>
     <p class="bs-sub">検証は YouTube の ihana 氏「戦闘の常識が変わる 第6，7世代」のシミュレーター（乗せ英雄・ペット込み、64〜256戦）。このツールの勝率は、それぞれ2,000回以上戦わせた値です（2026-12-30）。このツールは乗せ英雄・ペット・英雄のスキルダメージを入れていないため、とくに盾弓特化が絡む対戦でずれます。</p>
-  </section>
-  <div class="bs">
-    <div class="bs-mode seg" id="bsmode"><button type="button" data-v="rally" aria-selected="true">自分が集結（攻める）</button><button type="button" data-v="garrison" aria-selected="false">自分が駐屯（守る）</button></div>
-    <div class="bs-sides" id="bssides"></div>
-    <div class="bs-run"><button type="button" id="bsgo">戦わせる</button><button type="button" class="sub" id="bsfind">この相手に強い比率を探す</button></div>
-    <div id="bsout"></div>
   </div>
-  <details class="srcbox explain"><summary>計算のしかたと出典</summary><ul id="bssrc"></ul></details>
+  </details>
+  <details class="srcbox explain bs-srcbox"><summary>計算のしかたと出典</summary><ul id="bssrc"></ul></details>
 </main>
 <script>
 "use strict";
