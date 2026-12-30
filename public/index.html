@@ -963,6 +963,14 @@
   .tm-alt { padding: 12px 16px; display: grid; gap: 4px; } .tm-alt b { font-size: 14px; } .tm-alt .num { font-weight: 800; color: var(--accent); } .tm-alt small { font-size: 12px; }
   .tm-up { padding: 12px 16px; margin-top: 12px; background: var(--sunk); border-style: dashed; } .tm-up p { margin: 4px 0; font-size: 14px; } .tm-up small { font-size: 12px; }
   .tm-why { margin: 0; font-size: 14px; }
+  /* ご意見・要望のフォーム（2026-12-30） */
+  .fb { margin-top: 32px; padding: 16px; display: grid; gap: 12px; border: 1px solid var(--line); }
+  .fb h2 { margin: 0; } .fb h2::before { display: none; } .fb p { margin: 0; font-size: 14px; }
+  .fb .fbgo { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fb .fbgo a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; font-weight: 700; text-decoration: none; }
+  .fb .fbgo a.main { border: 0; background: linear-gradient(#5B6FD0, #4458B8); color: #fff; }
+  .fb .fbgo a:active { transform: scale(.97); }
+  .fb small { color: var(--muted); font-size: 12px; }
 </style>
 <script src="gc.js" defer></script>
 </head>
@@ -1032,7 +1040,7 @@
 </script>
 <nav class="subnav" id="subnav" aria-label="このまとまりのページ" hidden></nav>
 <main id="app"><p class="dim">読み込み中…</p></main>
-<footer id="foot">非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。ランキングのデータは Whiteout Stats API から毎日取得しています。　<a href="#/tools">ツール</a>　<a href="#/sitemap">サイトマップ</a></footer>
+<footer id="foot">非公式のファンサイトです。Century Games Pte. Ltd. とは関係ありません。ランキングのデータは Whiteout Stats API から毎日取得しています。　<a href="#/tools">ツール</a>　<a href="#/sitemap">サイトマップ</a>　<a href="#/contact">お問い合わせ</a></footer>
 
 <script>
 "use strict";
@@ -2956,6 +2964,7 @@ async function viewStart() {
 const SITEMAP = [
   { title: "ホーム", icon: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>', items: [
     { name: "今週の 3476", href: "#/", text: "次の大きな予定、今日やること、今週伸びた人、王国の動き" },
+    { name: "お問い合わせ", href: "#/contact", text: "サイトへのご意見・まちがいの報告" },
   ] },
   { title: "備える", icon: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', items: [
     { name: "SvS の準備", href: "#/prep", text: "対戦相手と準備の点数、日ごとのテーマ、ためておくもの" },
@@ -3003,6 +3012,34 @@ async function viewSitemap() {
 }
 
 // ---------- ツール ----------
+// ---------- ご意見・要望のフォーム（2026-12-30）。Google フォーム1つを、種類を選んだ状態で開く ----------
+// site.json の form：url＝フォームの viewform の URL、kind＝「種類」の質問の entry.番号、page＝「どのページ」の質問の entry.番号
+// 種類の文字は、フォームの選択肢と完全に同じにすること
+const FB_KIND = { toolwant: "ツールの要望", toolsay: "ツールの感想・不具合", quiz: "テストの感想・要望", site: "サイト全体のお問い合わせ" };
+let FORM = null;
+async function formCfg() { if (FORM === null) FORM = (await load("content/site.json"))?.form || {}; return FORM; }
+function formUrl(f, kind, page) {
+  if (!f?.url) return "";
+  try { const u = new URL(f.url); u.searchParams.set("usp", "pp_url"); if (f.kind && kind) u.searchParams.set(f.kind, kind); if (f.page && page) u.searchParams.set(f.page, page); return u.href; } catch { return ""; }
+}
+const FB_NOTE = "Google フォームが開きます。ログインは要りません。名前は書かなくても送れます（返事がほしいときだけ、ゲーム内の名前を）。";
+function fbBox(f, title, text, btns) {
+  const links = btns.map(([label, kind, page], i) => { const u = formUrl(f, kind, page); return u ? `<a class="${i ? "" : "main"}" href="${esc(u)}" target="_blank" rel="noopener" onclick="window.gcEvent&&gcEvent('form-${esc(Object.keys(FB_KIND).find(k => FB_KIND[k] === kind) || "x")}')">${esc(label)} ↗</a>` : ""; }).join("");
+  return `<section class="card fb"><h2>${esc(title)}</h2><p>${text}</p>${links ? `<div class="fbgo">${links}</div><small>${FB_NOTE}</small>` : `<p class="dim">フォームは準備中です。</p>`}</section>`;
+}
+async function viewContact() {
+  const f = await formCfg(), u = formUrl(f, FB_KIND.site, "");
+  app.innerHTML = `
+    <h1>お問い合わせ</h1>
+    <p class="lead">サイトへのご意見・まちがいの報告・お問い合わせはこちらから。</p>
+    ${fbBox(f, "お問い合わせフォーム", "まちがい・見づらいところ・あったらいいページなど、ひとことでかまいません。", [["お問い合わせフォームを開く", FB_KIND.site, ""]]).replace('class="card fb"', 'class="card fb" style="margin-top:0"')}
+    <h2>ほかの窓口</h2>
+    <ul>
+      <li>ほしいツール・ツールの感想 → <a href="#/tools">ツール一覧</a>のいちばん下</li>
+      <li>テストの感想・出してほしい問題 → <a href="#/quiz">セカチャテスト</a>のいちばん下</li>
+    </ul>`;
+}
+
 async function viewTools() {
   const t = await load("content/tools.json");
   const tools = t?.tools || [], cats = t?.categories || [];
@@ -3019,7 +3056,8 @@ async function viewTools() {
     <h1>ツール</h1>
     <p class="lead">${esc(t?.note || "")}</p>
     ${groups.map(g => `<h2>${esc(g.name)}${g.text ? ` <small>${esc(g.text)}</small>` : ""}</h2><div class="toolgrid">${g.list.map(card).join("")}</div>`).join("")}
-    ${soon.length ? `<h2>準備中 <small>これから公開するもの</small></h2><ul class="soonlist">${soon.map(x => `<li>${esc(x.name)}${x.description ? `<small>${esc(x.description)}</small>` : ""}</li>`).join("")}</ul>` : ""}`;
+    ${soon.length ? `<h2>準備中 <small>これから公開するもの</small></h2><ul class="soonlist">${soon.map(x => `<li>${esc(x.name)}${x.description ? `<small>${esc(x.description)}</small>` : ""}</li>`).join("")}</ul>` : ""}
+    ${fbBox(await formCfg(), "ほしいツール・ご意見", "<b>「こんなツールがほしい」をいちばん募集しています。</b>「〇〇の計算が面倒」のような困りごとだけでもかまいません。", [["ほしいツールを送る", FB_KIND.toolwant, ""], ["感想・不具合を送る", FB_KIND.toolsay, ""]])}`;
 }
 
 // ---------- セカチャテスト（2026-12-29）。テストのページは quiz/ の下。回が増えたら QUIZZES に足す ----------
@@ -3028,7 +3066,7 @@ const QUIZZES = [
   { n: 2, title: "編成テスト", href: "quiz/2/", text: "3択10問。第7世代の編成・比率・兵種の相性など" },
   { n: 3, title: "準備フェーズ編", href: "quiz/3/", text: "3択10問。専門家ヴァレリアと準備の点" },
 ];
-function viewQuiz() {
+async function viewQuiz() {
   app.innerHTML = `
     <h1>セカチャテスト</h1>
     <p class="lead">セカチャ講座の内容を、テストで確かめられます。名前や答えは送信も保存もしません。</p>
@@ -3037,7 +3075,8 @@ function viewQuiz() {
         <h3>第${q.n}回 ${esc(q.title)}</h3>
         <p>${esc(q.text)}</p>
         <div class="go"><a href="${esc(q.href)}">テストを開く</a></div>
-      </article>`).join("")}</div>`;
+      </article>`).join("")}</div>
+    ${fbBox(await formCfg(), "感想・出してほしい問題", "「むずかしすぎた」「この話をテストにしてほしい」など、ひとことでどうぞ。", [["テストの感想・要望を送る", FB_KIND.quiz, ""]])}`;
 }
 
 // 兵種比率の帯（編成ファインダーで使う）
@@ -3174,7 +3213,8 @@ async function route() {
     else if (page === "svs") await viewSvs();
     else if (page === "map") await viewMap(query);
     else if (page === "heroes") await viewHeroes();
-    else if (page === "quiz") viewQuiz();
+    else if (page === "quiz") await viewQuiz();
+    else if (page === "contact") await viewContact();
     else if (page === "team") await viewTeam();
     else if (page === "player" && parts[1]) await viewPlayer(parts[1]);
     else if (page === "player") await viewPlayers();

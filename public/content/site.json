@@ -14,5 +14,11 @@
     "alliance": "Lov",
     "checked": "2026-12-22",
     "note": "Whiteout Stats の王国ページの表示。自動で取れたときはそちらが優先されます。"
+  },
+  "form": {
+    "url": "https://docs.google.com/forms/d/e/1FAIpQLScPtWO2_mzgdfgAO55DVl3MIia8mVDn3IKF1vBuUsHw3lVyjA/viewform",
+    "kind": "entry.1714357651",
+    "page": "",
+    "note": "Google フォームの viewform の URL と、「種類」「どのページ」の質問の entry.番号。空ならフォームのボタンは「準備中」になる。"
   }
 }
