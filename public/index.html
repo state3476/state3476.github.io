@@ -963,8 +963,6 @@
   .tm-alt { padding: 12px 16px; display: grid; gap: 4px; } .tm-alt b { font-size: 14px; } .tm-alt .num { font-weight: 800; color: var(--accent); } .tm-alt small { font-size: 12px; }
   .tm-up { padding: 12px 16px; margin-top: 12px; background: var(--sunk); border-style: dashed; } .tm-up p { margin: 4px 0; font-size: 14px; } .tm-up small { font-size: 12px; }
   .tm-why { margin: 0; font-size: 14px; }
-  .tm-join { display: flex; gap: 12px; align-items: center; } .tm-join .tm-face { width: 64px; height: 64px; }
-  .tm-join small { display: block; font-size: 12px; color: var(--muted); } .tm-join b { font-size: 16px; } .tm-join p { margin: 4px 0 0; font-size: 14px; } .tm-join p b { font-size: 14px; }
 </style>
 <script src="gc.js" defer></script>
 </head>
@@ -2982,7 +2980,7 @@ const SITEMAP = [
   ] },
   { title: "ツール", icon: '<path d="M14.5 6.5a4 4 0 0 0 5 5L13 18l-3 3-4-4 3-3 6.5-6.5a4 4 0 0 0-1-1z"/>', items: [
     { name: "ツール一覧", href: "#/tools", text: "王国の誰でも使えるツール" },
-    { name: "編成ファインダー", href: "#/team", text: "持っている英雄から、集結・駐屯・乗るときの編成を選ぶ" },
+    { name: "編成ファインダー", href: "#/team", text: "持っている英雄から、集結・駐屯の編成を選ぶ" },
     { name: "簡易 戦闘シミュレーター（参考）", href: "tools/battle/", text: "簡易版。自分と相手の英雄・比率・育成を入れて、集結と駐屯の戦いをおおまかに試算する" },
     { name: "集結の着弾時刻", href: "tools/rally/", text: "複数の集結主が同時に着弾する時刻を出す" },
     { name: "建造の時間と資源", href: "tools/building/", text: "施設を上げる時間と資源の目安（火晶10まで）" },
@@ -3080,11 +3078,6 @@ const TEAM_CANDS = [
   { m: "garrison", g: "sm", h: ["ヘクトー", "フレンダー", "ブラッドリー"], r: [50, 0, 50], j: ["ジェシー", "グエン", "フレンダー", "無名"], v: "第7世代・盾弓特化の推奨（96.48%）" },
   { m: "garrison", g: "sm", h: ["ヘクトー", "ジャスミン", "ウェイン"], r: [35, 5, 60], j: ["フレンダー", "ルム・ボーガン", "ソユン", "グエン"], v: "第7世代・盾弓特化（ウェイン型。ブラッドリー型とほぼ互角）" },
 ];
-// 乗る側（1人目の英雄の、いちばん上の遠征スキルだけが効く）
-const TEAM_JOIN = {
-  join_rally: { t: "集結に乗る", why: "攻撃の集結に乗るときは、1人目の英雄のいちばん上の遠征スキルだけが効きます。与ダメージ・攻撃力が上がる英雄を1人目に。", order: ["ジェシー", "ジャセル", "ソユン", "ジェロニモ", "フレンダー", "レネ", "無名", "パトリック", "ルム・ボーガン", "リンセツ", "レイナ"] },
-  join_garrison: { t: "駐屯に入る", why: "駐屯に入るときも、1人目の英雄のいちばん上の遠征スキルだけが効きます。HP・被ダメージを減らす英雄を1人目に。", order: ["パトリック", "セルゲイ", "ルム・ボーガン", "リンセツ", "ソユン", "ジェシー", "グエン", "フレンダー", "レネ", "無名"] },
-};
 const TEAM_G = { si: "盾槍特化", avg: "3兵種を同じくらい", sm: "盾弓特化" };
 const TEAM_KEY = "my-heroes";
 function viewTeam() {
@@ -3095,6 +3088,7 @@ function viewTeam() {
     const byJa = Object.fromEntries(all.map(h => [h.ja, h]));
     let st = { own: [], g: "avg", m: "rally" };
     try { st = { ...st, ...JSON.parse(localStorage.getItem(TEAM_KEY) || "{}") }; } catch {}
+    if (st.m !== "rally" && st.m !== "garrison") st.m = "rally";
     const own = new Set(st.own.filter(n => byJa[n]));
     const save = () => { try { localStorage.setItem(TEAM_KEY, JSON.stringify({ own: [...own], g: st.g, m: st.m })); } catch {} };
     const face = h => `<span class="tm-face ${h.troop}"><img src="img/heroes/${esc(h.id)}.webp" alt="" loading="lazy" onerror="this.remove()"></span>`;
@@ -3107,12 +3101,11 @@ function viewTeam() {
         <div class="seg" id="tmg">${Object.entries(TEAM_G).map(([k, v]) => `<button type="button" data-v="${k}" aria-selected="${st.g === k}">${v}</button>`).join("")}</div>
         <p class="dim tm-tip">盾槍特化＝盾兵と槍兵を育て、弓兵は育てていない。盾弓特化＝盾兵と弓兵を育て、槍兵は育てていない。分からなければ「3兵種を同じくらい」。</p></section>
       <h2>あなたの編成</h2>
-      <div class="seg" id="tmm">${[["rally", "集結を出す"], ["garrison", "駐屯の主役"], ["join_rally", "集結に乗る"], ["join_garrison", "駐屯に入る"]].map(([k, v]) => `<button type="button" data-v="${k}" aria-selected="${st.m === k}">${v}</button>`).join("")}</div>
+      <div class="seg" id="tmm">${[["rally", "集結を出す"], ["garrison", "駐屯の主役"]].map(([k, v]) => `<button type="button" data-v="${k}" aria-selected="${st.m === k}">${v}</button>`).join("")}</div>
       <div id="tmout"></div>
       <details class="srcbox explain"><summary>どうやって選んでいるか・出典</summary><ul>
         <li>集結・駐屯の主役：YouTube の ihana 氏「戦闘の常識が変わる 第6，7世代」の戦闘シミュレーターで強かった編成（同じ強さの相手、T11・FC8）から、手持ちの3人で組めるものを上から選びます。本人が作ったシミュレーターの結果で、ゲーム内の実測ではありません。第三者の検証もされていません。</li>
         <li>組める編成がないときは、いちばん近い編成の足りない英雄を、手持ちの同じ兵種の英雄で置きかえます。この組み合わせは検証にないので目安です。</li>
-        <li>乗る側：集結に乗るときは、1人目の英雄のいちばん上の遠征スキルだけが効く（bluestacks.com・heaven-guardian.com）。攻撃の集結はジェシー・ジャセル・ソユン、駐屯はパトリック・セルゲイがよく使われる（heaven-guardian.com）。続きの順番は ihana 氏の検証の乗せ英雄から。スキルの数値は WoS Guru（最大レベル）。</li>
       </ul></details>`;
     const pick = app.querySelector("#tmpick");
     const drawPick = () => {
@@ -3127,17 +3120,6 @@ function viewTeam() {
     const heroCard = (n, slot, sub) => { const h = byJa[n]; return `<div class="tm-h ${h?.troop || ""}${sub ? " sub" : ""}">${h ? face(h) : ""}<div><small>${slot}</small><b>${esc(n)}</b>${sub ? `<em>代わり</em>` : ""}</div></div>`; };
     const out = app.querySelector("#tmout");
     function drawOut() {
-      if (st.m.startsWith("join")) {
-        const J = TEAM_JOIN[st.m], list = J.order.filter(n => own.has(n));
-        const top = list[0] ? byJa[list[0]] : null, sk = top?.expedition?.[0];
-        out.innerHTML = `<section class="card tm-res">
-          <p class="tm-why">${esc(J.why)}</p>
-          ${top ? `<div class="tm-join">${face(top)}<div><small>1人目に置く英雄</small><b>${esc(top.ja)}</b>${sk ? `<p><b>${esc(sk[0])}</b>　${esc(sk[1])}（${esc(sk[2])}）</p>` : ""}</div></div>
-            ${list.length > 1 ? `<p class="dim">ほかの候補（上から順に）：${list.slice(1, 5).map(esc).join("・")}</p>` : ""}`
-          : `<p>手持ちに候補の英雄がいません。<b>${J.order.slice(0, 3).join("・")}</b> がよく使われます。</p>`}
-        </section>`;
-        return;
-      }
       const C = TEAM_CANDS.filter(c => c.m === st.m && c.g === st.g);
       const ok = C.filter(c => c.h.every(n => own.has(n)));
       const ratio = r => `<div class="rhd"><b>兵種比率</b><span class="num">${r[0]} : ${r[1]} : ${r[2]}</span></div>${ratioBar(r)}`;
