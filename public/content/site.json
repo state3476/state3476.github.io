@@ -16,7 +16,7 @@
     "note": "Whiteout Stats の王国ページの表示。自動で取れたときはそちらが優先されます。"
   },
   "form": {
-    "endpoint": "",
+    "endpoint": "https://feedback-3476.sabaccoalliance.workers.dev/",
     "note": "ご意見・要望の受け取り役（Cloudflare Workers）の URL。空ならフォームは「準備中」。Worker のコードは scripts/feedback-worker.js"
   }
 }
