@@ -971,6 +971,20 @@
   .fb .fbgo a.main { border: 0; background: linear-gradient(#5B6FD0, #4458B8); color: #fff; }
   .fb .fbgo a:active { transform: scale(.97); }
   .fb small { color: var(--muted); font-size: 12px; }
+  .fb .fbgo button { min-height: 44px; padding: 0 24px; border-radius: 999px; border: 0; background: linear-gradient(#5B6FD0, #4458B8); color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .fb .fbgo button:disabled { opacity: .6; cursor: default; } .fb .fbgo { align-items: center; }
+  .fbf { display: grid; gap: 12px; }
+  .fbk { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fbk label { cursor: pointer; } .fbk input { position: absolute; opacity: 0; pointer-events: none; }
+  .fbk span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; font-weight: 700; }
+  .fbk input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .fbk input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .fbl { display: grid; gap: 4px; font-size: 14px; font-weight: 700; }
+  .fbl textarea, .fbl input { font: inherit; font-size: 16px; font-weight: 400; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; width: 100%; box-sizing: border-box; }
+  .fbl small { font-weight: 400; }
+  .fbhp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .fbmsg { font-size: 14px; color: var(--muted); }
+  .fbdone { margin: 0; padding: 16px; border-radius: 12px; background: var(--mint-soft, #E6F6EF); font-weight: 700; }
 </style>
 <script src="gc.js" defer></script>
 </head>
@@ -3012,32 +3026,50 @@ async function viewSitemap() {
 }
 
 // ---------- ツール ----------
-// ---------- ご意見・要望のフォーム（2026-12-30）。Google フォーム1つを、種類を選んだ状態で開く ----------
-// site.json の form：url＝フォームの viewform の URL、kind＝「種類」の質問の entry.番号、page＝「どのページ」の質問の entry.番号
-// 種類の文字は、フォームの選択肢と完全に同じにすること
+// ---------- ご意見・要望のフォーム（2026-12-31 自前に）。送った声は Cloudflare Workers が受け取り、非公開リポジトリ state3476/feedback の Issue になる ----------
+// site.json の form.endpoint＝Worker の URL。空のあいだは「準備中」。Worker のコードは scripts/feedback-worker.js
 const FB_KIND = { toolwant: "ツールの要望", toolsay: "ツールの感想・不具合", quiz: "テストの感想・要望", site: "サイト全体のお問い合わせ" };
 let FORM = null;
 async function formCfg() { if (FORM === null) FORM = (await load("content/site.json"))?.form || {}; return FORM; }
-function formUrl(f, kind, page) {
-  if (!f?.url) return "";
-  try { const u = new URL(f.url); u.searchParams.set("usp", "pp_url"); if (f.kind && kind) u.searchParams.set(f.kind, kind); if (f.page && page) u.searchParams.set(f.page, page); return u.href; } catch { return ""; }
+function fbBox(f, title, text, kind, kinds) {
+  const ks = kinds || Object.values(FB_KIND);
+  const form = f?.endpoint ? `
+    <form class="fbf" data-t="${Date.now()}" novalidate>
+      ${ks.length > 1 ? `<div class="fbk" role="radiogroup" aria-label="種類">${ks.map(k => `<label><input type="radio" name="kind" value="${esc(k)}"${k === kind ? " checked" : ""}><span>${esc(k)}</span></label>`).join("")}</div>` : `<input type="hidden" name="kind" value="${esc(ks[0])}">`}
+      <label class="fbl">内容<textarea name="body" rows="4" maxlength="2000" required placeholder="ひとことでかまいません"></textarea></label>
+      <label class="fbl">ゲーム内の名前 <small>返事がほしいときだけ</small><input name="name" maxlength="40" autocomplete="off"></label>
+      <label class="fbhp" aria-hidden="true">この欄は空のまま<input name="hp" tabindex="-1" autocomplete="off"></label>
+      <div class="fbgo"><button type="submit" class="main">送る</button><span class="fbmsg" role="status"></span></div>
+      <small>名前は書かなくても送れます。送った内容は、サイトを作っている人だけが読みます（公開されません）。</small>
+    </form>` : `<p class="dim">フォームは準備中です。</p>`;
+  return `<section class="card fb"><h2>${esc(title)}</h2><p>${text}</p>${form}</section>`;
 }
-const FB_NOTE = "Google フォームが開きます。ログインは要りません。名前は書かなくても送れます（返事がほしいときだけ、ゲーム内の名前を）。";
-function fbBox(f, title, text, btns) {
-  const links = btns.map(([label, kind, page], i) => { const u = formUrl(f, kind, page); return u ? `<a class="${i ? "" : "main"}" href="${esc(u)}" target="_blank" rel="noopener" onclick="window.gcEvent&&gcEvent('form-${esc(Object.keys(FB_KIND).find(k => FB_KIND[k] === kind) || "x")}')">${esc(label)} ↗</a>` : ""; }).join("");
-  return `<section class="card fb"><h2>${esc(title)}</h2><p>${text}</p>${links ? `<div class="fbgo">${links}</div><small>${FB_NOTE}</small>` : `<p class="dim">フォームは準備中です。</p>`}</section>`;
-}
+// 送るボタン（ページが変わっても効くように、document に1つだけ付ける）
+document.addEventListener("submit", async ev => {
+  const fm = ev.target.closest?.("form.fbf"); if (!fm) return;
+  ev.preventDefault();
+  const f = await formCfg(), msg = fm.querySelector(".fbmsg"), btn = fm.querySelector("button");
+  const v = n => (fm.elements[n]?.value || "").trim();
+  const kind = fm.querySelector('input[name="kind"]:checked')?.value || v("kind");
+  if (v("body").length < 2) { msg.textContent = "内容を書いてください"; fm.elements.body.focus(); return; }
+  btn.disabled = true; msg.textContent = "送っています…";
+  try {
+    const r = await fetch(f.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, body: v("body"), name: v("name"), hp: v("hp"), page: location.hash || "#/", ms: Date.now() - Number(fm.dataset.t) }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+    fm.innerHTML = `<p class="fbdone">送りました。ありがとう！いただいた声は、ツールやページづくりに使います。</p>`;
+    window.gcEvent && gcEvent("form-" + (Object.keys(FB_KIND).find(k => FB_KIND[k] === kind) || "x"));
+  } catch (e) {
+    btn.disabled = false;
+    msg.textContent = String(e.message) === "rate" ? "続けて送られています。1分ほどあけてください。" : "送れませんでした。少し時間をおいて、もう一度押してください。";
+  }
+});
 async function viewContact() {
-  const f = await formCfg(), u = formUrl(f, FB_KIND.site, "");
+  const f = await formCfg();
   app.innerHTML = `
     <h1>お問い合わせ</h1>
     <p class="lead">サイトへのご意見・まちがいの報告・お問い合わせはこちらから。</p>
-    ${fbBox(f, "お問い合わせフォーム", "まちがい・見づらいところ・あったらいいページなど、ひとことでかまいません。", [["お問い合わせフォームを開く", FB_KIND.site, ""]]).replace('class="card fb"', 'class="card fb" style="margin-top:0"')}
-    <h2>ほかの窓口</h2>
-    <ul>
-      <li>ほしいツール・ツールの感想 → <a href="#/tools">ツール一覧</a>のいちばん下</li>
-      <li>テストの感想・出してほしい問題 → <a href="#/quiz">セカチャテスト</a>のいちばん下</li>
-    </ul>`;
+    ${fbBox(f, "お問い合わせフォーム", "まちがい・見づらいところ・あったらいいページなど。ツールやテストのことも、ここから送れます。", FB_KIND.site).replace('class="card fb"', 'class="card fb" style="margin-top:0"')}`;
 }
 
 async function viewTools() {
@@ -3057,7 +3089,7 @@ async function viewTools() {
     <p class="lead">${esc(t?.note || "")}</p>
     ${groups.map(g => `<h2>${esc(g.name)}${g.text ? ` <small>${esc(g.text)}</small>` : ""}</h2><div class="toolgrid">${g.list.map(card).join("")}</div>`).join("")}
     ${soon.length ? `<h2>準備中 <small>これから公開するもの</small></h2><ul class="soonlist">${soon.map(x => `<li>${esc(x.name)}${x.description ? `<small>${esc(x.description)}</small>` : ""}</li>`).join("")}</ul>` : ""}
-    ${fbBox(await formCfg(), "ほしいツール・ご意見", "<b>「こんなツールがほしい」をいちばん募集しています。</b>「〇〇の計算が面倒」のような困りごとだけでもかまいません。", [["ほしいツールを送る", FB_KIND.toolwant, ""], ["感想・不具合を送る", FB_KIND.toolsay, ""]])}`;
+    ${fbBox(await formCfg(), "ほしいツール・ご意見", "<b>「こんなツールがほしい」をいちばん募集しています。</b>「〇〇の計算が面倒」のような困りごとだけでもかまいません。", FB_KIND.toolwant, [FB_KIND.toolwant, FB_KIND.toolsay])}`;
 }
 
 // ---------- セカチャテスト（2026-12-29）。テストのページは quiz/ の下。回が増えたら QUIZZES に足す ----------
@@ -3076,7 +3108,7 @@ async function viewQuiz() {
         <p>${esc(q.text)}</p>
         <div class="go"><a href="${esc(q.href)}">テストを開く</a></div>
       </article>`).join("")}</div>
-    ${fbBox(await formCfg(), "感想・出してほしい問題", "「むずかしすぎた」「この話をテストにしてほしい」など、ひとことでどうぞ。", [["テストの感想・要望を送る", FB_KIND.quiz, ""]])}`;
+    ${fbBox(await formCfg(), "感想・出してほしい問題", "「むずかしすぎた」「この話をテストにしてほしい」など、ひとことでどうぞ。", FB_KIND.quiz, [FB_KIND.quiz])}`;
 }
 
 // 兵種比率の帯（編成ファインダーで使う）
