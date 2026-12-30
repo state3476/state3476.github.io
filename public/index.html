@@ -982,6 +982,8 @@
   .fbl { display: grid; gap: 4px; font-size: 14px; font-weight: 700; }
   .fbl textarea, .fbl input { font: inherit; font-size: 16px; font-weight: 400; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; width: 100%; box-sizing: border-box; }
   .fbl small { font-weight: 400; }
+  .fbwho { margin: 0; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; display: grid; grid-template-columns: 7em 1fr; gap: 8px; }
+  .fbwho legend { padding: 0 4px; font-size: 14px; font-weight: 700; } .fbwho legend small { font-weight: 400; color: var(--muted); font-size: 12px; }
   .fbhp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .fbmsg { font-size: 14px; color: var(--muted); }
   .fbdone { margin: 0; padding: 16px; border-radius: 12px; background: var(--mint-soft, #E6F6EF); font-weight: 700; }
@@ -3037,10 +3039,13 @@ function fbBox(f, title, text, kind, kinds) {
     <form class="fbf" data-t="${Date.now()}" novalidate>
       ${ks.length > 1 ? `<div class="fbk" role="radiogroup" aria-label="種類">${ks.map(k => `<label><input type="radio" name="kind" value="${esc(k)}"${k === kind ? " checked" : ""}><span>${esc(k)}</span></label>`).join("")}</div>` : `<input type="hidden" name="kind" value="${esc(ks[0])}">`}
       <label class="fbl">内容<textarea name="body" rows="4" maxlength="2000" required placeholder="ひとことでかまいません"></textarea></label>
-      <label class="fbl">ゲーム内の名前 <small>返事がほしいときだけ</small><input name="name" maxlength="40" autocomplete="off"></label>
+      <fieldset class="fbwho"><legend>個チャで返事がほしいときだけ</legend>
+        <label class="fbl">同盟<input name="ally" maxlength="8" autocomplete="off" placeholder="YMD"></label>
+        <label class="fbl">ゲーム内の名前<input name="name" maxlength="24" autocomplete="off"></label>
+      </fieldset>
       <label class="fbhp" aria-hidden="true">この欄は空のまま<input name="hp" tabindex="-1" autocomplete="off"></label>
       <div class="fbgo"><button type="submit" class="main">送る</button><span class="fbmsg" role="status"></span></div>
-      <small>名前は書かなくても送れます。送った内容は、サイトを作っている人だけが読みます（公開されません）。</small>
+      <small>送った内容は、サイトを作っている人だけが読みます（公開されません）。</small>
     </form>` : `<p class="dim">フォームは準備中です。</p>`;
   return `<section class="card fb"><h2>${esc(title)}</h2><p>${text}</p>${form}</section>`;
 }
@@ -3054,7 +3059,7 @@ document.addEventListener("submit", async ev => {
   if (v("body").length < 2) { msg.textContent = "内容を書いてください"; fm.elements.body.focus(); return; }
   btn.disabled = true; msg.textContent = "送っています…";
   try {
-    const r = await fetch(f.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, body: v("body"), name: v("name"), hp: v("hp"), page: location.hash || "#/", ms: Date.now() - Number(fm.dataset.t) }) });
+    const r = await fetch(f.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, body: v("body"), name: [v("ally") && `[${v("ally").replace(/^\[|\]$/g, "")}]`, v("name")].filter(Boolean).join(" "), hp: v("hp"), page: location.hash || "#/", ms: Date.now() - Number(fm.dataset.t) }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw new Error(j.error || r.status);
     fm.innerHTML = `<p class="fbdone">送りました。ありがとう！いただいた声は、ツールやページづくりに使います。</p>`;
