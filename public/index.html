@@ -419,9 +419,10 @@
   @media (max-width: 560px) { .subnav { padding: 12px 16px 0; } }
   body[data-page="svs"] { --band-img: url("/img/band/events.webp"); }
   body[data-page="prep"] { --band-img: url("/img/band/events.webp"); }
-  body[data-page="record"] { --band-img: url("/img/band/ranking.webp"); }
+  body[data-page="record"] { --band-img: url("/img/band/events.webp"); }
+  body[data-page="growth"] { --band-img: url("/img/band/ranking.webp"); }
   body[data-page="start"] { --band-img: url("/img/band/migration.webp"); }
-  body[data-page="svs"] main > h1:first-child::after, body[data-page="prep"] main > h1:first-child::after, body[data-page="record"] main > h1:first-child::after, body[data-page="start"] main > h1:first-child::after { border-radius: 50%; box-shadow: 0 0 0 4px #FFFFFF, 0 8px 18px rgba(14,58,134,.35); filter: none; }
+  body[data-page="svs"] main > h1:first-child::after, body[data-page="prep"] main > h1:first-child::after, body[data-page="record"] main > h1:first-child::after, body[data-page="growth"] main > h1:first-child::after, body[data-page="start"] main > h1:first-child::after { border-radius: 50%; box-shadow: 0 0 0 4px #FFFFFF, 0 8px 18px rgba(14,58,134,.35); filter: none; }
   a.gob { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 14px; background: var(--grad-btn); color: #FFFFFF; font-weight: 700; font-size: 14px; box-shadow: var(--halo); text-decoration: none; }
   a.gob:hover { filter: brightness(1.06); text-decoration: none; }
   a.more-l { display: inline-block; margin-top: 4px; font-size: 13px; font-weight: 700; }
@@ -2212,12 +2213,12 @@ async function viewHeroes() {
 // グロナビは ホーム／備える／戦う／王国／はじめての人へ の5つ。各まとまりの中のページは上のタブで切り替える。
 const GROUPS = {
   prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["英雄", "#/heroes"], ["セカチャテスト", "#/quiz"]] },
-  war:     { root: "wars/",   items: [["まとめ", "wars/"], ["SvS 対戦", "#/svs"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"]] },
-  kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["地図", "#/map"], ["ランキング", "#/ranking"], ["個人", "#/player"], ["戦績", "#/record"], ["ルール", "#/rules"]] },
+  war:     { root: "wars/",   items: [["まとめ", "wars/"], ["SvS 対戦", "#/svs"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"], ["戦績", "#/record"]] },
+  kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["地図", "#/map"], ["ランキング", "#/ranking"], ["伸びた人", "#/growth"], ["個人", "#/player"], ["ルール", "#/rules"]] },
   tools:   { root: "#/tools", items: [["一覧", "#/tools"], ["編成", "#/team"], ["簡易シミュレーター", "tools/battle/"], ["着弾時刻", "tools/rally/"], ["建造の時間と資源", "tools/building/"], ["ペット洗練", "tools/pet/"]] },
   start:   { root: "#/start", items: [["はじめての人へ", "#/start"], ["移民", "#/migration"]] },
 };
-const PAGE_GROUP = { prep: "prep", tools: "tools", team: "tools", quiz: "prep", heroes: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "kingdom", player: "kingdom", map: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
+const PAGE_GROUP = { prep: "prep", tools: "tools", team: "tools", quiz: "prep", heroes: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "war", growth: "kingdom", player: "kingdom", map: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
 function setNav(page) {
   const g = PAGE_GROUP[page] || "";
   document.querySelectorAll("#tabs a").forEach(a => {
@@ -2555,7 +2556,7 @@ async function viewHome() {
     </div>`) + `
     <h2>今週伸びた人 <small>地底探検の点数${g ? `・${md(g.from).text}〜${md(g.to).text}` : ""}</small></h2>
     ${ups.length ? `<ol class="gtop">${ups.map((r, i) => `<li><span class="gn">${i + 1}</span><span class="gw"><b>${pName(r.uid, r.name)}</b> ${tagHtml(r.tag)}</span><span class="gd num">+${int(r.d)}</span></li>`).join("")}</ol>
-      <p><a class="more-l" href="#/record">伸びた人・戦績をもっと見る →</a></p>` : `<div class="note">記録が2日分以上たまると出ます。</div>`}
+      <p><a class="more-l" href="#/growth">伸びた人をもっと見る →</a></p>` : `<div class="note">記録が2日分以上たまると出ます。</div>`}
     <h2>王国の動き</h2>
     <dl class="stats">
       <div><dt>人数</dt><dd class="num">${int(last?.players ?? s.player_count)}</dd>${last && wk ? `<span class="dim">1週間で ${delta(last.players, wk.players, int)}</span>` : ""}</div>
@@ -2904,15 +2905,14 @@ const svsSwitch = cur => `<nav class="svswitch" aria-label="SvS のページ">${
 // ---------- 王国：戦績・伸びた人 ----------
 const RESULT = { win: ["勝ち", "ok"], lose: ["負け", "ng"], draw: ["引き分け", ""], other: ["結果", ""] };
 async function viewRecord() {
-  const [hist, rec, ev, svs] = await Promise.all([load("data/history.json"), load("content/record.json"), load("content/events.json"), load("data/svs.json")]);
+  const [rec, ev, svs] = await Promise.all([load("content/record.json"), load("content/events.json"), load("data/svs.json")]);
   const past = (svs?.history || []).filter(r => r.opponent);
   const kinds = ev?.kinds || {};
-  const gl = growth(hist, "labyrinth"), gp = growth(hist, "power"), ga = allianceGrowth(hist);
-  const res = (rec?.results || []).filter(r => r.date).sort((a, b) => b.date.localeCompare(a.date));
+    const res = (rec?.results || []).filter(r => r.date).sort((a, b) => b.date.localeCompare(a.date));
   app.innerHTML = `
-    <h1>戦績・伸びた人</h1>
-    <p class="lead">王国の勝ち負けと、この1週間で伸びた人です。伸びた人は、上がった人だけを出しています。</p>
-    <h2>戦績</h2>
+    <h1>戦績</h1>
+    <p class="lead">3476 が戦った王城戦・SvS・霜竜の覇者の結果です。</p>
+    <h2>結果</h2>
     ${(() => { const sv = res.filter(r => r.kind === "svs"); if (!sv.length) return ""; const w = sv.filter(r => r.result === "win").length, d = sv.filter(r => r.result === "other").length;
       return `<dl class="stats"><div><dt>SvS の回数</dt><dd class="num">${sv.length}</dd></div><div><dt>王城 勝ち</dt><dd class="num">${w}</dd></div><div><dt>王城を守った</dt><dd class="num">${d}</dd></div><div><dt>準備 勝ち</dt><dd class="num">${sv.filter(r => /準備 勝ち/.test(r.note || "")).length}</dd></div></dl>`; })()}
     ${res.length ? `<ul class="rec">${res.map((r, i) => { const k = RESULT[r.result] || RESULT.other; return `${i === 5 ? `</ul><details class="past"><summary>前の記録（${res.length - 5}件）</summary><ul class="rec">` : ""}<li class="card"><span class="when num">${md(r.date).text}${r.date.slice(0, 4) !== todayJst().slice(0, 4) ? `<small>${r.date.slice(0, 4)}年</small>` : ""}</span>
@@ -2923,11 +2923,19 @@ async function viewRecord() {
     ${past.length ? `<h2>SvS のこれまで <small>Whiteout Stats の記録</small></h2>
     <ul class="rec svsrec">${past.map(r => `<li class="card"><span class="when num">${md(svsDate(r)).text}</span>
       <div><b>対 #${esc(r.opponent)}</b>${r.prep_score != null ? `<p>準備 ${jp(r.prep_score)} 対 ${jp(r.opponent_prep_score)}</p>` : ""}</div>
-      <span class="rs">${svsRes(r) || `<span class="res">結果待ち</span>`}</span></li>`).join("")}</ul>` : ""}
-    <h2>伸びた人 <small>${gl ? `${md(gl.from).text} → ${md(gl.to).text} の記録の差・上位${gl.size}人の中で` : ""}</small></h2>
+      <span class="rs">${svsRes(r) || `<span class="res">結果待ち</span>`}</span></li>`).join("")}</ul>` : ""}`;
+}
+
+async function viewGrowth() {
+  const hist = await load("data/history.json");
+  const gl = growth(hist, "labyrinth"), gp = growth(hist, "power"), ga = allianceGrowth(hist);
+  app.innerHTML = `
+    <h1>伸びた人</h1>
+    <p class="lead">この1週間で伸びた人と同盟です。上がった人だけを出しています。</p>
+    <h2>プレイヤー <small>${gl ? `${md(gl.from).text} → ${md(gl.to).text} の記録の差・上位${gl.size}人の中で` : ""}</small></h2>
     <div class="seg" id="gseg"><button type="button" data-k="labyrinth" aria-selected="true">地底探検</button><button type="button" data-k="power" aria-selected="false">戦力</button></div>
     <div id="gbox"></div>
-    <h2>伸びた同盟 <small>同盟の戦力の差${ga?.from ? `・${md(ga.from).text}から` : ""}</small></h2>
+    <h2>同盟 <small>同盟の戦力の差${ga?.from ? `・${md(ga.from).text}から` : ""}</small></h2>
     ${ga?.rows.length ? `<ol class="gtop">${ga.rows.slice(0, 5).map((a, i) => `<li><span class="gn">${i + 1}</span><span class="gw">${allianceLink(a.tag, a.name)}${a.dn ? ` <span class="dim">人数 ${a.dn > 0 ? "+" : "−"}${Math.abs(a.dn)}</span>` : ""}</span><span class="gd num">+${jp(a.d)}</span></li>`).join("")}</ol>` : `<div class="note">記録が2日分以上たまると出ます。</div>`}
     <p class="dim">記録は1日1回。地底探検と戦力は、王国の上位100人の記録です（Whiteout Stats）。100人の外から入った人は「新しく100位に入った人」に出ます。戦力は兵の数で上下するので、地底探検のほうが育ち具合の目安になります。</p>`;
   const show = key => {
@@ -3006,6 +3014,7 @@ const SITEMAP = [
     { name: "SvS 対戦", href: "#/svs", text: "相手の王国との比較、準備の点（日ごと）、相手のこれまでの SvS" },
     { name: "日程", href: "#/events", text: "王城戦・SvS・霜竜などの予定" },
     { name: "霜竜の覇者", href: "dragon/", text: "流れ・参戦資格・同盟を移るとき・負傷兵・戦場のルール" },
+    { name: "戦績", href: "#/record", text: "王城戦・SvS・霜竜の覇者の勝ち負けと、これまでの SvS" },
   ] },
   { title: "王国", icon: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>', items: [
     { name: "勢力図", href: "#/power", text: "王国の概要、各同盟のトップ、工程ステーション、同盟ランキング" },
@@ -3013,7 +3022,7 @@ const SITEMAP = [
     { name: "ランキング", href: "#/ranking", text: "地底探検・戦力などの個人ランキング" },
     { name: "地図", href: "#/map", text: "工程ステーションと上位600人の都市。拡大縮小・位置の共有" },
     { name: "個人", href: "#/player", text: "戦力の上位600人の英雄・兵士・領主装備・戦力の内訳・伸び" },
-    { name: "戦績・伸びた人", href: "#/record", text: "王国の勝ち負け、この1週間で伸びた人と同盟" },
+    { name: "伸びた人", href: "#/growth", text: "この1週間で地底探検・戦力が伸びた人と、伸びた同盟" },
     { name: "ルール", href: "#/rules", text: "王国のルール。チャット用にコピーできる" },
   ] },
   { title: "ツール", icon: '<path d="M14.5 6.5a4 4 0 0 0 5 5L13 18l-3 3-4-4 3-3 6.5-6.5a4 4 0 0 0-1-1z"/>', items: [
@@ -3044,6 +3053,13 @@ async function viewSitemap() {
 // ---------- ご意見・要望のフォーム（2026-12-31 自前に）。送った声は Cloudflare Workers が受け取り、非公開リポジトリ state3476/feedback の Issue になる ----------
 // site.json の form.endpoint＝Worker の URL。空のあいだは「準備中」。Worker のコードは scripts/feedback-worker.js
 const FB_KIND = { toolwant: "ツールの要望", toolsay: "ツールの感想・不具合", quiz: "テストの感想・要望", site: "サイト全体のお問い合わせ" };
+// 内容の欄の例（種類ごと。種類を切りかえると例も変わる）
+const FB_EX = {
+  "ツールの要望": "例：熊罠の集結で、参加する人ごとの兵種比率をまとめて出せるツールがほしい。いまは毎回スプレッドシートで計算していて大変…",
+  "ツールの感想・不具合": "例：建造の時間と資源で、FC9 から FC10 を選ぶと合計の時間が出ない（iPhone の Safari）",
+  "テストの感想・要望": "例：第3回の問4の解説がわかりにくかった。次は熊罠のテストがあるとうれしい",
+  "サイト全体のお問い合わせ": "例：日程のページの時刻が、日本時間かどうか分かりにくい",
+};
 let FORM = null;
 async function formCfg() { if (FORM === null) FORM = (await load("content/site.json"))?.form || {}; return FORM; }
 function fbBox(f, title, text, kind, kinds) {
@@ -3051,9 +3067,9 @@ function fbBox(f, title, text, kind, kinds) {
   const form = f?.endpoint ? `
     <form class="fbf" data-t="${Date.now()}" novalidate>
       ${ks.length > 1 ? `<div class="fbk" role="radiogroup" aria-label="種類">${ks.map(k => `<label><input type="radio" name="kind" value="${esc(k)}"${k === kind ? " checked" : ""}><span>${esc(k)}</span></label>`).join("")}</div>` : `<input type="hidden" name="kind" value="${esc(ks[0])}">`}
-      <label class="fbl">内容<textarea name="body" rows="4" maxlength="2000" required placeholder="ひとことでかまいません"></textarea></label>
+      <label class="fbl">内容<textarea name="body" rows="5" maxlength="2000" required placeholder="${esc(FB_EX[kind] || "")}"></textarea></label>
       <fieldset class="fbwho"><legend>個チャで返事がほしいときだけ</legend>
-        <label class="fbl">同盟<input name="ally" maxlength="8" autocomplete="off" placeholder="YMD"></label>
+        <label class="fbl">同盟<input name="ally" maxlength="8" autocomplete="off" placeholder="XYZ"></label>
         <label class="fbl">ゲーム内の名前<input name="name" maxlength="24" autocomplete="off"></label>
       </fieldset>
       <label class="fbhp" aria-hidden="true">この欄は空のまま<input name="hp" tabindex="-1" autocomplete="off"></label>
@@ -3062,6 +3078,10 @@ function fbBox(f, title, text, kind, kinds) {
     </form>` : `<p class="dim">フォームは準備中です。</p>`;
   return `<section class="card fb"><h2>${esc(title)}</h2><p>${text}</p>${form}</section>`;
 }
+document.addEventListener("change", ev => {
+  const r = ev.target; if (r.name !== "kind" || !r.closest?.("form.fbf")) return;
+  const t = r.closest("form.fbf").elements.body; if (t) t.placeholder = FB_EX[r.value] || "";
+});
 // 送るボタン（ページが変わっても効くように、document に1つだけ付ける）
 document.addEventListener("submit", async ev => {
   const fm = ev.target.closest?.("form.fbf"); if (!fm) return;
@@ -3115,6 +3135,7 @@ const QUIZZES = [
   { n: 1, title: "確認テスト", href: "quiz/", text: "全5問・100点満点。採点と解説つき" },
   { n: 2, title: "編成テスト", href: "quiz/2/", text: "3択10問。第7世代の編成・比率・兵種の相性など" },
   { n: 3, title: "準備フェーズ編", href: "quiz/3/", text: "3択10問。専門家ヴァレリアと準備の点" },
+  { n: 4, title: "戦闘日編", href: "quiz/4/", text: "3択10問。SvS戦闘日の流れと王城戦のしくみ" },
 ];
 async function viewQuiz() {
   app.innerHTML = `
@@ -3126,7 +3147,7 @@ async function viewQuiz() {
         <p>${esc(q.text)}</p>
         <div class="go"><a href="${esc(q.href)}">テストを開く</a></div>
       </article>`).join("")}</div>
-    ${fbBox(await formCfg(), "感想・出してほしい問題", "「むずかしすぎた」「この話をテストにしてほしい」など、ひとことでどうぞ。", FB_KIND.quiz, [FB_KIND.quiz])}`;
+    ${fbBox(await formCfg(), "感想・出してほしい問題", "「むずかしすぎた」「この話をテストにしてほしい」など、気軽にどうぞ。", FB_KIND.quiz, [FB_KIND.quiz])}`;
 }
 
 // 兵種比率の帯（編成ファインダーで使う）
@@ -3269,6 +3290,7 @@ async function route() {
     else if (page === "player" && parts[1]) await viewPlayer(parts[1]);
     else if (page === "player") await viewPlayers();
     else if (page === "record") await viewRecord();
+    else if (page === "growth") await viewGrowth();
     else if (page === "start") await viewStart();
     else await viewHome();
   } catch (e) {
@@ -3403,7 +3425,7 @@ async function route() {
     home: ["home", "今週もがんばろう！"],
     prep: ["prep", "ためて、一気に使おう！"], tools: ["prep", "便利な道具、そろってるよ"], officials: ["prep", "バフの時間をそろえよう"],
     wars: ["war", "みんなで勝ちにいこう！"], svs: ["war", "相手を知って、勝ちにいこう！"], events: ["war", "次の戦い、もうすぐだよ"], dragon: ["war", "竜の時間、集合〜！"], rally: ["war", "着弾をそろえて、一気に！"],
-    power: ["kingdom", "3476 のいまを見てみよう"], alliance: ["kingdom", "同盟のみんなの顔ぶれだよ"], ranking: ["kingdom", "みんながんばってる！"], record: ["kingdom", "今週伸びたのはだれかな？"], player: ["kingdom", "強さのひみつを見てみよう"], map: ["kingdom", "王国の地図だよ"], rules: ["kingdom", "ルールを守って、なかよくね"],
+    power: ["kingdom", "3476 のいまを見てみよう"], alliance: ["kingdom", "同盟のみんなの顔ぶれだよ"], ranking: ["kingdom", "みんながんばってる！"], record: ["war", "これまでの戦いの記録だよ"], growth: ["kingdom", "今週伸びたのはだれかな？"], player: ["kingdom", "強さのひみつを見てみよう"], map: ["kingdom", "王国の地図だよ"], rules: ["kingdom", "ルールを守って、なかよくね"],
     start: ["start", "ようこそ 3476 へ！"], migration: ["start", "新しい仲間、大かんげい！"],
     // 同盟サイト
     members: ["kingdom", "同盟のなかまたちだよ"], formations: ["war", "この編成でいこう！"], guides: ["prep", "迷ったらここを見てね"], area: ["war", "持ち場をおぼえておこう"],
