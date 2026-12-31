@@ -418,6 +418,59 @@ async function updatePlayers(members) {
   log.push(`個人の詳細: ${rows.length}人`);
 }
 
+// ---------- 本部・旗の地図（2026-12-31 追加・Frosty だけ） ----------
+// /states/{kid}/map の cities・buildings から、同盟ごとの本部・旗・都市の数と総力をまとめて public/data/territory.json に置く。
+// 使っていない本部や旗を探すため。毎日の記録（snapshots の territory）にも、同盟ごとの1行を残して動きを見る。
+let territoryRows = null;
+async function updateTerritory() {
+  // ゲーム内の地図を新しく読み直してもらう（1日50回・10分に1回まで）。だめでも前の地図を使う
+  try {
+    const q = await fetch(`${API_BASE}/states/${KID}/map/refresh?wait=30`, { method: "POST", headers: { Authorization: `Bearer ${API_KEY}`, Accept: "application/json" }, signal: AbortSignal.timeout(60000) });
+    budget--; console.log(`地図の読み直し: HTTP ${q.status}`);
+  } catch (e) { console.warn(`地図の読み直しに失敗: ${e.message}`); }
+  const m = await api(`/states/${KID}/map?include=cities,buildings`);
+  if (!m) { log.push("本部と旗: 地図なし"); return; }
+  const A = new Map();
+  const of = (aid) => { const k = String(aid); if (!A.has(k)) A.set(k, { aid, tag: "", name: "", cities: 0, power: 0, hq: [], banners: [], off: [] }); return A.get(k); };
+  const al = Array.isArray(m.alliances) ? m.alliances.map((x) => [x.aid ?? x.id, x]) : Object.entries(m.alliances || {});
+  for (const [aid, x] of al) { if (aid == null) continue; const o = of(aid); o.tag = x.abbr ?? x.tag ?? x.alliance_abbr ?? o.tag; o.name = x.name ?? o.name; }
+  for (const c of m.cities || []) { if (!c.aid) continue; const o = of(c.aid); o.cities++; o.power += Number(c.power) || 0; if (!o.tag) o.tag = c.alliance_abbr ?? ""; }
+  let nH = 0, nB = 0;
+  for (const b of m.buildings || []) {
+    if (!b.aid) continue;
+    if (b.type === "headquarters") { of(b.aid).hq.push([b.x, b.y, b.territory ?? null, b.size ?? null]); nH++; }
+    else if (b.type === "banner") { of(b.aid)[b.territory === "active" ? "banners" : "off"].push([b.x, b.y]); nB++; }
+  }
+  // 中の人が動いているか: 1人ずつ「最後に動いた日」を history/activity.json に残す（戦力・溶鉱炉・同盟のどれかが変わった日）。
+  // 同盟の合計だけだと、だれも動いていないのか分からないため。people[uid] = [戦力, 溶鉱炉, 同盟ID, 最後に動いた日（まだ動いていなければ null）, 記録を始めた日]
+  const AF = path.join(ROOT, "history", "activity.json");
+  let act = null; try { act = JSON.parse(await fs.readFile(AF, "utf8")); } catch {}
+  act ??= { baseline: today, people: {} };
+  const seen = new Set();
+  for (const c of m.cities || []) {
+    if (c.uid == null) continue;
+    const uid = String(c.uid), old = act.people[uid], p = Number(c.power) || 0, f = c.furnace_level ?? null, aid = c.aid ?? null;
+    seen.add(uid);
+    const moved = old && (old[0] !== p || old[1] !== f || old[2] !== aid);
+    act.people[uid] = [p, f, aid, moved ? today : old?.[3] ?? null, old?.[4] ?? today];
+    if (!c.aid) continue;
+    const o = of(c.aid), d = act.people[uid];
+    if (d[3]) { o.moved = (o.moved || 0) + 1; if (!o.last || d[3] > o.last) o.last = d[3]; }
+    if (!o.since || d[4] > o.since) o.since = d[4];
+  }
+  // 地図がほぼ空のときは記録を書かない（取得の失敗で全員が消えるのを防ぐ）
+  if (seen.size >= 100 || Object.keys(act.people).length < 100) {
+    for (const uid of Object.keys(act.people)) if (!seen.has(uid)) delete act.people[uid];
+    act.updated = today; await writeJSON(AF, act);
+  }
+  const list = [...A.values()].filter((o) => o.cities || o.hq.length || o.banners.length || o.off.length).sort((a, b) => b.power - a.power);
+  const fixed = (m.buildings || []).filter((b) => b.type === "facility").map((b) => ({ id: b.id ?? null, name: b.name ?? "", x: b.x, y: b.y, size: b.size ?? null, aid: b.aid ?? null }));
+  await writeJSON(path.join(DATA, "territory.json"), { updated_at: now, map_at: m.updated_at ?? null, activity_from: act.baseline, alliances: list, facilities: fixed });
+  // 記録の1行: [タグ, 同盟ID, 人数, 総力, 本部の数, 旗（有効）, 旗（無効・建造中）, 記録を始めてから動いた人数, 最後にだれかが動いた日]
+  territoryRows = list.map((o) => [o.tag, o.aid, o.cities, o.power, o.hq.length, o.banners.length, o.off.length, o.moved || 0, o.last ?? null]);
+  log.push(`本部と旗: ${list.length} 同盟・本部 ${nH}・旗 ${nB}`);
+}
+
 // ---------- 本体 ----------
 const SVS_ONLY = await svsOnly();
 const log = [];
@@ -429,6 +482,10 @@ try {
 
   // 0) SvS（失敗しても続ける）
   await updateSvs(usage?.frosty === true);
+  if (usage?.frosty === true) {
+    try { await updateTerritory(); }
+    catch (e) { if (e instanceof BudgetExhausted) throw e; console.error(e); log.push(`本部と旗: 取得に失敗（${e.message}）`); }
+  }
   if (SVS_ONLY) { console.log(["SvS の点だけを取りました（SvS の期間中で、全部の取得から5時間以内）", ...log].join("\n")); process.exit(0); }
   if (usage?.frosty === true) {
     try { await updateCalendar(); }
@@ -540,6 +597,7 @@ try {
     alliances: rowsOf(boards, "alliance_power").slice(0, 30).map((r) => [r.abbr, r.name ?? "", r.score ?? null, r.member_count ?? null, r.leader_name ?? ""]),
     labyrinth: slim(rowsOf(boards, "labyrinth"), 100),
     power: slim(rowsOf(boards, "personal_power"), 100),
+    ...(territoryRows ? { territory: territoryRows } : {}),
   };
   await writeJSON(path.join(SNAP, `${today}.json`), snapshot);
   log.push(`記録: ${today}`);

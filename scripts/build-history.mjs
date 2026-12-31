@@ -13,7 +13,7 @@ const files = (await fs.readdir(SNAP).catch(() => [])).filter((f) => /^\d{4}-\d{
 const keep = files.slice(-(config.history_days_on_site ?? 60));
 const snapshots = [];
 for (const f of keep) {
-  try { snapshots.push(JSON.parse(await fs.readFile(path.join(SNAP, f), "utf8"))); }
+  try { const { territory, ...s } = JSON.parse(await fs.readFile(path.join(SNAP, f), "utf8")); snapshots.push(s); } // territory（全同盟の本部・旗）は大きいので載せない
   catch (e) { console.warn(`読めない記録を飛ばしました: ${f}`); }
 }
 await fs.mkdir(path.dirname(OUT), { recursive: true });
