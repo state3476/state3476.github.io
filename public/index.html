@@ -883,13 +883,23 @@
   .svsweek .sw1 .swleft { grid-column: 2; display: flex; align-items: center; gap: 8px; text-align: left; }
   .svsweek .sw1 .swleft small { display: inline; } .svsweek .sw1 .swleft b { margin-top: 0; }
   .svsweek .swgo.main { grid-column: 1 / -1; order: -1; min-height: 48px; border: 0; border-radius: 16px; background: linear-gradient(#5B6FD0, #4458B8); color: #fff; font-size: 15px; font-weight: 800; box-shadow: 0 0 0 4px rgba(91,111,208,.18); }
+  /* 点数の数字は沈んだ地の枠に（2026-12-31 Stitch の案「スコアファースト」から） */
+  .svsweek .sw2 .swvs { background: var(--surface-sunk, #ECEEF8); border-radius: 12px; padding: 12px 16px; margin: 8px 0; }
   @media (min-width: 1024px) {
-    .svsweek { grid-template-columns: 1.2fr 1fr; align-items: stretch; column-gap: 12px; }
-    .svsweek > .swhead, .svsweek > .swstrip { grid-column: 1 / -1; }
-    .svsweek > .sw1 { grid-column: 1; } .svsweek > .sw2 { grid-column: 2; }
-    .svsweek > .swact { align-self: start; }
+    /* PC：上は「見出し＋週の進み」を1本の白い帯に、主役と点数は左右半分ずつ、ボタンは横1列（Stitch の案） */
+    .svsweek { grid-template-columns: 1fr 1fr; align-items: stretch; gap: 24px; }
+    .svsweek > .swhead { grid-column: 1; grid-row: 1; background: var(--surface); border: 1px solid var(--line); border-right: 0; border-radius: 18px 0 0 18px; padding: 16px; }
+    .svsweek > .swstrip { grid-column: 2; grid-row: 1; margin-left: -24px; background: var(--surface); border: 1px solid var(--line); border-left: 0; border-radius: 0 18px 18px 0; padding: 16px; justify-content: flex-end; align-items: center; gap: 8px; }
+    .svsweek > .swstrip li { flex: none; flex-direction: row; gap: 4px; padding: 4px 8px; border-radius: 999px; }
+    .svsweek > .swstrip span { width: 20px; height: 20px; } .svsweek > .swstrip svg { width: 12px; height: 12px; }
+    .svsweek > .swstrip small { font-size: 13px; }
+    .svsweek > .swstrip .now { background: var(--accent-soft); } .svsweek > .swstrip .now.war { background: var(--peach-soft, #FDEDE6); }
+    .svsweek > .sw1 { grid-column: 1; padding: 24px; } .svsweek > .sw2 { grid-column: 2; padding: 24px; }
+    main .svsweek .sw1 .swt h2 { font-size: 32px; } .svsweek .sw1 .swbig { font-size: 64px; }
+    .svsweek .swvs b { font-size: 44px; }
     .svsweek > .sw1.war { display: flex; flex-direction: column; justify-content: center; }
-    .svsweek > .sw3 { grid-column: 1; } .svsweek > .swact { grid-column: 2; }
+    .svsweek > .sw3 { grid-column: 1; align-self: center; } .svsweek > .swact { grid-column: 2; align-self: center; }
+    .svsweek .swact > * { white-space: nowrap; }
   }
   .swgo { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 700; text-decoration: none; }
   .chatcp { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--accent-soft, #E8ECFB); color: var(--accent); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
