@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SvS 王城戦の作戦｜3476 王国ポータル</title>
+<meta name="description" content="SvS 王城戦の役割分担と流れ">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 10 160 170'%3E%3Cpath d='M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z' fill='%23F08A3C'/%3E%3Cellipse cx='40' cy='124' rx='14' ry='23' transform='rotate(-22 40 124)' fill='%23FFC93A'/%3E%3Cellipse cx='160' cy='124' rx='14' ry='23' transform='rotate(22 160 124)' fill='%23FFC93A'/%3E%3Cellipse cx='100' cy='112' rx='66' ry='64' fill='%23FFD95A'/%3E%3Cellipse cx='100' cy='134' rx='42' ry='34' fill='%23FFE68C'/%3E%3Cpath d='M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z' fill='%238FD3C7'/%3E%3Cellipse cx='64' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='136' cy='120' rx='10' ry='5.5' fill='%23F4A7A0' opacity='.75'/%3E%3Cellipse cx='78' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Cellipse cx='122' cy='104' rx='6.5' ry='8.5' fill='%233A2A22'/%3E%3Ccircle cx='80' cy='101' r='2.3' fill='%23FFF'/%3E%3Ccircle cx='124' cy='101' r='2.3' fill='%23FFF'/%3E%3Cpath d='M91 116 L109 116 L100 127 Z' fill='%23F2A03D' stroke='%23F2A03D' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=M+PLUS+1p:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  /* デザインシステム「3476 雪あかり」（2026-12-14） */
+  :root {
+    --bg: #F3F4FB;
+    --surface: #FFFFFF;
+    --sunk: #ECEEF8;
+    --ink: #2A2D4A;
+    --muted: #62668A;
+    --line: #E2E3F0;
+    --band: #FFFFFF;
+    --band-ink: #2A2D4A;
+    --band-muted: #62668A;
+    --accent: #4F63C2;
+    --accent-soft: #E9ECFA;
+    --on-accent: #FFFFFF;
+    --flame: #F29A76;
+    --flame-soft: #FDEDE6;
+    --flame-ink: #A2492A;
+    --mint: #8FD3C7;
+    --mint-soft: #E3F5F1;
+    --mint-ink: #22695C;
+    --ok: #2E7D57;
+    --down: #C0473A;
+    --r-sm: 12px; --r-md: 18px; --r-lg: 24px;
+    --font-round: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+    color-scheme: light;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "M PLUS 1p", "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 15px; line-height: 1.65;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .num { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; }
+
+  /* ヘッダー */
+  /* ヘッダー：氷のライン・淡い氷色・雪の結晶・雪のふち／メニューボタンで開くメニュー（2026-12-19） */
+  :root { --snow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 0H120V6Q110 11 100 6T80 6T60 6T40 6T20 6T0 6Z' fill='%23fff'/%3E%3C/svg%3E"); }
+  header.band { position: relative; z-index: 20; color: var(--ink); padding-top: env(safe-area-inset-top, 0px); border-top: 4px solid #9ED8FF;
+    background: #FFFFFF; }
+  header.band::after { content: ""; position: absolute; left: 0; right: 0; bottom: -11px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 0H120V6Q110 11 100 6T80 6T60 6T40 6T20 6T0 6Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 120px 12px repeat-x; pointer-events: none; }
+  header.band .in { max-width: 1100px; margin: 0 auto; padding: 12px 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='56' viewBox='0 0 70 56'%3E%3Cg stroke='%23CFE6FA' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M20 6v20M10 16h20M13 9l14 14M27 9L13 23'/%3E%3Cpath d='M54 26v12M48 32h12M50 28l8 8M58 28l-8 8'/%3E%3C/g%3E%3Ccircle cx='40' cy='10' r='2' fill='%23CFE6FA'/%3E%3C/svg%3E") right 148px top -2px / 70px 56px no-repeat; }
+  .brandrow { display: flex; align-items: center; gap: 8px; }
+  @media (max-width: 480px) { header.band .in { background: none; } } /* スマホは雪の結晶を出さない（文字と重なるため） */
+  .piyo { width: 34px; height: 34px; flex: none; }
+  .brandbox { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; flex: 1 1 auto; }
+  .brand { font-family: var(--font-round); font-weight: 800; font-size: 18px; color: #1B3F8F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand:hover { text-decoration: none; }
+  .brand .num { font-size: 18px; font-weight: 800; margin-right: 6px; font-family: var(--font-round); }
+  .brandsub { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #3F74B5; }
+  .menubtn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 14px;
+    background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; box-shadow: 0 0 0 4px rgba(91,111,208,.18); cursor: pointer; }
+  .menubtn svg { width: 20px; height: 20px; }
+  .menu { position: absolute; left: 0; right: 0; top: 100%; padding: 4px 16px 20px; background: #FFFFFF; box-shadow: 0 22px 24px -14px rgba(14,58,134,.28); }
+  .menu::after { content: ""; position: absolute; left: 0; right: 0; bottom: -11px; height: 12px; background: inherit; pointer-events: none;
+    -webkit-mask: var(--snow-mask) 0 0 / 120px 12px repeat-x; mask: var(--snow-mask) 0 0 / 120px 12px repeat-x; }
+  header.band.is-open::after { opacity: 0; }
+  .menu[hidden], .menu-dim[hidden] { display: none !important; }
+  .menu-dim { position: fixed; inset: 0; z-index: 10; background: rgba(14,58,134,.35); }
+  nav.tabs { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  nav.tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 84px; padding: 8px; border-radius: 18px;
+    background: #F4F6FC; color: var(--ink); font-size: 13px; font-weight: 700; text-align: center; border: 1px solid #E6EAF6; }
+  nav.tabs a:hover { text-decoration: none; box-shadow: 0 0 0 2px var(--accent-soft); }
+  nav.tabs a svg { width: 26px; height: 26px; }
+  nav.tabs a[aria-current=page] { background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; box-shadow: 0 0 0 4px rgba(91,111,208,.18); }
+  .menu .updated { display: block; max-width: 1100px; margin: 12px auto 0; font-size: 12px; color: var(--muted); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 24px 64px; }
+  h1 { font-family: var(--font-round); font-weight: 800; font-size: 24px; margin: 0 0 4px; line-height: 1.35; }
+  h2 { font-family: var(--font-round); font-weight: 800; font-size: 19px; margin: 32px 0 8px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h2 small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .lead { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+  .dim { color: var(--muted); font-size: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; margin: 16px 0 8px; }
+  .stats div { padding: 12px 16px; box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); }
+  .stats dt { font-size: 12px; color: var(--muted); }
+  .stats dd { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+  .note { font-size: 13px; color: var(--muted); padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); margin: 8px 0 16px; }
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 24px 16px; border: 1px dashed var(--line); border-radius: var(--r-lg); background: var(--surface); margin: 12px 0 16px; }
+  .empty svg { width: 80px; height: 80px; }
+  .empty b { font-size: 15px; color: var(--ink); }
+  .empty span { font-size: 13px; color: var(--muted); }
+  details.more-info summary { cursor: pointer; color: var(--accent); font-size: 13px; margin: 4px 0 8px; }
+  details.more-info .note { margin-top: 0; }
+  .note b { color: var(--ink); }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 8px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { font-size: 12px; font-weight: 500; color: var(--muted); background: var(--sunk); }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable[aria-sort=descending]::after { content: " ▼"; font-size: 9px; }
+  th.sortable[aria-sort=ascending]::after { content: " ▲"; font-size: 9px; }
+  td.r, th.r { text-align: right; }
+  td.wrap { white-space: normal; min-width: 7.5em; }
+  td .num { font-size: 16px; }
+  tbody tr:hover { background: color-mix(in srgb, var(--accent-soft) 40%, transparent); }
+  .rk { color: var(--muted); width: 3em; }
+  h1 .tag { font-size: 1.05em; }
+  .tag { font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 15px; letter-spacing: .02em; }
+
+  .bar { display: grid; grid-template-columns: minmax(80px, 1fr) 5.4em; align-items: center; gap: 12px; min-width: 180px; }
+  .bar i { display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar i b { display: block; height: 100%; background: var(--accent); }
+  .bar > span { text-align: right; }
+
+  .delta { font-size: 12px; }
+  .delta.up { color: var(--ok); }
+  .delta.down { color: var(--down); }
+
+  .pill { display: inline-block; font-size: 12px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); line-height: 1.7; }
+  .pill.r5 { border-color: var(--flame); background: var(--flame-soft); color: var(--flame-ink); font-weight: 700; }
+  .pill.r4 { border-color: var(--accent); color: var(--accent); }
+
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+  .seg button { font: inherit; font-size: 13px; padding: 8px 16px; min-height: 36px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .seg button[aria-selected=true] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+  .toolsrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 0 12px; }
+  input[type=search] { font: inherit; padding: 8px 16px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); width: min(280px, 100%); }
+  button.more { font: inherit; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); cursor: pointer; margin-top: 12px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+  .chip { display: inline-flex; gap: 8px; align-items: baseline; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; color: var(--ink); }
+  .chip .num { font-size: 16px; font-weight: 700; }
+  a.chip:hover { text-decoration: none; border-color: var(--accent); }
+  details.faclist summary { cursor: pointer; color: var(--accent); font-size: 14px; margin: 4px 0 12px; }
+  /* 日程 */
+  .events { display: grid; gap: 12px; }
+  .ev { display: grid; grid-template-columns: 7.5em 1fr; gap: 16px; padding: 12px 16px; align-items: start; }
+  .ev .when { font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .ev .when b { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 26px; color: var(--ink); font-weight: 700; }
+  .ev h3 { margin: 0; font-family: var(--font-round); font-size: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .ev p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .ev.now { border: 2px solid var(--flame); }
+  .live { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; padding: 1px 12px; border-radius: 999px; background: var(--flame-soft); color: var(--flame-ink); }
+  .kind { font-size: 12px; font-weight: 700; padding: 1px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  details.past summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 16px 0 12px; }
+
+  /* ルール・ツール */
+  .rules { display: grid; gap: 12px; }
+  .rules section { padding: 16px 16px; }
+  .rules h3 { margin: 0 0 8px; font-family: var(--font-round); font-size: 16px; display: flex; gap: 8px; align-items: center; }
+  .rules ul { margin: 0; padding-left: 1.3em; }
+  .rules li { margin: 2px 0; }
+  .status { font-size: 12px; padding: 1px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
+  .status.ok { border-color: var(--ok); color: var(--ok); }
+  .toolgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .tool { padding: 16px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .tool h3 { margin: 0; font-family: var(--font-round); font-size: 16px; }
+  .tool p { margin: 0; font-size: 13px; color: var(--muted); flex: 1; }
+  .tool .go { margin-top: 8px; font-size: 14px; }
+  .tool.off { opacity: .65; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 24px; }
+  footer { max-width: 1100px; margin: 0 auto; padding: 0 24px 40px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 560px) {
+    main { padding: 16px 16px 56px; }
+    header.band .in { padding: 12px 16px; }
+    .ev { grid-template-columns: 1fr; gap: 4px; }
+    .ev .when b { display: inline; margin-right: 8px; }
+    th, td { padding: 8px 8px; }
+    .bar { grid-template-columns: 1fr; min-width: 0; }
+    .bar i { display: none; }
+    .hsp { display: none; }
+  }
+  /* ---------- 執政官ページ ---------- */
+  .conf { display: inline-block; font-size: 11px; font-weight: 700; padding: 0 8px; border-radius: 999px; line-height: 1.8; white-space: nowrap; vertical-align: middle; }
+  .conf.hi { background: var(--mint-soft); color: var(--mint-ink); }
+  .conf.mid { background: var(--accent-soft); color: var(--accent); }
+  .conf.lo { background: var(--flame-soft); color: var(--flame-ink); }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .flow li { padding: 16px; position: relative; }
+  .flow li b { display: block; font-family: var(--font-round); font-size: 15px; margin: 8px 0 2px; }
+  .flow li span { font-size: 13px; color: var(--muted); }
+  .flow .ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-family: var(--font-round); }
+
+  .roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .role { padding: 16px 16px; display: grid; gap: 8px; }
+  .role h3 { margin: 0; font-family: var(--font-round); font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .role h3 i { font-style: normal; font-size: 20px; }
+  .role .fx { font-size: 14px; }
+  .role .fx .num { font-size: 18px; font-weight: 700; }
+  .role .sup { font-size: 12px; color: var(--muted); }
+  .role .use { font-size: 13px; padding: 8px 12px; border-radius: var(--r-sm); background: var(--sunk); }
+
+  .howto { counter-reset: h; list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .howto li { counter-increment: h; display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 12px 16px; align-items: start; }
+  .howto li::before { content: counter(h); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 800; font-family: var(--font-round); }
+  .howto b { font-family: var(--font-round); }
+  .howto small { display: block; color: var(--muted); font-size: 12px; }
+  .tip { font-size: 13px; padding: 12px 16px; border-radius: var(--r-md); background: var(--mint-soft); color: var(--mint-ink); margin: 12px 0 0; }
+
+  .week { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .day { padding: 12px 12px 12px; display: grid; gap: 8px; align-content: start; }
+  .day h3 { margin: 0; font-family: var(--font-round); font-size: 14px; }
+  .day h3 small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); font-family: inherit; }
+  .day .theme { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .chip2 { display: block; font-size: 12px; padding: 3px 8px; border-radius: var(--r-sm); line-height: 1.4; }
+  .chip2.sk { background: var(--flame-soft); color: var(--flame-ink); font-weight: 700; }
+  .chip2.of { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .day.battle { border: 2px solid var(--flame); }
+  .day.own { border: 2px solid var(--mint); }
+  .conf.own { background: var(--mint); color: #fff; }
+  .wk[hidden] { display: none !important; }
+  .week7 { grid-template-columns: repeat(7, 1fr); }
+  @media (max-width: 1000px) { .week7 { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 560px) { .week7 { grid-template-columns: 1fr 1fr; } }
+
+  .clockbox, .calc { padding: 16px 16px; }
+  .clocks { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .clocks > div:not(.arrow) { display: grid; padding: 8px 16px; border-radius: var(--r-md); background: var(--sunk); min-width: 9.5em; }
+  .clocks .lbl { font-size: 12px; color: var(--muted); }
+  .clocks b { font-size: 34px; line-height: 1.1; }
+  .clocks .d { font-size: 12px; color: var(--muted); }
+  .clocks .arrow { font-size: 13px; color: var(--muted); font-weight: 700; }
+  .pts { margin: 12px 0 0; padding-left: 1.2em; font-size: 14px; }
+  .pts li { margin: 3px 0; }
+  .conv, .calc .row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin-top: 12px; }
+  .calc .row { margin-top: 0; }
+  .conv label, .calc label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+  .conv select, .conv input, .calc select, .calc input { font: inherit; font-size: 15px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); }
+  .conv output { font-size: 24px; font-weight: 700; padding-bottom: 2px; }
+  .calc button { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); cursor: pointer; }
+  .calc .out { margin-top: 12px; display: grid; gap: 8px; }
+  .calc .res { display: grid; grid-template-columns: 7.5em 1fr; gap: 2px 12px; padding: 12px 16px; border-radius: var(--r-md); background: var(--sunk); font-size: 14px; align-items: baseline; }
+  .calc .res b { font-size: 20px; }
+  .calc .res .when2 { color: var(--muted); font-size: 12px; }
+  .calc .res.main { background: var(--mint-soft); }
+  .local { padding: 16px 16px; border: 2px dashed var(--line); border-radius: var(--r-md); background: var(--surface); }
+  .local p { margin: 0; font-size: 13px; color: var(--muted); }
+  .sources { font-size: 12px; color: var(--muted); padding-left: 1.2em; }
+  .sources li { margin: 2px 0; }
+  details.srcbox { margin: 32px 0 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+  details.srcbox summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-round); font-weight: 700; font-size: 15px; color: var(--accent); }
+  details.srcbox summary::-webkit-details-marker { display: none; }
+  details.srcbox summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+  details.srcbox[open] summary::before { transform: rotate(45deg); }
+  details.srcbox .sources { margin: 8px 0 0; }
+
+  @media (max-width: 860px) {
+    .week { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .calc .res { grid-template-columns: 1fr; }
+    .clocks .arrow { display: none; }
+    .flow { grid-template-columns: 1fr; }
+    .week { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ===== あしらい（2026-12-18 追加。らぶ64 を参考に。デザインシステム「雪あかり」のあしらいのルール） ===== */
+  :root { --grad-btn: linear-gradient(180deg, #5B6FD0, #4458B8); --grad-now: linear-gradient(180deg, #BA563D, #A2492A); --halo: 0 0 0 4px rgba(91,111,208,.18); }
+  /* ページの頭の帯：ホワサバ風（氷の青・雪の縁・氷の惑星。2026-12-18／12-22 A案：枠線なし、雪がページへとけこむ、絵は帯からはみ出す） */
+  main > h1:first-child { position: relative; z-index: 1; margin: 16px 0 16px; padding: 20px 124px 30px 18px; min-height: 104px; border-radius: 22px 22px 0 0; color: #FFFFFF;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 10 Q15 3 30 10 T60 10 T90 10 T120 10 V20 H0Z' fill='%23F3F4FB'/%3E%3C/svg%3E") left bottom / 120px 20px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); text-shadow: 0 2px 0 rgba(8,32,80,.35); }
+  main > h1:first-child::after { content: ""; position: absolute; right: 12px; top: -16px; width: 100px; height: 100px; pointer-events: none;
+    background: var(--band-img, url("/img/planet.webp")) center / contain no-repeat; filter: drop-shadow(0 0 12px rgba(158,216,255,.75)); }
+  main > h1:first-child:has(+ .lead) { margin-bottom: 0; padding-bottom: 4px; min-height: 0; border-radius: 22px 22px 0 0; box-shadow: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); }
+  main > h1:first-child + .lead { position: relative; margin: 0 0 24px; padding: 4px 124px 34px 18px; min-height: 52px; border-radius: 0; color: #FFFFFF; font-size: 13px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 10 Q15 3 30 10 T60 10 T90 10 T120 10 V20 H0Z' fill='%23F3F4FB'/%3E%3C/svg%3E") left bottom / 120px 20px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='150' cy='44' r='1.6' opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='1.2' opacity='.6'/%3E%3Ccircle cx='96' cy='30' r='2' opacity='.5'/%3E%3Ccircle cx='140' cy='12' r='1.4' opacity='.7'/%3E%3Ccircle cx='104' cy='52' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='70' r='1.6' opacity='.6'/%3E%3Ccircle cx='74' cy='80' r='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 90px repeat, linear-gradient(100deg, #0E3A86 0%, #1B58AE 55%, #2A74CC 100%); }
+  main > h1:first-child .num { color: #FFFFFF; }
+  @media (max-width: 560px) { main > h1:first-child, main > h1:first-child + .lead { padding-right: 96px; } main > h1:first-child::after { width: 84px; height: 84px; top: -12px; right: 10px; } }
+  /* ページごとの絵：img/band/<ページ名>.webp を置いて下に1行足す（例：body[data-page="ranking"] { --band-img: url("/img/band/ranking.webp"); }） */
+  body[data-page="officials"] { --band-img: url("/img/band/officials.webp"); }
+  body[data-page="officials"] main > h1:first-child::after { border-radius: 50%; box-shadow: 0 0 0 4px #FFFFFF, 0 8px 18px rgba(14,58,134,.35); filter: none; }
+  /* 見出しの前の小さなアイコン（雪の結晶） */
+  main h2::before { content: ""; flex: none; align-self: center; width: 28px; height: 28px; border-radius: 9px;
+    background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234F63C2' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5'/%3E%3C/svg%3E") center / 16px no-repeat; }
+  main h2 { gap: 8px 12px; }
+  /* ボタン（グラデーション＋光の輪） */
+  button.more, .calc button, #nowBtn, .tool .go a {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 0; border-radius: 16px;
+    background: var(--grad-btn); color: #FFFFFF; font-weight: 700; box-shadow: var(--halo); text-decoration: none; cursor: pointer; }
+  button.more:hover, .calc button:hover, #nowBtn:hover, .tool .go a:hover { filter: brightness(1.06); text-decoration: none; }
+  .tool .go a { min-height: 44px; font-size: 14px; }
+  nav.tabs a[aria-current=page], .seg button[aria-selected=true] { background: var(--grad-btn); border-color: transparent; color: #FFFFFF; box-shadow: var(--halo); }
+  /* カード：ごく薄い下の影 */
+  .card { box-shadow: 0 1px 0 var(--line); }
+  /* 大事な言葉のマーカー */
+  .mk { background: linear-gradient(transparent 60%, #FDDCCB 60%); font-weight: 700; }
+
+  /* ===== ふわっと動く（さりげなく。2026-12-19 調整：ゆっくり・やわらかく、閉じるときも） ===== */
+  @keyframes fuwa-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes fuwa-down { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+  @keyframes fuwa-up-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-8px); } }
+  @keyframes fuwa-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fuwa-fade-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes fuwa-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  main > h1:first-child, main > h1:first-child + .lead { animation: fuwa-in .7s cubic-bezier(.22, 1, .36, 1) both; }
+  main > h1:first-child::after { animation: fuwa-float 7s ease-in-out infinite; }
+  main > h1:first-child ~ * { animation: fuwa-fade .7s ease-out .15s both; }
+  .menu { animation: fuwa-down .45s cubic-bezier(.22, 1, .36, 1); }
+  .menu-dim { animation: fuwa-fade .45s ease-out; }
+  .menu.closing { animation: fuwa-up-out .3s ease-in forwards; }
+  .menu-dim.closing { animation: fuwa-fade-out .3s ease-in forwards; }
+  nav.tabs a { animation: fuwa-in .55s cubic-bezier(.22, 1, .36, 1) both; }
+  nav.tabs a:nth-child(2) { animation-delay: .03s; } nav.tabs a:nth-child(3) { animation-delay: .06s; } nav.tabs a:nth-child(4) { animation-delay: .09s; }
+  nav.tabs a:nth-child(5) { animation-delay: .12s; } nav.tabs a:nth-child(6) { animation-delay: .15s; } nav.tabs a:nth-child(n+7) { animation-delay: .18s; }
+  .menu.closing nav.tabs a { animation: none; }
+  header.band::after { transition: opacity .3s ease; }
+  .menubtn, button.more, .calc button, #nowBtn, .tool .go a, nav.tabs a, .card { transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease, filter .25s ease, background-color .25s ease; }
+  .menubtn:active, button.more:active, .calc button:active, #nowBtn:active, .tool .go a:active, nav.tabs a:active { transform: scale(.97); }
+  a.card:hover { transform: translateY(-2px); }
+
+  /* ===== PC（幅1024px以上）：メニューを最初から文字で並べる（2026-12-19） ===== */
+  @media (min-width: 1024px) {
+    .menubtn, .menu-dim { display: none !important; }
+    header.band .in { background-position: left 300px top -2px; }
+    .menu, .menu[hidden] { display: flex !important; align-items: center; position: absolute; top: 0; bottom: 0; left: auto; right: max(16px, calc((100% - 1100px) / 2 + 16px));
+      padding: 0; background: none; box-shadow: none; animation: none !important; }
+    .menu::after, .menu .updated { display: none; }
+    nav.tabs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: none; margin: 0; }
+    nav.tabs a { flex-direction: row; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--ink);
+      font-size: 14px; font-weight: 700; animation: none !important; }
+    nav.tabs a svg { display: none; }
+    nav.tabs a:hover { background: #ECEEF8; box-shadow: none; }
+    nav.tabs a[aria-current=page] { background: linear-gradient(180deg, #5B6FD0, #4458B8); color: #FFFFFF; box-shadow: 0 0 0 4px rgba(91,111,208,.18); }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  /* ---------- 2026-12-22 グロナビ5つ・上のタブ・今週・SvS の準備・戦績・はじめての人へ ---------- */
+  .subnav { max-width: 1100px; margin: 0 auto; padding: 16px 24px 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .subnav::-webkit-scrollbar { display: none; }
+  .subnav[hidden] { display: none; }
+  .subnav a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .subnav a:hover { border-color: var(--accent); text-decoration: none; }
+  .subnav a[aria-current=page] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .subnav:not([hidden]) + main { padding-top: 12px; }
+  @media (max-width: 560px) { .subnav { padding: 12px 16px 0; } }
+
+  /* フッター（2026-12-31 作り直し）：上に雪の波、リンクはチップ、注記は小さく */
+  footer { max-width: none; position: relative; margin: 48px 0 0; padding: 24px 16px 40px; background: linear-gradient(180deg, #E6EBF9 0%, #DCE3F7 100%); text-align: center; font-size: 12px; color: var(--muted); }
+  footer::before { content: ""; position: absolute; left: 0; right: 0; top: -11px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 12V6Q10 1 20 6T40 6T60 6T80 6T100 6T120 6V12Z' fill='%23E6EBF9'/%3E%3C/svg%3E") repeat-x; background-size: 120px 12px; }
+  footer .footnav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0 16px; }
+  footer .footnav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--surface); color: var(--accent); font-size: 13px; font-weight: 700; text-decoration: none; box-shadow: 0 1px 2px rgba(42,45,74,.08); }
+  footer .footnav a:hover { background: var(--accent-soft); text-decoration: none; }
+  footer .footnote { margin: 0 auto; max-width: 36em; line-height: 1.8; text-wrap: balance; }
+  footer .footname { margin: 12px 0 0; font-family: var(--font-round); font-size: 13px; font-weight: 700; color: #3F74B5; letter-spacing: .04em; }
+</style>
+<script src="../../gc.js" defer></script>
+</head>
+<body data-page="officials">
+<header class="band">
+  <div class="in">
+    <div class="brandrow">
+      <svg class="piyo" viewBox="20 10 160 170" aria-hidden="true"><path d="M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z" fill="#F08A3C"/><ellipse cx="40" cy="124" rx="14" ry="23" transform="rotate(-22 40 124)" fill="#FFC93A"/><ellipse cx="160" cy="124" rx="14" ry="23" transform="rotate(22 160 124)" fill="#FFC93A"/><ellipse cx="100" cy="112" rx="66" ry="64" fill="#FFD95A"/><ellipse cx="100" cy="134" rx="42" ry="34" fill="#FFE68C"/><path d="M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z" fill="#8FD3C7"/><ellipse cx="64" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="136" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="78" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><ellipse cx="122" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><circle cx="80" cy="101" r="2.3" fill="#FFF"/><circle cx="124" cy="101" r="2.3" fill="#FFF"/><path d="M91 116 L109 116 L100 127 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/></svg>
+      <span class="brandbox"><a class="brand" href="../../#/"><span class="num">3476</span>王国ポータル</a><span class="brandsub">WHITEOUT STATE 3476</span></span>
+      <button type="button" class="menubtn" id="menubtn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>メニュー</button>
+    </div>
+  </div>
+  <div class="menu" id="menu" hidden>
+    <nav class="tabs" id="tabs">
+        <a href="../../#/">ホーム</a>
+        <a href="../../#/prep">備える</a>
+        <a href="../../wars/" aria-current="page">戦う</a>
+        <a href="../../#/power">王国</a>
+        <a href="../../#/tools">ツール</a>
+        <a href="../../#/start">はじめての人へ</a>
+      </nav>
+    
+  </div>
+</header>
+<div class="menu-dim" id="menudim" hidden></div>
+<script>
+// メニュー：ボタンで開閉、項目に絵を付ける（2026-12-19）
+(() => {
+  const P = { pack: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', sprout: '<path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 10c0-4 3-6 8-6 0 4-3 6-8 6z"/>', vs: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', map: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>', crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>', flame: '<path d="M12 3c1 4 6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
+    shield: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>', move: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>', tool: '<path d="M14.5 6.5a4 4 0 0 0 5 5L13 18l-3 3-4-4 3-3 6.5-6.5a4 4 0 0 0-1-1z"/>',
+    home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3.3-6 6.5-6s6 2 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.3 1.6 4.6 4.5"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+    link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>' };
+  const KEY = [["ホーム", "home"], ["備える", "pack"], ["戦う", "vs"], ["王国", "map"], ["はじめて", "sprout"], ["王国間", "vs"], ["勢力図", "map"], ["ランキング", "crown"], ["日程", "cal"], ["霜竜", "flame"], ["執政官", "shield"], ["移民", "move"], ["ルール", "book"], ["ツール", "tool"],
+    ["ホーム", "home"], ["名簿", "people"], ["編成", "flag"], ["攻略", "star"]];
+  const nav = document.getElementById("tabs"), menu = document.getElementById("menu"), btn = document.getElementById("menubtn"), dim = document.getElementById("menudim");
+  const deco = () => nav.querySelectorAll("a").forEach(a => {
+    if (a.querySelector("svg")) return;
+    const k = (KEY.find(([w]) => a.textContent.includes(w)) || [, "link"])[1];
+    a.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`);
+  });
+  deco(); new MutationObserver(deco).observe(nav, { childList: true });
+  const head = btn.closest("header");
+  const label = open => btn.innerHTML = open
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>とじる'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>メニュー';
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let timer = 0;
+  const set = open => {
+    clearTimeout(timer);
+    btn.setAttribute("aria-expanded", open); label(open);
+    if (open) {
+      menu.classList.remove("closing"); dim.classList.remove("closing");
+      menu.hidden = false; dim.hidden = false; head.classList.add("is-open");
+    } else if (!menu.hidden) {
+      menu.classList.add("closing"); dim.classList.add("closing"); head.classList.remove("is-open");
+      timer = setTimeout(() => { menu.hidden = true; dim.hidden = true; menu.classList.remove("closing"); dim.classList.remove("closing"); }, calm.matches ? 0 : 300);
+    }
+  };
+  btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
+  dim.addEventListener("click", () => set(false));
+  nav.addEventListener("click", e => { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") { set(false); btn.focus(); } });
+})();
+</script>
+
+<style>
+  /* 王国間の戦い */
+  .wars { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .war { padding: 20px; display: grid; gap: 12px; align-content: start; }
+  .war .top { display: flex; gap: 12px; align-items: center; }
+  .war .ic { flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+  .war .ic svg { width: 26px; height: 26px; }
+  .war h2 { margin: 0; font-size: 18px; display: block; }
+  main .war h2::before { content: none; display: none; }
+  .war h2 small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+  .war p { margin: 0; font-size: 14px; line-height: 1.6; }
+  .war .next { border-radius: 12px; background: var(--flame-soft); color: var(--flame-ink); padding: 10px 12px; font-size: 13px; font-weight: 700; }
+  .war .next.none { background: var(--sunk); color: var(--muted); font-weight: 500; }
+  .war .next b { display: block; font-size: 16px; }
+  .war ul { margin: 0; padding-left: 1.2em; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .war .go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
+  .war .go a, .war .go span { display: grid; place-items: center; text-align: center; border-radius: 999px; padding: 10px 12px; font-weight: 700; font-size: 14px; text-decoration: none; }
+  .war .go a.main { background: var(--grad-btn, var(--accent)); color: #fff; }
+  .war .go a.sub { border: 1px solid var(--accent); color: var(--accent); background: var(--surface); }
+  .war .go span.off { color: var(--muted); background: var(--sunk); font-weight: 500; }
+  .war .src { font-size: 11px; color: var(--muted); }
+</style>
+<nav class="subnav" aria-label="このまとまりのページ"><a href="../../wars/">まとめ</a><a href="../../#/svs">SvS 対戦</a><a href="../../wars/plan/" aria-current="page">1/2 の作戦</a><a href="../../#/events">日程</a><a href="../../dragon/">霜竜の覇者</a><a href="../../#/record">戦績</a></nav>
+<style>
+.plan{--us:#4458B8;--ust:#E9ECFA;--en:#A2492A;--ent:#FDEDE6;--mint:#22695C;--mintt:#E3F5F1;--sub:#565A7E;--card:#fff;font-size:16px;line-height:1.65}
+.plan *{min-width:0}.plan section{margin-top:32px}.plan p{margin:0 0 12px}.plan h3{margin-top:0}
+.plan .box,.plan .roles li,.plan .bad div{border:1px solid var(--line)}
+.plan .when{display:flex;flex-wrap:wrap;gap:8px}.plan .when b{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.plan .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.plan .roles li{background:var(--card);border-radius:18px;padding:16px}
+.plan .roles h3{font-size:17px;color:var(--us);margin-bottom:6px}
+.plan .roles div{display:grid;grid-template-columns:3.2em 1fr;gap:8px}
+.plan .roles div b{color:var(--sub)}
+.plan .un{color:var(--en);font-weight:700}
+.plan #copy{margin-top:16px;min-height:48px;padding:0 24px;border:0;border-radius:16px;background:linear-gradient(#5B6FD0,#4458B8);color:#fff;font:700 16px "M PLUS 1p",sans-serif;cursor:pointer}
+.plan #copy:focus-visible{outline:4px solid #5b6fd066}
+.plan .flow{display:grid;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);gap:0 8px}
+.plan .flow>.hd{font-weight:700;text-align:center;padding-bottom:8px;color:var(--sub)}
+.plan .c{display:grid;place-items:center;text-align:center;font-weight:700;font-size:14px;line-height:1.3}
+.plan .us{background:var(--ust);color:var(--us)}
+.plan .en{background:var(--ent);color:var(--en)}
+.plan .st{margin:5px 0;border-radius:14px;padding:10px 12px;color:var(--ink);font-size:15px;line-height:1.5}
+.plan .st b{display:block;font-size:16px}
+.plan .us b{color:var(--us)}
+.plan .en b{color:var(--en)}
+.plan .st i{font-style:normal;display:block;margin-top:4px;font-size:14px}
+.plan .st i::before{content:"きっかけ ";font-weight:700}
+.plan .lp{background:var(--mintt);color:var(--mint);border-radius:14px;padding:12px 16px;margin-top:12px;font-weight:700}
+.plan .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.plan .box{background:var(--card);border-radius:18px;padding:16px}
+.plan .box h3{font-size:17px;margin-bottom:6px}
+.plan .box p:last-child{margin:0}
+.plan .bad{margin:0}
+.plan .bad div{background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2px 16px}
+.plan .bad dt{font-weight:700;color:var(--en)}
+.plan .bad dd{margin:0}
+.plan ul.td{margin:0;padding-left:1.3em}
+.plan .td li{margin-bottom:6px}
+</style>
+<main>
+  <h1>SvS 王城戦の作戦</h1>
+  <p class="lead">1/2（土）の王城戦で、3つの同盟がどう動くかの案です。</p>
+  <div class="plan">
+  <p><b>LovとDizで割る。相手のゴーストを感知したら、SSSがゴースト集結で取り返す。最後はLovが駐屯する。</b></p>
+  <div class="when"><b>19:00 戦闘開始</b><b>20:00 王城へ移動</b><b>21:00 王城戦</b></div>
+
+
+<section><h2>当日の役割分担</h2><ul class="roles" id="roles"></ul><button id="copy" type="button">役割分担をコピー</button></section>
+
+<section id="haichi"><h2>都市の配置</h2><p>20:00から、自分の同盟の場所に都市を移します。「任意」は、決まっていない場所です。</p><div class="box"><svg style="display:block;width:100%;height:auto;max-width:680px;margin:auto" viewBox="0 0 680 480" role="img" aria-label="都市の配置図。西側が3476で、北から任意、Diz、任意、任意、SSS、Lov、任意の順。東側が3501。"><path d="M340 30L364 45L340 60L316 45ZM316 45L340 60L316 75L292 60ZM292 60L316 75L292 90L268 75ZM268 75L292 90L268 105L244 90ZM340 60L364 75L340 90L316 75ZM316 75L340 90L316 105L292 90ZM292 90L316 105L292 120L268 105ZM340 90L364 105L340 120L316 105ZM316 105L340 120L316 135L292 120ZM340 120L364 135L340 150L316 135Z" fill="#FFFFFF" stroke="#B9BEDC"/><path d="M244 90L268 105L244 120L220 105ZM220 105L244 120L220 135L196 120ZM196 120L220 135L196 150L172 135ZM172 135L196 150L172 165L148 150ZM268 105L292 120L268 135L244 120ZM244 120L268 135L244 150L220 135ZM220 135L244 150L220 165L196 150ZM196 150L220 165L196 180L172 165ZM292 120L316 135L292 150L268 135ZM268 135L292 150L268 165L244 150ZM244 150L268 165L244 180L220 165ZM220 165L244 180L220 195L196 180ZM316 135L340 150L316 165L292 150ZM292 150L316 165L292 180L268 165ZM268 165L292 180L268 195L244 180ZM244 180L268 195L244 210L220 195ZM220 195L244 210L220 225L196 210ZM196 210L220 225L196 240L172 225Z" fill="#FBD9A8" stroke="#DDA75C"/><path d="M148 150L172 165L148 180L124 165ZM124 165L148 180L124 195L100 180ZM172 165L196 180L172 195L148 180ZM148 180L172 195L148 210L124 195ZM196 180L220 195L196 210L172 195ZM172 195L196 210L172 225L148 210Z" fill="#FFFFFF" stroke="#B9BEDC"/><path d="M100 180L124 195L100 210L76 195ZM76 195L100 210L76 225L52 210ZM52 210L76 225L52 240L28 225ZM28 225L52 240L28 255L4 240ZM124 195L148 210L124 225L100 210ZM100 210L124 225L100 240L76 225ZM76 225L100 240L76 255L52 240ZM52 240L76 255L52 270L28 255ZM148 210L172 225L148 240L124 225ZM124 225L148 240L124 255L100 240ZM100 240L124 255L100 270L76 255ZM76 255L100 270L76 285L52 270ZM172 225L196 240L172 255L148 240ZM148 240L172 255L148 270L124 255ZM124 255L148 270L124 285L100 270ZM100 270L124 285L100 300L76 285Z" fill="#FFFFFF" stroke="#B9BEDC"/><path d="M364 45L388 60L364 75L340 60ZM388 60L412 75L388 90L364 75ZM364 75L388 90L364 105L340 90ZM412 75L436 90L412 105L388 90ZM388 90L412 105L388 120L364 105ZM364 105L388 120L364 135L340 120ZM436 90L460 105L436 120L412 105ZM412 105L436 120L412 135L388 120ZM388 120L412 135L388 150L364 135ZM364 135L388 150L364 165L340 150ZM460 105L484 120L460 135L436 120ZM436 120L460 135L436 150L412 135ZM412 135L436 150L412 165L388 150ZM388 150L412 165L388 180L364 165ZM484 120L508 135L484 150L460 135ZM460 135L484 150L460 165L436 150ZM436 150L460 165L436 180L412 165ZM412 165L436 180L412 195L388 180ZM508 135L532 150L508 165L484 150ZM484 150L508 165L484 180L460 165ZM460 165L484 180L460 195L436 180ZM436 180L460 195L436 210L412 195ZM532 150L556 165L532 180L508 165ZM508 165L532 180L508 195L484 180ZM484 180L508 195L484 210L460 195ZM460 195L484 210L460 225L436 210ZM556 165L580 180L556 195L532 180ZM532 180L556 195L532 210L508 195ZM508 195L532 210L508 225L484 210ZM484 210L508 225L484 240L460 225ZM580 180L604 195L580 210L556 195ZM556 195L580 210L556 225L532 210ZM532 210L556 225L532 240L508 225ZM508 225L532 240L508 255L484 240ZM484 240L508 255L484 270L460 255ZM460 255L484 270L460 285L436 270ZM436 270L460 285L436 300L412 285ZM412 285L436 300L412 315L388 300ZM388 300L412 315L388 330L364 315ZM364 315L388 330L364 345L340 330ZM340 330L364 345L340 360L316 345ZM604 195L628 210L604 225L580 210ZM580 210L604 225L580 240L556 225ZM556 225L580 240L556 255L532 240ZM532 240L556 255L532 270L508 255ZM508 255L532 270L508 285L484 270ZM484 270L508 285L484 300L460 285ZM460 285L484 300L460 315L436 300ZM436 300L460 315L436 330L412 315ZM412 315L436 330L412 345L388 330ZM388 330L412 345L388 360L364 345ZM364 345L388 360L364 375L340 360ZM340 360L364 375L340 390L316 375ZM628 210L652 225L628 240L604 225ZM604 225L628 240L604 255L580 240ZM580 240L604 255L580 270L556 255ZM556 255L580 270L556 285L532 270ZM532 270L556 285L532 300L508 285ZM508 285L532 300L508 315L484 300ZM484 300L508 315L484 330L460 315ZM460 315L484 330L460 345L436 330ZM436 330L460 345L436 360L412 345ZM412 345L436 360L412 375L388 360ZM388 360L412 375L388 390L364 375ZM364 375L388 390L364 405L340 390ZM340 390L364 405L340 420L316 405ZM652 225L676 240L652 255L628 240ZM628 240L652 255L628 270L604 255ZM604 255L628 270L604 285L580 270ZM580 270L604 285L580 300L556 285ZM556 285L580 300L556 315L532 300ZM532 300L556 315L532 330L508 315ZM508 315L532 330L508 345L484 330ZM484 330L508 345L484 360L460 345ZM460 345L484 360L460 375L436 360ZM436 360L460 375L436 390L412 375ZM412 375L436 390L412 405L388 390ZM388 390L412 405L388 420L364 405ZM364 405L388 420L364 435L340 420ZM340 420L364 435L340 450L316 435Z" fill="#F3A999" stroke="#DB7F6B"/><path d="M340 150L364 165L340 180L316 165ZM316 165L340 180L316 195L292 180ZM292 180L316 195L292 210L268 195ZM268 195L292 210L268 225L244 210ZM244 210L268 225L244 240L220 225ZM220 225L244 240L220 255L196 240ZM364 165L388 180L364 195L340 180ZM340 180L364 195L340 210L316 195ZM316 195L340 210L316 225L292 210ZM292 210L316 225L292 240L268 225ZM268 225L292 240L268 255L244 240ZM244 240L268 255L244 270L220 255ZM388 180L412 195L388 210L364 195ZM364 195L388 210L364 225L340 210ZM340 210L364 225L340 240L316 225ZM316 225L340 240L316 255L292 240ZM292 240L316 255L292 270L268 255ZM268 255L292 270L268 285L244 270ZM412 195L436 210L412 225L388 210ZM388 210L412 225L388 240L364 225ZM364 225L388 240L364 255L340 240ZM340 240L364 255L340 270L316 255ZM316 255L340 270L316 285L292 270ZM292 270L316 285L292 300L268 285ZM436 210L460 225L436 240L412 225ZM412 225L436 240L412 255L388 240ZM388 240L412 255L388 270L364 255ZM364 255L388 270L364 285L340 270ZM340 270L364 285L340 300L316 285ZM316 285L340 300L316 315L292 300ZM460 225L484 240L460 255L436 240ZM436 240L460 255L436 270L412 255ZM412 255L436 270L412 285L388 270ZM388 270L412 285L388 300L364 285ZM364 285L388 300L364 315L340 300ZM340 300L364 315L340 330L316 315Z" fill="#1B58AE" stroke="#1B58AE"/><path d="M196 240L220 255L196 270L172 255ZM172 255L196 270L172 285L148 270ZM148 270L172 285L148 300L124 285ZM124 285L148 300L124 315L100 300ZM220 255L244 270L220 285L196 270ZM196 270L220 285L196 300L172 285ZM172 285L196 300L172 315L148 300ZM148 300L172 315L148 330L124 315ZM244 270L268 285L244 300L220 285ZM220 285L244 300L220 315L196 300ZM196 300L220 315L196 330L172 315ZM172 315L196 330L172 345L148 330Z" fill="#A9E3D8" stroke="#5FB8A8"/><path d="M268 285L292 300L268 315L244 300ZM244 300L268 315L244 330L220 315ZM220 315L244 330L220 345L196 330ZM196 330L220 345L196 360L172 345ZM292 300L316 315L292 330L268 315ZM268 315L292 330L268 345L244 330ZM244 330L268 345L244 360L220 345ZM220 345L244 360L220 375L196 360ZM316 315L340 330L316 345L292 330ZM292 330L316 345L292 360L268 345ZM268 345L292 360L268 375L244 360ZM244 360L268 375L244 390L220 375Z" fill="#D9C8F5" stroke="#A98FD8"/><path d="M316 345L340 360L316 375L292 360ZM292 360L316 375L292 390L268 375ZM268 375L292 390L268 405L244 390ZM316 375L340 390L316 405L292 390ZM292 390L316 405L292 420L268 405ZM316 405L340 420L316 435L292 420Z" fill="#FFFFFF" stroke="#B9BEDC"/><path d="M364 45L340 60M244 90L268 105M148 150L172 165M100 180L124 195M340 60L364 75M364 75L340 90M268 105L292 120M172 165L196 180M124 195L148 210M340 90L364 105M364 105L340 120M292 120L316 135M196 180L220 195M220 195L196 210M196 210L172 225M148 210L172 225M340 120L364 135M364 135L340 150M316 135L340 150M340 150L316 165M316 165L292 180M292 180L268 195M268 195L244 210M244 210L220 225M220 225L196 240M172 225L196 240M196 240L172 255M172 255L148 270M148 270L124 285M124 285L100 300M340 150L364 165M196 240L220 255M364 165L388 180M220 255L244 270M388 180L412 195M244 270L268 285M268 285L244 300M244 300L220 315M220 315L196 330M196 330L172 345M412 195L436 210M268 285L292 300M436 210L460 225M292 300L316 315M460 225L484 240M484 240L460 255M460 255L436 270M436 270L412 285M412 285L388 300M388 300L364 315M364 315L340 330M316 315L340 330M340 330L316 345M316 345L292 360M292 360L268 375M268 375L244 390M316 345L340 360M340 360L316 375M316 375L340 390M340 390L316 405M316 405L340 420M340 420L316 435M340 30L676 240L340 450L4 240Z" fill="none" stroke="#2A2D4A" stroke-width="2" stroke-linejoin="round"/><text x="308.8" y="97.5" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" fill="#2A2D4A">任意</text><text x="241.6" y="148.5" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="700" fill="#2A2D4A">Diz</text><text x="160" y="187.5" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" fill="#2A2D4A">任意</text><text x="100" y="240" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" fill="#2A2D4A">任意</text><text x="184" y="292.5" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="700" fill="#2A2D4A">SSS</text><text x="256" y="337.5" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="700" fill="#2A2D4A">Lov</text><text x="294.4" y="388.5" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" fill="#2A2D4A">任意</text><text x="340" y="230" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="700" fill="#fff">太陽城</text><text x="340" y="256" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" fill="#fff">設置不可</text><text x="503.2" y="183" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="700" fill="#7A2A1A">3501</text><text x="500.8" y="295.5" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="700" fill="#7A2A1A">3501</text><text x="340" y="15" text-anchor="middle" dominant-baseline="central" font-size="16" fill="#565A7E">北</text><text x="340" y="467" text-anchor="middle" dominant-baseline="central" font-size="16" fill="#565A7E">南</text><text x="60" y="160" text-anchor="middle" font-size="16" fill="#565A7E">西（3476）</text><text x="620" y="160" text-anchor="middle" font-size="16" fill="#565A7E">東（3501）</text></svg></div></section>
+
+<section><h2>流れと、集結を出すきっかけ</h2><p>上から下へ進みます。真ん中の帯は、その時に王城を持っている同盟です。うまく割れた場合の例です。</p>
+<div class="flow" id="flow"></div><p class="lp">取られたら「SSS ゴースト集結」からくり返します。</p></section>
+
+<section><h2>ゴースト感知のやり方</h2><div class="two">
+<div class="box"><h3>相手が王城を持っているとき</h3><p>通知は出ないと考え、目視で感知します。下の4人のうち、王城に駐屯していない人を見ます。集中するのは、こちらが集結を出してからの1分です。</p></div>
+<div class="box"><h3>Lovが駐屯しているとき</h3><p>集結をかけられると、Lovの画面の右側に盾マークが出ます。気づいたLovの人がVCで伝えます。</p></div></div>
+<p style="margin-top:16px">感知したら、VCで名前だけ伝えます。例：「gorillaが出た」</p></section>
+
+<section><h2>感知で見る相手</h2><p>地底探検の上位4人です。同盟は移動で変わるので、名前で見ます。</p><div class="two" id="enemy"></div>
+<p style="margin-top:12px;color:var(--sub);font-size:14px">数字は地底探検の点数（1/1 20:47取得）。強さの目安です。この4人以外が出す場合もあります。</p></section>
+
+<section><h2>うまくいかないとき</h2><dl class="bad">
+<div><dt>LovとDizで割れない</dt><dd>SSSが集結を出していたら、そのまま当てる。だめなら治療してやり直す。</dd></div>
+<div><dt>相手のゴーストが来ない</dt><dd>SSSは出さない。取った同盟が援軍を入れ、Dizが取ったならLovに渡す。</dd></div>
+<div><dt>SSSが取り返せない</dt><dd>全員戻して治療し、最初からやり直す。</dd></div>
+<div><dt>2本目のゴーストが来る</dt><dd>返せる集結主が残っていない。SSSの援軍で耐える。</dd></div>
+<div><dt>Lovが駐屯で守りきれそう</dt><dd>SSSの集結は、出発する前に取り消す。着くとLovに当たる。</dd></div></dl></section>
+
+<section><h2>まだ決まっていないこと</h2><ul class="td">
+<li>ゴースト感知の2人（集結主以外から）</li><li>Lov・Diz・SSSの同盟チャット係</li><li>ゴースト集結はSSSかDizか（この案はSSS）</li><li>割れなかったときの、やり直しの合図</li></ul></section>
+
+
+  </div>
+</main>
+<script>{
+const U='未定',R=[['号令（SvS用DiscordのVC）',[['Diz','大豆さん']]],['着弾時刻の管理',[['Diz','ちゃんなおさん']]],['集結',[['Lov','キラキラさん、大豆さん'],['Diz','コムさん、明石さん']]],['ゴースト感知',[['',U+'（集結主以外から2人）']]],['ゴースト集結（SSSかDizかは未定）',[['SSS','くに、ayamanさん、サトっちさん']]],['駐屯',[['Lov','キラキラさん']]],['援軍',[['','王城を取った同盟の、集結に乗っていない人']]],['同盟チャット係（VCの号令を書く）',[['Lov',U],['Diz',U],['SSS',U]]]];
+const $=i=>document.getElementById(i),un=t=>t.startsWith(U)?`<span class="un">${t}</span>`:t;
+R[0][1][0][0]='';R[1][1][0][0]='';
+$('roles').innerHTML=R.map(([h,l])=>`<li><h3>${h}</h3>${l.map(([a,n])=>a?`<div><b>${a}</b><span>${un(n)}</span></div>`:`<span>${un(n)}</span>`).join('')}</li>`).join('');
+const F=[['en','ARIN 駐屯','ほかの人の場合もある','','ARIN','en'],['us','Lov・Diz 集結','キラキラ・大豆<br>コム・明石','大豆のVC「着弾○分○秒」','','en'],['en','gorilla ゴースト集結','ほかの人の場合もある','Lov・Dizの集結から1分以内（予想）','','en'],['us','SSS ゴースト集結','くに・ayaman・サトっち','相手の集結を感知','','en'],['us','Lov・Diz 着弾','同じ時刻に着弾','','Lov<br>Diz','us'],['en','gorilla 着弾','割ってから0〜50秒後の見込み','','gorilla','en'],['us','SSS 着弾','その5〜10秒後の見込み','','SSS','us'],['us','SSS 援軍','集結に乗っていない人','SSSが王城を取った','','us'],['us','Lov 駐屯','キラキラ。Lovは援軍を入れ続ける','VCの合図。相手の集結がない時','Lov','us'],['en','ARIN また集結','ほかの人の場合もある','部隊が戻り、治療したあと（予想）','','us'],['us','SSS ゴースト集結','くに・ayaman・サトっち','Lovの盾マーク。LovがVCで報告','','us']];
+$('flow').innerHTML='<div class="hd">味方</div><div class="hd">王城</div><div class="hd">相手</div>'+F.map(([s,t,n,k,c,o])=>{const b=`<div class="st ${s}"><b>${t}</b>${n}${k?`<i>${k}</i>`:''}</div>`;return(s=='us'?b:'<div></div>')+`<div class="c ${o}">${c}</div>`+(s=='en'?b:'<div></div>')}).join('');
+$('enemy').innerHTML=[['感知1人目',['ARIN한국 1938','gorilla 1913']],['感知2人目',['짝 동1 1853','BISMUTH 1764']]].map(([h,l])=>`<div class="box"><h3>${h}</h3>${l.map(x=>`<p><b>${x}</b></p>`).join('')}</div>`).join('');
+$('copy').onclick=async e=>{const t='【当日の役割分担（案）】\n\n'+R.map(([h,l])=>'■'+h+'\n'+l.map(([a,n])=>(a?a+'：':'')+n).join('\n')).join('\n\n');const b=e.currentTarget;try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch{b.textContent='コピーできませんでした'}setTimeout(()=>b.textContent='役割分担をコピー',2000)};
+}</script>
+<footer>
+  <nav class="footnav" aria-label="サイトの案内"><a href="../../#/tools">ツール</a><a href="../../#/sitemap">サイトマップ</a><a href="../../#/contact">お問い合わせ</a></nav>
+  <p class="footnote">王国3476のプレイヤーが有志でつくっているサイトです。<br>ゲーム公式（Century Games）とは関係ありません。</p>
+  <p class="footname">3476 王国ポータル</p>
+</footer>
+<style>
+  /* ===== ぴよ：場面に合わせて出す（2026-12-22）＋大きいぴよ（2026-12-24：まとまりごとの衣装） ===== */
+  .piyo-pop { position: absolute; z-index: 2; display: flex; align-items: flex-end; gap: 2px; pointer-events: none; }
+  .piyo-pop svg { width: 56px; height: 56px; flex: none; transform-origin: 50% 90%; animation: piyo-sway 3.6s ease-in-out infinite; }
+  .piyo-pop b { order: -1; margin-bottom: 36px; padding: 2px 8px; border-radius: 10px 10px 2px 10px; background: #FFFFFF; border: 1px solid #F7C9B5; color: #A2492A; font-size: 11px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px rgba(14,58,134,.12); }
+  .piyo-pop.at-tr { top: -32px; right: 4px; }
+  .piyo-pop.at-side { top: 0; right: -52px; }
+  .piyo-foot { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; font-family: var(--font-round); font-weight: 700; font-size: 13px; color: #3F74B5; }
+  .piyo-foot svg { width: 56px; height: 50px; animation: piyo-sway 4s ease-in-out infinite; transform-origin: 50% 90%; }
+  /* 大きいぴよ：ページの頭の帯の下に1回だけ。衣装はまとまり（ホーム／備える／戦う／王国／はじめて）で変わる */
+  .piyo-hero { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; margin: -24px 0 16px 4px; pointer-events: none; animation: piyo-in .7s cubic-bezier(.22,1,.36,1) both; }
+  .piyo-hero svg { width: 120px; height: 106px; flex: none; transform-origin: 50% 95%; animation: piyo-hop 5s ease-in-out 1s infinite; filter: drop-shadow(0 4px 8px rgba(14,58,134,.10)); }
+  .piyo-hero p { position: relative; margin: 16px 0 0; padding: 8px 16px; background: #FFFFFF; border: 2px solid #CFE0F7; border-radius: 16px; font-family: var(--font-round); font-weight: 700; font-size: 15px; line-height: 1.5; color: #24356F; text-wrap: balance; word-break: keep-all; box-shadow: 0 4px 12px rgba(14,58,134,.08); }
+  .piyo-hero p::before { content: ""; position: absolute; left: -9px; top: 50%; width: 14px; height: 14px; margin-top: -7px; background: #FFFFFF; border-left: 2px solid #CFE0F7; border-bottom: 2px solid #CFE0F7; transform: rotate(45deg); }
+  .piyo-hero[data-g="war"] p { border-color: #F7C9B5; color: #8A3418; }
+  .piyo-hero[data-g="war"] p::before { border-color: #F7C9B5; }
+  @media (min-width: 1024px) { .piyo-hero svg { width: 148px; height: 130px; } .piyo-hero p { font-size: 16px; } }
+  @keyframes piyo-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  @keyframes piyo-in { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes piyo-hop { 0%, 84%, 100% { transform: translateY(0); } 88% { transform: translateY(-8px) rotate(-2deg); } 92% { transform: translateY(0); } 95% { transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .piyo-pop svg, .piyo-foot svg, .piyo-hero, .piyo-hero svg { animation: none; } }
+</style>
+<script>
+// ぴよ：場面（TPO）に合わせて出す。表情・季節の小物・まとまりごとの衣装つき
+(() => {
+  // ぴよの部品（viewBox 0 0 220 200。体の中心 100,112）
+  const P = {
+    tuft: '<path d="M100 48 C92 36 95 25 104 18 C104 28 113 31 112 41 C111 47 106 50 100 48 Z" fill="#F08A3C"/>',
+    wingL: '<ellipse cx="40" cy="124" rx="14" ry="23" transform="rotate(-22 40 124)" fill="#FFC93A"/>',
+    wingR: '<ellipse cx="160" cy="124" rx="14" ry="23" transform="rotate(22 160 124)" fill="#FFC93A"/>',
+    waveL: '<ellipse cx="34" cy="92" rx="13" ry="24" transform="rotate(-48 34 92)" fill="#FFC93A"/>',
+    upR: '<ellipse cx="166" cy="98" rx="13" ry="22" transform="rotate(30 166 98)" fill="#FFC93A"/>',
+    torso: '<ellipse cx="100" cy="112" rx="66" ry="64" fill="#FFD95A"/><ellipse cx="100" cy="134" rx="42" ry="34" fill="#FFE68C"/><ellipse cx="64" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/><ellipse cx="136" cy="120" rx="10" ry="5.5" fill="#F4A7A0" opacity=".75"/>',
+    scarf: '<path d="M46 142 Q100 162 154 142 L156 156 Q100 178 44 156 Z" fill="#8FD3C7"/>',
+    feet: '<path d="M78 172 l-6 8 h14 z M122 172 l-6 8 h14 z" fill="#F2A03D"/>',
+    shadow: '<ellipse cx="100" cy="184" rx="58" ry="7" fill="#0E3A86" opacity=".12"/>',
+  };
+  const FACES = {
+    normal: '<ellipse cx="78" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><ellipse cx="122" cy="104" rx="6.5" ry="8.5" fill="#3A2A22"/><circle cx="80" cy="101" r="2.3" fill="#FFF"/><circle cx="124" cy="101" r="2.3" fill="#FFF"/><path d="M91 116 L109 116 L100 127 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/>',
+    smile: '<path d="M70 106 q8 -10 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M114 106 q8 -10 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M90 115 L110 115 L100 124 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/><path d="M93 125 L107 125 L100 131 Z" fill="#E07F22"/>',
+    brave: '<path d="M66 90 L88 97" stroke="#3A2A22" stroke-width="4.5" stroke-linecap="round"/><path d="M134 90 L112 97" stroke="#3A2A22" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="78" cy="106" rx="6.5" ry="8" fill="#3A2A22"/><ellipse cx="122" cy="106" rx="6.5" ry="8" fill="#3A2A22"/><circle cx="80" cy="103" r="2.3" fill="#FFF"/><circle cx="124" cy="103" r="2.3" fill="#FFF"/><path d="M90 117 L110 117 L100 126 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/><path d="M93 127 L107 127 L100 133 Z" fill="#E07F22"/>',
+  };
+  // 衣装：back（体の後ろ）と front（体の前）
+  const OUTFIT = {
+    home:  { face: "smile", wings: ["waveL", "wingR"], back: "", front: "" },
+    prep:  { face: "normal", wings: ["wingL", "wingR"],
+      back: '<rect x="132" y="138" width="50" height="40" rx="5" fill="#B5824F"/><path d="M132 152 H182 M157 138 V178" stroke="#8A5E35" stroke-width="3"/><path d="M150 132 h14 l-2 8 h-10z" fill="#9DB7D6"/>',
+      front: '<path d="M44 86 Q46 38 100 36 Q154 38 156 86 Q100 74 44 86 Z" fill="#E8743B"/><path d="M42 84 Q100 70 158 84 L158 96 Q100 82 42 96 Z" fill="#FFE1C6"/><path d="M60 72 V50 M80 66 V42 M100 64 V38 M120 66 V42 M140 72 V50" stroke="#D2602A" stroke-width="3" opacity=".5"/><circle cx="100" cy="34" r="11" fill="#FFFFFF" stroke="#F0D9C8" stroke-width="2"/>'
+        + '<g transform="rotate(-8 60 150)"><rect x="34" y="122" width="48" height="58" rx="5" fill="#C99A63"/><rect x="39" y="130" width="38" height="46" rx="2" fill="#FFFFFF"/><rect x="50" y="118" width="16" height="8" rx="2" fill="#7F96AC"/><path d="M44 142 l4 4 7 -8 M44 156 l4 4 7 -8" stroke="#3BAA7A" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M59 143 h13 M59 157 h13 M44 170 h28" stroke="#C9D3E0" stroke-width="3" stroke-linecap="round"/></g>' },
+    war:   { face: "brave", wings: ["wingL", "upR"],
+      back: '<path d="M172 34 V182" stroke="#7A5A3A" stroke-width="5" stroke-linecap="round"/><path d="M174 36 Q196 40 214 50 Q196 60 174 68 Z" fill="#D2463A"/><path d="M186 46 l6 6 M192 46 l-6 6 M189 44 v10" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>',
+      front: '<path d="M40 92 Q40 40 100 38 Q160 40 160 92 Q100 80 40 92 Z" fill="#9FB4D0"/><path d="M38 90 Q100 76 162 90 L162 100 Q100 86 38 100 Z" fill="#6F86A8"/><path d="M100 40 V80" stroke="#7F96B8" stroke-width="5"/><path d="M92 38 Q100 10 112 18 Q108 28 108 38 Z" fill="#D2463A"/>'
+        + '<g><path d="M24 138 q22 -10 40 0 v18 q-2 18 -20 26 q-18 -8 -20 -26 z" fill="#4F63C2" stroke="#2F3F8F" stroke-width="3"/><path d="M44 140 v38 M28 152 h32" stroke="#FFD95A" stroke-width="3"/></g>' },
+    kingdom: { face: "smile", noTuft: true, wings: ["wingL", "wingR"],
+      back: '<path d="M46 116 Q24 172 44 186 L156 186 Q176 172 154 116 Z" fill="#C0392B"/><path d="M46 186 L156 186" stroke="#FFFFFF" stroke-width="6" stroke-dasharray="2 8" stroke-linecap="round"/>',
+      front: '<path d="M72 58 L76 28 L90 44 L100 22 L110 44 L124 28 L128 58 Q100 50 72 58 Z" fill="#E5B92E" stroke="#C9971A" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="46" r="4" fill="#D2463A"/><circle cx="84" cy="52" r="3" fill="#4F63C2"/><circle cx="116" cy="52" r="3" fill="#4F63C2"/>' },
+    start: { face: "smile", noTuft: true, wings: ["waveL", "wingR"],
+      back: '',
+      front: '<path d="M100 40 V24" stroke="#3BAA7A" stroke-width="4" stroke-linecap="round"/><path d="M100 28 C88 14 74 18 76 28 C84 32 94 32 100 28 Z" fill="#5BC68E"/><path d="M100 26 C110 10 126 12 124 24 C116 30 106 30 100 26 Z" fill="#5BC68E"/>' },
+  };
+  function piyoArt(kind) {
+    const o = OUTFIT[kind] || OUTFIT.home;
+    return `<svg viewBox="10 8 210 184" aria-hidden="true">${P.shadow}${o.back}${P[o.wings[0]]}${P[o.wings[1]]}${P.feet}${o.noTuft ? "" : P.tuft}${P.torso}${P.scarf}${FACES[o.face]}${o.front}</svg>`;
+  }
+  // 季節の小物（日本時間の日付で切り替え）
+  const jst = new Date(Date.now() + 9 * 3600e3), md = (jst.getUTCMonth() + 1) * 100 + jst.getUTCDate(), hour = jst.getUTCHours();
+  const SEASON = md >= 1220 && md <= 1225
+    ? '<path d="M112 58 L150 66 L156 24 Z" fill="#D2463A"/><ellipse cx="131" cy="62" rx="22" ry="7" transform="rotate(12 131 62)" fill="#FFFFFF" stroke="#E6E9EE" stroke-width="2"/><circle cx="156" cy="23" r="7" fill="#FFFFFF" stroke="#E6E9EE" stroke-width="2"/>'
+    : md >= 101 && md <= 107
+    ? '<path d="M100 158 C84 144 70 150 76 162 C80 170 92 166 100 158 Z" fill="#D2463A"/><path d="M100 158 C116 144 130 150 124 162 C120 170 108 166 100 158 Z" fill="#FFFFFF" stroke="#E6C9C5" stroke-width="2"/><circle cx="100" cy="158" r="6" fill="#E5B92E"/>'
+    : '';
+  // 小さいぴよ（表情だけ変える）
+  const small = face => `<svg viewBox="10 8 210 184" aria-hidden="true">${P.wingL}${P.wingR}${P.feet}${P.tuft}${P.torso}${P.scarf}${FACES[face] || FACES.normal}${face === "sleepy" ? '<path d="M150 56 L162 56 L150 68 L162 68" stroke="#7F96AC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' : ""}${SEASON}</svg>`;
+  FACES.surprised = '<circle cx="78" cy="104" r="9" fill="#3A2A22"/><circle cx="122" cy="104" r="9" fill="#3A2A22"/><circle cx="81" cy="100" r="3" fill="#FFF"/><circle cx="125" cy="100" r="3" fill="#FFF"/><ellipse cx="100" cy="123" rx="8" ry="9" fill="#F2A03D"/><ellipse cx="100" cy="124" rx="4" ry="5" fill="#C8641E"/>';
+  FACES.sleepy = '<path d="M70 104 q8 6 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M114 104 q8 6 16 0" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M92 117 L108 117 L100 126 Z" fill="#F2A03D" stroke="#F2A03D" stroke-width="3" stroke-linejoin="round"/>';
+  // ロゴの横のぴよにも季節の小物
+  if (SEASON) document.querySelectorAll("svg.piyo").forEach(s => { if (!s.dataset.season) { s.insertAdjacentHTML("beforeend", SEASON); s.dataset.season = 1; } });
+  // ページのいちばん下
+  const foot = document.querySelector("footer");
+  if (foot && !foot.querySelector(".piyo-foot")) foot.insertAdjacentHTML("afterbegin", `<span class="piyo-foot">${small(hour < 6 ? "sleepy" : "smile")}${hour < 6 ? "おやすみなさい。また来てね" : "また来てね"}</span>`);
+
+  // 大きいぴよ：ページ → まとまり（衣装）とひとこと
+  const PAGES = {
+    // 王国ポータル
+    home: ["home", "今週もがんばろう！"],
+    prep: ["prep", "ためて、一気に使おう！"], tools: ["prep", "便利な道具、そろってるよ"], officials: ["prep", "バフの時間をそろえよう"],
+    wars: ["war", "みんなで勝ちにいこう！"], svs: ["war", "相手を知って、勝ちにいこう！"], events: ["war", "次の戦い、もうすぐだよ"], dragon: ["war", "竜の時間、集合〜！"], rally: ["war", "着弾をそろえて、一気に！"],
+    power: ["kingdom", "3476 のいまを見てみよう"], alliance: ["kingdom", "同盟のみんなの顔ぶれだよ"], ranking: ["kingdom", "みんながんばってる！"], record: ["war", "これまでの戦いの記録だよ"], growth: ["kingdom", "今週伸びたのはだれかな？"], player: ["kingdom", "強さのひみつを見てみよう"], map: ["kingdom", "王国の地図だよ"], rules: ["kingdom", "ルールを守って、なかよくね"],
+    start: ["start", "ようこそ 3476 へ！"], migration: ["start", "新しい仲間、大かんげい！"],
+    // 同盟サイト
+    members: ["kingdom", "同盟のなかまたちだよ"], formations: ["war", "この編成でいこう！"], guides: ["prep", "迷ったらここを見てね"], area: ["war", "持ち場をおぼえておこう"],
+  };
+  const isAlliance = /同盟サイト/.test(document.title + (document.querySelector("header")?.textContent || ""));
+  const pageKey = () => {
+    let k = document.body.dataset.page || "home";
+    if (k === "home" && isAlliance) return "ahome";
+    if (k === "officials" && /まとめ|王国間/.test(document.querySelector("main h1")?.textContent || "")) return "wars";
+    if (location.pathname.includes("/wars/")) return "wars";
+    if (location.pathname.includes("/tools/rally/")) return "rally";
+    return k;
+  };
+  PAGES.ahome = ["home", "いらっしゃい！"];
+  const main = document.querySelector("main");
+  const hero = () => {
+    if (!main) return;
+    const h1 = main.querySelector(":scope > h1:first-child");
+    const have = main.querySelector(".piyo-hero");
+    const key = pageKey(), def = PAGES[key];
+    if (!h1 || !def) { if (have) have.remove(); return; }
+    // 戦いが終わったあとは、ねぎらう
+    const line = def[0] === "war" && /終わりました/.test(main.textContent) ? "おつかれさま！次も勝とう" : def[1];
+    if (have && have.dataset.k === key && have.dataset.line === line) return;
+    if (have) have.remove();
+    const anchor = h1.nextElementSibling?.classList.contains("lead") ? h1.nextElementSibling : h1;
+    anchor.insertAdjacentHTML("afterend", `<div class="piyo-hero" data-g="${def[0]}" data-k="${key}" data-line="${line}">${piyoArt(def[0])}<p>${line}</p></div>`);
+  };
+
+  // 場面の1回（上から順に、最初に見つかった1か所だけ）
+  const SCENES = [
+    [".pod.p1 .who", "smile", "おめでとう！", "at-side"],
+    [".guide section.conclusion", "normal", "迷ったらこれ", "at-tr"],
+    [".ev.now", "surprised", "開催中！", "at-tr"],
+    ["#nowCd", "surprised", "もうすぐ！", "at-tr"],
+    ["main .cd", "surprised", "もうすぐ！", "at-tr"]
+  ];
+  const place = () => {
+    if (!main || main.querySelector(".piyo-pop")) return;
+    for (let [sel, face, say, at] of SCENES) {
+      let el = main.querySelector(sel);
+      if (!el) continue;
+      if (sel === "#nowCd" || sel === "main .cd") {
+        // カウントダウンは中身で言い分ける。戦後・終了後は出さない
+        if (/回復|終了|おわり/.test(el.parentElement.textContent)) continue;
+        if (/開催中/.test(el.textContent)) say = "開催中！";
+        else if (/\d+日/.test(el.textContent)) say = "準備しよう！";
+        el = el.parentElement;
+      }
+      if (getComputedStyle(el).position === "static") el.style.position = "relative";
+      el.insertAdjacentHTML("beforeend", `<span class="piyo-pop ${at}">${small(face)}<b>${say}</b></span>`);
+      return;
+    }
+  };
+  const run = () => { hero(); place(); };
+  run();
+  if (main) new MutationObserver(run).observe(main, { childList: true, subtree: true });
+  new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ["data-page"] });
+})();
+</script>
+</body>
+</html>

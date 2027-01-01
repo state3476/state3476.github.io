@@ -2223,7 +2223,7 @@ async function viewHeroes() {
 // グロナビは ホーム／備える／戦う／王国／はじめての人へ の5つ。各まとまりの中のページは上のタブで切り替える。
 const GROUPS = {
   prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["英雄", "#/heroes"], ["セカチャテスト", "#/quiz"]] },
-  war:     { root: "wars/",   items: [["まとめ", "wars/"], ["SvS 対戦", "#/svs"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"], ["戦績", "#/record"]] },
+  war:     { root: "wars/",   items: [["まとめ", "wars/"], ["SvS 対戦", "#/svs"], ["1/2 の作戦", "wars/plan/"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"], ["戦績", "#/record"]] },
   kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["地図", "#/map"], ["ランキング", "#/ranking"], ["伸びた人", "#/growth"], ["個人", "#/player"], ["ルール", "#/rules"]] },
   tools:   { root: "#/tools", items: [["一覧", "#/tools"], ["編成", "#/team"], ["簡易シミュレーター", "tools/battle/"], ["着弾時刻", "tools/rally/"], ["建造の時間と資源", "tools/building/"], ["ペット洗練", "tools/pet/"]] },
   start:   { root: "#/start", items: [["はじめての人へ", "#/start"], ["移民", "#/migration"]] },
@@ -3022,6 +3022,7 @@ const SITEMAP = [
   { title: "戦う", icon: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', items: [
     { name: "王国間の戦い（まとめ）", href: "wars/", text: "SvS・霜竜の覇者・雪原兵器工場リーグ戦と次の予定" },
     { name: "SvS 対戦", href: "#/svs", text: "相手の王国との比較、準備の点（日ごと）、相手のこれまでの SvS" },
+    { name: "SvS 王城戦の作戦（1/2）", href: "wars/plan/", text: "3同盟の役割分担、流れ、ゴースト感知のやり方" },
     { name: "日程", href: "#/events", text: "王城戦・SvS・霜竜などの予定" },
     { name: "霜竜の覇者", href: "dragon/", text: "流れ・参戦資格・同盟を移るとき・負傷兵・戦場のルール" },
     { name: "戦績", href: "#/record", text: "王城戦・SvS・霜竜の覇者の勝ち負けと、これまでの SvS" },
