@@ -433,9 +433,9 @@
   <div class="menu" id="menu" hidden>
     <nav class="tabs" id="tabs">
         <a href="../#/">ホーム</a>
-        <a href="../#/prep">備える</a>
-        <a href="../wars/" aria-current="page">戦う</a>
+        <a href="../#/events" aria-current="page">イベント</a>
         <a href="../#/power">王国</a>
+        <a href="../#/heroes">学ぶ</a>
         <a href="../#/tools">ツール</a>
         <a href="../#/start">はじめての人へ</a>
       </nav>
@@ -453,7 +453,7 @@
     home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3.3-6 6.5-6s6 2 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.3 1.6 4.6 4.5"/>',
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
     link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>' };
-  const KEY = [["ホーム", "home"], ["備える", "pack"], ["戦う", "vs"], ["王国", "map"], ["はじめて", "sprout"], ["王国間", "vs"], ["勢力図", "map"], ["ランキング", "crown"], ["日程", "cal"], ["霜竜", "flame"], ["執政官", "shield"], ["移民", "move"], ["ルール", "book"], ["ツール", "tool"],
+  const KEY = [["ホーム", "home"], ["イベント", "vs"], ["学ぶ", "star"], ["備える", "pack"], ["戦う", "vs"], ["王国", "map"], ["はじめて", "sprout"], ["王国間", "vs"], ["勢力図", "map"], ["ランキング", "crown"], ["日程", "cal"], ["霜竜", "flame"], ["執政官", "shield"], ["移民", "move"], ["ルール", "book"], ["ツール", "tool"],
     ["ホーム", "home"], ["名簿", "people"], ["編成", "flag"], ["攻略", "star"]];
   const nav = document.getElementById("tabs"), menu = document.getElementById("menu"), btn = document.getElementById("menubtn"), dim = document.getElementById("menudim");
   const deco = () => nav.querySelectorAll("a").forEach(a => {
@@ -486,7 +486,7 @@
 })();
 </script>
 
-<nav class="subnav" aria-label="このまとまりのページ"><a href="../wars/">まとめ</a><a href="../#/svs">SvS 対戦</a><a href="../wars/plan/">1/2 の作戦</a><a href="../#/events">日程</a><a href="../dragon/" aria-current="page">霜竜の覇者</a><a href="../#/record">戦績</a></nav>
+<nav class="subnav" aria-label="このまとまりのページ"><a href="../#/events">一覧・日程</a><a href="../#/svs">SvS</a><a href="../dragon/" aria-current="page">霜竜の覇者</a><a href="../#/record">戦績</a></nav>
 <main>
   <h1>霜竜の覇者</h1>
   <p class="lead">3476 の今回の日程と、知っておきたいルール。時刻は日本時間です。</p>

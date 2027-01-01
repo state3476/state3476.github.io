@@ -1007,6 +1007,33 @@
   footer .footnav a:hover { background: var(--accent-soft); text-decoration: none; }
   footer .footnote { margin: 0 auto; max-width: 36em; line-height: 1.8; text-wrap: balance; }
   footer .footname { margin: 12px 0 0; font-family: var(--font-round); font-size: 13px; font-weight: 700; color: #3F74B5; letter-spacing: .04em; }
+
+  /* イベントごとの構成（2027-01-02） */
+  .svtabs2 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 4px; margin: 0 0 16px; background: var(--sunk); border-radius: 14px; }
+  .svtabs2 a { display: flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .svtabs2 a:hover { background: rgba(255,255,255,.6); text-decoration: none; }
+  .svtabs2 a[aria-current] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(42,45,74,.12); }
+  .svnext { padding: 16px; display: grid; gap: 4px; } .svnext p { margin: 0; } .svnext .vsk { margin-left: 8px; }
+  .svflow { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .svflow li { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; }
+  .svflow .no { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--sunk); font-weight: 800; }
+  .svflow li.now { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); } .svflow li.now .no { background: var(--accent); color: #fff; }
+  .svflow li.done .no { background: var(--mint-soft); color: var(--mint-ink); }
+  .svflow p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+  @media (max-width: 560px) { .svflow li { grid-template-columns: 32px 1fr; } .svflow .more-l { grid-column: 2; } }
+  .svwhy { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }
+  .svtime { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 16px; margin-bottom: 12px; }
+  .svtime small { display: block; font-size: 12px; color: var(--muted); } .svtime b { font-size: 18px; }
+  @media (max-width: 560px) { .svtime { grid-template-columns: 1fr; } }
+  .svlinks, .evhub { display: grid; gap: 8px; }
+  @media (min-width: 860px) { .svlinks { grid-template-columns: 1fr 1fr; } }
+  .svlinks a, .evh { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; color: inherit; text-decoration: none; }
+  .svlinks a:hover, a.evh:hover { border-color: var(--accent); text-decoration: none; }
+  .svlinks .ti, .evh .ti { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
+  .svlinks .ti svg, .evh .ti svg { width: 22px; height: 22px; }
+  .svlinks small { display: block; font-size: 13px; color: var(--muted); } .svlinks i, .evh i { font-style: normal; font-size: 22px; color: var(--muted); }
+  .evh p { margin: 4px 0 0; font-size: 14px; } .evh .evn { font-size: 13px; }
+  .evh.off { opacity: .85; } .evh .soon { font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
 </style>
 <script src="gc.js" defer></script>
 </head>
@@ -1022,9 +1049,9 @@
   <div class="menu" id="menu" hidden>
     <nav class="tabs" id="tabs">
         <a href="#/">ホーム</a>
-        <a href="#/prep">備える</a>
-        <a href="wars/">戦う</a>
+        <a href="#/events">イベント</a>
         <a href="#/power">王国</a>
+        <a href="#/heroes">学ぶ</a>
         <a href="#/tools">ツール</a>
         <a href="#/start">はじめての人へ</a>
       </nav>
@@ -1042,7 +1069,7 @@
     home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3.3-6 6.5-6s6 2 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.3 1.6 4.6 4.5"/>',
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
     link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>' };
-  const KEY = [["ホーム", "home"], ["備える", "pack"], ["戦う", "vs"], ["王国", "map"], ["はじめて", "sprout"], ["王国間", "vs"], ["勢力図", "map"], ["ランキング", "crown"], ["日程", "cal"], ["霜竜", "flame"], ["執政官", "shield"], ["移民", "move"], ["ルール", "book"], ["ツール", "tool"],
+  const KEY = [["ホーム", "home"], ["イベント", "vs"], ["学ぶ", "star"], ["備える", "pack"], ["戦う", "vs"], ["王国", "map"], ["はじめて", "sprout"], ["王国間", "vs"], ["勢力図", "map"], ["ランキング", "crown"], ["日程", "cal"], ["霜竜", "flame"], ["執政官", "shield"], ["移民", "move"], ["ルール", "book"], ["ツール", "tool"],
     ["ホーム", "home"], ["名簿", "people"], ["編成", "flag"], ["攻略", "star"]];
   const nav = document.getElementById("tabs"), menu = document.getElementById("menu"), btn = document.getElementById("menubtn"), dim = document.getElementById("menudim");
   const deco = () => nav.querySelectorAll("a").forEach(a => {
@@ -1580,15 +1607,31 @@ function calendarHtml(cal) {
     ${cats.filter(c => key(c) !== "events").map(c => { const es = all.filter(e => e.cat === c); return `<details class="past"><summary>${esc(CAL_CAT[key(c)] || c)}（${es.length}件）</summary>${list(es)}</details>`; }).join("")}
     <p class="dim">Whiteout Stats から、王国 3476 のゲーム内カレンダーを1日1回取っています（${esc(ago(cal.updated_at))}）。日本語名が確かめられていないものは英語のままです。戦闘の時刻や同盟ごとの予定は、上の日程とゲーム内で確かめてください。</p>`;
 }
+const EV_HUB = [
+  { kind: "svs", name: "SvS", sub: "最強王国", href: "#/svs", go: "SvS のページ", icon: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>',
+    text: "2つの王国が、5日間の準備の点と、戦闘日の王城戦で競う。4週ごと。" },
+  { kind: "dragon", name: "霜竜の覇者", sub: "エリアの戦い", href: "dragon/", go: "霜竜の覇者のページ", icon: '<path d="M12 3c1 4 6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
+    text: "エリアの上位の同盟が、霜竜王城を奪い合う。参戦できるのはエリアの総力ランキング上位の同盟だけ。" },
+  { kind: "tal", name: "雪原兵器工場リーグ戦", sub: "兵器工場", href: "", go: "", icon: '<path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-5h6v5M9 12h6"/>',
+    text: "兵器工場争奪戦の上級版。ゾーンで登録した軍団の上位64が勝ち抜き戦で戦う（公式ヘルプ）。" },
+];
 async function viewEvents() {
   const [ev, cal] = await Promise.all([load("content/events.json"), load("data/calendar.json")]);
   const t = todayJst();
   const all = (ev?.events || []).filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e.start || ""));
   const up = all.filter(e => (e.end || e.start) >= t).sort((a, b) => a.start.localeCompare(b.start));
   const past = all.filter(e => (e.end || e.start) < t).sort((a, b) => b.start.localeCompare(a.start));
+  const next = k => up.find(e => e.kind === k);
   app.innerHTML = `
-    <h1>イベント日程</h1>
-    <p class="lead">${esc(ev?.note || "")}</p>
+    <h1>イベント</h1>
+    <p class="lead">王国みんなで戦うイベントです。イベントを選ぶと、準備から結果まで1つの流れで見られます。</p>
+    <div class="evhub">${EV_HUB.map(w => { const n = next(w.kind); return `<${w.href ? `a href="${w.href}"` : "div"} class="card evh${w.href ? "" : " off"}">
+      <span class="ti">${SVG(w.icon)}</span><div><b>${esc(w.name)}</b> <small class="dim">${esc(w.sub)}</small><p>${esc(w.text)}</p>
+      <p class="evn">${n ? `${n.start <= t ? `<span class="live">開催中</span> ` : "次："}<b class="num">${md(n.start).text}（${md(n.start).wd}）</b> ${esc(n.title)}` : `<span class="dim">次の予定は、まだ日程に入っていません</span>`}</p></div>
+      ${w.href ? `<i aria-hidden="true">›</i>` : `<span class="soon">ページ準備中</span>`}</${w.href ? "a" : "div"}>`; }).join("")}</div>
+    <p><a class="more-l" href="#/record">これまでの戦績 →</a></p>
+    <h2>日程</h2>
+    <p class="dim">${esc(ev?.note || "")}</p>
     ${up.length ? `<div class="events">${up.map(e => eventCard(e, ev.kinds)).join("")}</div>` : empty("予定はまだありません", "")}
     ${past.length ? `<details class="past"><summary>終わったイベント（${past.length}件）</summary><div class="events">${past.map(e => eventCard(e, ev.kinds)).join("")}</div></details>` : ""}
     ${calendarHtml(cal)}`;
@@ -2220,15 +2263,16 @@ async function viewHeroes() {
 }
 
 // ---------- まとまり（グロナビ）とページの上のタブ（2026-12-22） ----------
-// グロナビは ホーム／備える／戦う／王国／はじめての人へ の5つ。各まとまりの中のページは上のタブで切り替える。
+// グロナビは ホーム／イベント／王国／学ぶ／ツール／はじめての人へ（2027-01-02 イベントごとに作り直し）。各まとまりの中のページは上のタブで切り替える。
+// SvS の中は、さらに 概要・準備・相手・戦闘日・結果 のタブ（svsTabs）。
 const GROUPS = {
-  prep:    { root: "#/prep",  items: [["SvS の準備", "#/prep"], ["執政官バフ", "officials/"], ["英雄", "#/heroes"], ["セカチャテスト", "#/quiz"]] },
-  war:     { root: "wars/",   items: [["まとめ", "wars/"], ["SvS 対戦", "#/svs"], ["1/2 の作戦", "wars/plan/"], ["日程", "#/events"], ["霜竜の覇者", "dragon/"], ["戦績", "#/record"]] },
-  kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["地図", "#/map"], ["ランキング", "#/ranking"], ["伸びた人", "#/growth"], ["個人", "#/player"], ["ルール", "#/rules"]] },
+  events:  { root: "#/events", items: [["一覧・日程", "#/events"], ["SvS", "#/svs"], ["霜竜の覇者", "dragon/"], ["戦績", "#/record"]] },
+  kingdom: { root: "#/power", items: [["勢力図", "#/power"], ["地図", "#/map"], ["ランキング", "#/ranking"], ["伸びた人", "#/growth"], ["個人", "#/player"], ["ルール", "#/rules"], ["移民", "#/migration"], ["執政官バフ", "officials/"]] },
+  learn:   { root: "#/heroes", items: [["英雄", "#/heroes"], ["セカチャテスト", "#/quiz"]] },
   tools:   { root: "#/tools", items: [["一覧", "#/tools"], ["編成", "#/team"], ["簡易シミュレーター", "tools/battle/"], ["着弾時刻", "tools/rally/"], ["建造の時間と資源", "tools/building/"], ["ペット洗練", "tools/pet/"]] },
-  start:   { root: "#/start", items: [["はじめての人へ", "#/start"], ["移民", "#/migration"]] },
+  start:   { root: "#/start", items: [] },
 };
-const PAGE_GROUP = { prep: "prep", tools: "tools", team: "tools", quiz: "prep", heroes: "prep", events: "war", svs: "war", power: "kingdom", ranking: "kingdom", record: "war", growth: "kingdom", player: "kingdom", map: "kingdom", rules: "kingdom", alliance: "kingdom", start: "start", migration: "start" };
+const PAGE_GROUP = { events: "events", svs: "events", record: "events", power: "kingdom", map: "kingdom", ranking: "kingdom", growth: "kingdom", player: "kingdom", rules: "kingdom", migration: "kingdom", alliance: "kingdom", heroes: "learn", quiz: "learn", tools: "tools", team: "tools", start: "start" };
 function setNav(page) {
   const g = PAGE_GROUP[page] || "";
   document.querySelectorAll("#tabs a").forEach(a => {
@@ -2237,7 +2281,7 @@ function setNav(page) {
   });
   const sn = document.getElementById("subnav");
   if (!sn) return;
-  if (!g) { sn.hidden = true; sn.innerHTML = ""; return; }
+  if (!g || GROUPS[g].items.length < 2) { sn.hidden = true; sn.innerHTML = ""; return; }
   const cur = page === "alliance" ? "#/power" : "#/" + page;
   sn.innerHTML = GROUPS[g].items.map(([t, h]) => `<a href="${h}"${h === cur ? ' aria-current="page"' : ""}>${esc(t)}</a>`).join("");
   sn.hidden = false;
@@ -2381,14 +2425,14 @@ function svsChatLine(plan, i) {
   const base = location.origin + location.pathname + "?c=chat";
   if (i === -1) {
     const d = plan.days[0];
-    return `【SvS ${todayJst() === plan.prep.start ? "今日" : "あした"}から】${md(plan.prep.start).text}（月）9:00 から準備。1日目は「${d.name}」（${d.use.slice(0, 3).join("・")}）。今夜のうちに：${d.eve} → ${base}#/prep/1`;
+    return `【SvS ${todayJst() === plan.prep.start ? "今日" : "あした"}から】${md(plan.prep.start).text}（月）9:00 から準備。1日目は「${d.name}」（${d.use.slice(0, 3).join("・")}）。今夜のうちに：${d.eve} → ${base}#/svs/prep/1`;
   }
   if (i === "war") {
     const c = svsCastleAt(plan);
-    return `【SvS 戦闘日】${hm(plan.battleAt)}〜翌${hm(svsEndAt(plan))}、王城戦は ${hm(c)} から。戦わない人はシールドを → ${base}#/`;
+    return `【SvS 戦闘日】${hm(plan.battleAt)}〜翌${hm(svsEndAt(plan))}、王城戦は ${hm(c)} から。戦わない人はシールドを → ${base}#/svs/battle`;
   }
   const d = plan.days[i], nx = plan.days[i + 1] || SVS_EVE_WAR;
-  return `【SvS ${i + 1}日目】今日は「${d.name}」の日（${d.use.slice(0, 3).join("・")}）。今夜は${nx === SVS_EVE_WAR ? "あしたの戦闘日" : `「${nx.name}」`}の準備：${nx.eve} → ${base}#/prep/${i + 1}`;
+  return `【SvS ${i + 1}日目】今日は「${d.name}」の日（${d.use.slice(0, 3).join("・")}）。今夜は${nx === SVS_EVE_WAR ? "あしたの戦闘日" : `「${nx.name}」`}の準備：${nx.eve} → ${base}#/svs/prep/${i + 1}`;
 }
 function copyBtn(text, label = "チャット用にコピー") {
   return `<button type="button" class="chatcp" data-c="${esc(text)}">${SVG('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>')}<span>${esc(label)}</span></button>`;
@@ -2465,7 +2509,7 @@ function svsWeekHtml(plan, ph, svs, man) {
         <p class="swl">${SVG('<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>')}今夜やっておくこと<span class="dim">　あしたは${nx === SVS_EVE_WAR ? "戦闘日" : `「${esc(nx.name)}」`}</span></p>
         <p class="swev">${esc(nx.eve)}</p>
       </section>
-      <div class="swact">${copyBtn(svsChatLine(plan, c.i))}<a class="swgo main" href="#/prep/${c.i + 1}">今日の内容をくわしく</a><a class="swgo" href="#/svs">相手との比べ</a></div>`;
+      <div class="swact">${copyBtn(svsChatLine(plan, c.i))}<a class="swgo main" href="#/svs/prep/${c.i + 1}">今日の内容をくわしく</a><a class="swgo" href="#/svs/vs">相手との比べ</a></div>`;
   }
   // 戦闘
   const castle = svsCastleAt(plan), end = svsEndAt(plan), now = Date.now(), on = now >= castle.getTime();
@@ -2485,7 +2529,7 @@ function svsWeekHtml(plan, ph, svs, man) {
       <ul class="swrules">${rules.map(r => `<li><span>${SVG(ruleIc(r))}</span>${esc(r)}</li>`).join("")}</ul>
     </section>
     <a class="sw3 swtool card" href="tools/rally/">${SVG('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')}<span><b>集結の着弾時刻</b><small>複数の集結を同時に着弾させる時刻をコピー</small></span><i aria-hidden="true">›</i></a>
-    <div class="swact">${copyBtn(svsChatLine(plan, "war"))}<a class="swgo" href="#/rules">王国のルール</a><a class="swgo" href="#/svs">相手との比べ</a></div>`;
+    <div class="swact">${copyBtn(svsChatLine(plan, "war"))}<a class="swgo" href="#/rules">王国のルール</a><a class="swgo" href="#/svs/vs">相手との比べ</a></div>`;
 }
 
 // ---------- ホーム（今週） ----------
@@ -2508,10 +2552,10 @@ async function viewHome() {
       <p class="lbl">${esc(label)}</p>
       <p class="cd num" data-to="${tgt.getTime()}">${plan.fighting ? "開催中" : leftText(tgt - now)}</p>
       <p class="sub">準備 ${md(plan.prep.start).text}（${md(plan.prep.start).wd}）9:00 〜 戦闘 ${md(plan.battle?.start || addDays(plan.prep.start, 5)).text}（土）${hm(plan.battleAt)}</p>
-      <a class="gob" href="#/prep">SvS の準備カレンダー</a>${plan.before && dayDiff(t, plan.prep.start) <= 1 ? copyBtn(svsChatLine(plan, -1)) : ""}</section>`;
+      <a class="gob" href="#/svs/prep">SvS の準備カレンダー</a>${plan.before && dayDiff(t, plan.prep.start) <= 1 ? copyBtn(svsChatLine(plan, -1)) : ""}</section>`;
   } else if (big[0]) {
     const e = big[0], on = e.start <= t;
-    const href = e.kind === "dragon" ? "dragon/" : e.kind === "svs" ? "#/prep" : "#/events";
+    const href = e.kind === "dragon" ? "dragon/" : e.kind === "svs" ? "#/svs" : "#/events";
     nb = `<section class="nextbig"><span class="kind ${esc(e.kind)}">${esc(kinds[e.kind] || e.kind)}</span>
       <p class="lbl">${esc(e.title)}</p>
       <p class="cd num">${on ? "開催中" : `あと${dayDiff(t, e.start)}日`}</p>
@@ -2525,13 +2569,13 @@ async function viewHome() {
     moon: '<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>', star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>' };
   if (plan?.cur) {
     const c = plan.cur, nx = plan.days[c.i + 1];
-    todo.push({ ic: c.icon, hot: true, t: `SvS 準備 ${c.i + 1}日目「${c.name}」`, p: `${usesHtml(c.use)}<br>${esc(c.tip)}`, a: ["#/prep", "準備カレンダー"] });
+    todo.push({ ic: c.icon, hot: true, t: `SvS 準備 ${c.i + 1}日目「${c.name}」`, p: `${usesHtml(c.use)}<br>${esc(c.tip)}`, a: ["#/svs/prep", "準備カレンダー"] });
     if (nx) todo.push({ ic: ico.moon, t: `今夜のうちに：あしたは「${nx.name}」`, p: esc(nx.eve) });
   } else if (plan?.fighting || (plan && !plan.before && !plan.cur && !plan.over)) {
     todo.push({ ic: ico.svs, hot: true, t: `SvS 戦闘日（${hm(plan.battleAt)}〜）`, p: "集結の着弾時刻をそろえる道具があります。", a: ["tools/rally/", "集結の着弾時刻"] });
   } else if (plan?.before) {
     const n = dayDiff(t, plan.prep.start);
-    if (n <= 21) todo.push({ ic: ico.box, hot: n <= 7, t: `SvS の準備まであと${n}日：ためておく`, p: `${usesHtml(["加速", "火晶", "英雄の欠片", "ミスリル", "領主体力"])}<br>使う日が決まっています。ふだんの日に使わずに、準備の日まで取っておきましょう。`, a: ["#/prep", "何をいつ使う？"] });
+    if (n <= 21) todo.push({ ic: ico.box, hot: n <= 7, t: `SvS の準備まであと${n}日：ためておく`, p: `${usesHtml(["加速", "火晶", "英雄の欠片", "ミスリル", "領主体力"])}<br>使う日が決まっています。ふだんの日に使わずに、準備の日まで取っておきましょう。`, a: ["#/svs/prep", "何をいつ使う？"] });
     if (n === 1) todo.push({ ic: ico.moon, t: "今夜のうちに：あしたは「都市建設」", p: esc(SVS_DAYS[0].eve) });
   }
   for (const e of all.filter(e => e.start <= t && (e.end || e.start) >= t && !(e.kind === "svs" && plan))) {
@@ -2676,9 +2720,9 @@ async function viewSvs() {
   const oppKid = sc.now?.opponent || opp?.kid || man?.opponent || null;
   const match = plan?.match ? `${md(plan.match.start).text}（${md(plan.match.start).wd}）〜${md(plan.match.end || plan.match.start).text}（${md(plan.match.end || plan.match.start).wd}）` : "準備期間の前の週末";
   let html = `
-    <h1>SvS 対戦</h1>
+    <h1>SvS の相手</h1>
     <p class="lead">相手の王国との比べっこです。王城戦の主役になる箱主と乗り手、それに準備の点を比べます。</p>
-    ${svsSwitch("svs")}`;
+    ${svsTabs("vs")}`;
   html += oppKid
     ? `<div class="vshead card"><div class="side us"><small>わたしたち</small><b class="num">#${KIDN}</b></div><i>VS</i><div class="side"><small>相手</small><b class="num">#${esc(oppKid)}</b></div></div>`
     : `<div class="note"><b>対戦相手はまだ決まっていません。</b>組み合わせは ${esc(match)}。決まったら、ここに相手との比較が出ます。</div>`;
@@ -2693,7 +2737,7 @@ async function viewSvs() {
   }
   // わたしたちの前回
   if (sc.prev && !(oppKid && opp?.kid === Number(oppKid))) html += svsScoreHtml(sc.prev, "3476 の前回の準備", `${md(svsDate(sc.prev)).text}・対 #${esc(sc.prev.opponent ?? "?")}`, null);
-  html += `<p class="dim">準備の点と SvS の記録は Whiteout Stats（10分ごとに更新）、戦力と地底探検は Whiteout Stats のランキングです。最新の点はゲーム内で確かめてください。準備で点を取るコツは <a href="#/prep">SvS の準備</a> へ。</p>`;
+  html += `<p class="dim">準備の点と SvS の記録は Whiteout Stats（10分ごとに更新）、戦力と地底探検は Whiteout Stats のランキングです。最新の点はゲーム内で確かめてください。準備で点を取るコツは <a href="#/svs/prep">SvS の準備</a> へ。</p>`;
   app.innerHTML = html;
   if (oppKid && opp?.kid === Number(oppKid)) svsCompare(app, d, svs, opp, KIDN, oppKid);
 }
@@ -2860,7 +2904,7 @@ async function viewPrep(focus) {
   app.innerHTML = `
     <h1>SvS の準備</h1>
     <p class="lead">準備の5日間は、日ごとに点になる行動が決まっています。使う日まで<b>ためておく</b>のがいちばんのコツです。</p>
-    ${svsSwitch("prep")}
+    ${svsTabs("prep")}
     ${head}
     ${sc.now ? svsScoreHtml(sc.now, "準備の点数", svsRes(sc.now), svs.updated_at) + (sc.live ? svsRanksHtml(svs) : "") : ""}
     <div class="flowline" aria-hidden="true"><span class="st">ためる</span>${days.map(x => `<span class="${state(x)}">${x.wd}</span>`).join("")}<span class="bt">土 戦闘</span></div>
@@ -2875,7 +2919,7 @@ async function viewPrep(focus) {
         ${plan ? copyBtn(svsChatLine(plan, x.i)) : ""}
       </article>`).join("")}</div>
     <p class="dim">日の切り替わりは毎日 9:00（日本時間）。5日目は土曜の戦闘の前まで続きます（appmatch.jp）。執政官バフは「例」で、実際に使うものは執政官が決めます（<a href="officials/">執政官バフ</a>）。</p>
-    ${!sc.now && sc.prev ? svsScoreHtml(sc.prev, "前回の SvS", `${md(svsDate(sc.prev)).text} ${svsRes(sc.prev)}`) + `<p class="dim">これまでの結果は<a href="#/record">戦績</a>にあります（Whiteout Stats）。</p>` + (svs?.ranks && (svs.ranks.season == null || svs.ranks.season === sc.prev.season) ? svsRanksHtml(svs, "前回の準備の点のランキング") : "") : ""}
+    ${!sc.now && sc.prev ? svsScoreHtml(sc.prev, "前回の SvS", `${md(svsDate(sc.prev)).text} ${svsRes(sc.prev)}`) + `<p class="dim">これまでの結果は<a href="#/svs/results">SvS の結果</a>にあります（Whiteout Stats）。</p>` + (svs?.ranks && (svs.ranks.season == null || svs.ranks.season === sc.prev.season) ? svsRanksHtml(svs, "前回の準備の点のランキング") : "") : ""}
 
     <h2>ためておくもの <small>手元にあるか確かめて印を付ける（このブラウザに保存）</small></h2>
     <div class="stock">${SVS_STOCK.map(([n, i], k) => `<label class="card"><input type="checkbox" data-k="${k}"${stock[k] ? " checked" : ""}><span><b>${esc(n)}</b><small>${SVS_DAYS[i].name}（${WDJ[i]}）に使う</small></span></label>`).join("")}</div>
@@ -2909,8 +2953,111 @@ async function viewPrep(focus) {
   const fc = focus && app.querySelector(`#day-${Number(focus)}`);
   if (fc) setTimeout(() => fc.scrollIntoView({ block: "start" }), 60);
 }
-// SvS の2つのページ（準備・対戦）を行き来する切り替え
-const svsSwitch = cur => `<nav class="svswitch" aria-label="SvS のページ">${[["prep", "#/prep", "準備", "日ごとにやること"], ["svs", "#/svs", "対戦", "相手との比べ"]].map(([k, h, t, s]) => `<a href="${h}"${k === cur ? ' aria-current="page"' : ""}><b>${t}</b><small>${s}</small></a>`).join("")}</nav>`;
+// SvS の中のタブ（2027-01-02）：概要・準備・相手・戦闘日・結果
+const SVS_TABS = [["", "概要"], ["prep", "準備"], ["vs", "相手"], ["battle", "戦闘日"], ["results", "結果"]];
+const svsTabs = cur => `<nav class="svtabs2" aria-label="SvS の中のページ">${SVS_TABS.map(([k, t]) => `<a href="#/svs${k ? "/" + k : ""}"${k === cur ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
+
+// ---------- SvS（2027-01-02 イベントごとの構成）。#/svs/<タブ> ----------
+async function viewSvsArea(sub, n) {
+  if (sub === "prep") return viewPrep(n);
+  if (sub === "vs") return viewSvs();
+  if (sub === "battle") return viewSvsBattle();
+  if (sub === "results") return viewSvsResults();
+  return viewSvsTop();
+}
+const svsLoad = () => Promise.all([load("content/events.json"), load("data/svs.json"), load("content/svs.json")]);
+// 概要：いまどの段階か、次の日程、全体の流れ
+async function viewSvsTop() {
+  const [ev, svs, man] = await svsLoad();
+  const plan = svsPlan(ev), ph = svsPhase(plan), sc = svsNow(svs, plan), now = Date.now();
+  const opp = sc.now?.opponent || svs?.opp?.kid || man?.opponent || null;
+  let top = "";
+  if (ph) { document.body.dataset.svsweek = ph; top = `<div class="svsweek">${svsWeekHtml(plan, ph, svs, man)}</div>`; }
+  else if (plan) {
+    const p0 = md(plan.prep.start), b = md(plan.battle?.start || addDays(plan.prep.start, 5));
+    top = `<section class="card svnext"><span class="kind svs">次の SvS</span>${opp ? `<b class="vsk">vs #${esc(opp)}</b>` : ""}
+      <p><b>準備</b> ${p0.text}（${p0.wd}）9:00 〜 <b>戦闘</b> ${b.text}（${b.wd}）${hm(plan.battleAt)}</p>
+      <p class="dim">準備が始まるまで <b class="num" data-to="${plan.startAt.getTime()}">${leftText(plan.startAt - now)}</b></p></section>`;
+  } else {
+    top = `<div class="note">次の SvS は、まだ日程に入っていません。SvS は4週ごとです。${sc.prev ? `前回は ${md(svsDate(sc.prev)).text}、対 #${esc(sc.prev.opponent ?? "?")}（${svsRes(sc.prev) || "結果なし"}）。` : ""}</div>`;
+  }
+  const st = k => !plan ? "" : k === "match" ? (now >= plan.startAt.getTime() ? "done" : plan.match && todayJst() >= plan.match.start ? "now" : "")
+    : k === "prep" ? (now >= plan.battleAt.getTime() ? "done" : now >= plan.startAt.getTime() ? "now" : "")
+    : k === "battle" ? (plan.over ? "done" : plan.fighting ? "now" : "") : (plan.over ? "now" : "");
+  const when = k => !plan ? "" : k === "match" ? (plan.match ? `${md(plan.match.start).text}〜` : "前の週末")
+    : k === "prep" ? `${md(plan.prep.start).text}〜${md(addDays(plan.prep.start, 5)).text}` : k === "battle" ? `${md(plan.battle?.start || addDays(plan.prep.start, 5)).text} ${hm(plan.battleAt)}〜` : "";
+  const FLOW = [
+    ["match", "組み合わせ", "相手の王国が決まる（土・日）。", "vs", "相手を見る"],
+    ["prep", "準備（5日間）", "日ごとのテーマの行動で点を集める。負けた側の王国で王城戦になる。", "prep", "日ごとにやること"],
+    ["battle", "戦闘日", "土曜 19:00〜翌7:00。王城戦は 21:00 から。", "battle", "ルールと作戦"],
+    ["done", "結果", "準備と王城戦の勝ち負けで、報酬と執政官が決まる。", "results", "結果を見る"],
+  ];
+  app.innerHTML = `
+    <h1>SvS</h1>
+    <p class="lead">2つの王国が、5日間の準備の点と、戦闘日の王城戦で競うイベントです（4週ごと）。</p>
+    ${svsTabs("")}
+    ${top}
+    <h2>流れ</h2>
+    <ol class="svflow">${FLOW.map(([k, t, x, tab, go], i) => `<li class="card ${st(k)}"><span class="no num">${i + 1}</span>
+      <div><b>${t}</b>${when(k) ? ` <span class="dim num">${esc(when(k))}</span>` : ""}${st(k) === "now" ? ` <span class="live">いま</span>` : ""}<p>${x}</p></div>
+      <a class="more-l" href="#/svs/${tab}">${go} →</a></li>`).join("")}</ol>
+    <h2>勝つと何がちがう？</h2>
+    <ul class="svwhy">
+      <li>全員がもらう太陽コインは、準備 勝ち30／負け10、戦闘 勝ち50／負け15。両方勝つと両方負けより1人55枚多い（altema.jp）。</li>
+      <li>王城戦は準備で負けた側の王国で行われる。両方負けると、相手の至高執政官に治められる（altema.jp）。</li>
+      <li>個人のポイント報酬は、王国の勝ち負けに関係なくもらえる。</li>
+    </ul>
+    <p class="dim">日程は王国の日程（手入力）、点数と結果は Whiteout Stats から。</p>`;
+  tickCountdowns(app); bindChatCopy(app);
+}
+// 戦闘日：時刻、戦場のルール、使うツールと作戦
+async function viewSvsBattle() {
+  const [ev, svs, man] = await svsLoad();
+  const plan = svsPlan(ev), now = Date.now();
+  const rules = man?.battle_rules?.length ? man.battle_rules : SVS_BATTLE_RULES;
+  let when = `<div class="note">次の SvS の戦闘日は、まだ日程に入っていません。いつもは土曜 19:00〜翌7:00、王城戦は 21:00 からです（日本時間）。</div>`;
+  if (plan) {
+    const castle = svsCastleAt(plan), end = svsEndAt(plan), on = now >= castle.getTime(), started = now >= plan.battleAt.getTime();
+    when = `<section class="card svtime">
+      <div><small>戦闘</small><b class="num">${md(plan.battle?.start || addDays(plan.prep.start, 5)).text} ${hm(plan.battleAt)}〜翌${hm(end)}</b></div>
+      <div><small>王城戦</small><b class="num">${hm(castle)}〜</b></div>
+      <div><small>${plan.over ? "" : on ? "戦闘の終わりまで" : started ? "王城戦まで" : "戦闘まで"}</small><b class="num"${plan.over ? "" : ` data-to="${(on ? end : started ? castle : plan.battleAt).getTime()}" data-fmt="hms"`}>${plan.over ? "終わりました" : hmsLeft((on ? end : started ? castle : plan.battleAt) - now)}</b></div>
+    </section>${plan.over ? "" : copyBtn(svsChatLine(plan, "war"))}`;
+  }
+  const LINKS = [
+    ["tools/rally/", "集結の着弾時刻", "複数の集結を同時に着弾させる時刻をコピー", '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],
+    ["wars/plan/", "王城戦の作戦", "同盟ごとの役割と流れ（今回の案）", '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/>'],
+    ["quiz/4/", "セカチャテスト 戦闘日編", "戦闘日の流れと王城戦のしくみを3択で確かめる", '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'],
+    ["#/rules", "王国のルール", "王城戦・全軍参戦のときのルール", '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>'],
+  ];
+  app.innerHTML = `
+    <h1>SvS の戦闘日</h1>
+    <p class="lead">相手の王国へ移って戦える日です。王城戦は、準備で負けた側の王国で行われます。</p>
+    ${svsTabs("battle")}
+    ${when}
+    <h2>戦場でのルール</h2>
+    <section class="card"><ul class="swrules">${rules.map(r => `<li><span>${SVG(ruleIc(r))}</span>${esc(r)}</li>`).join("")}</ul>
+      <p class="dim">相手の王国と取り決めをしたときは、それが優先です。</p></section>
+    <h2>使うもの</h2>
+    <div class="svlinks">${LINKS.map(([h, t, x, ic]) => `<a class="card" href="${h}"><span class="ti">${SVG(ic)}</span><span><b>${t}</b><small>${x}</small></span><i aria-hidden="true">›</i></a>`).join("")}</div>`;
+  tickCountdowns(app); bindChatCopy(app);
+}
+// 結果：今回とこれまで（Whiteout Stats の記録）
+async function viewSvsResults() {
+  const [ev, svs] = await svsLoad();
+  const plan = svsPlan(ev), sc = svsNow(svs, plan);
+  const past = (svs?.history || []).filter(r => r.opponent);
+  const n = past.length, pw = past.filter(r => r.prep === "won").length, cw = past.filter(r => r.castle === "won").length, ch = past.filter(r => r.castle === "held").length;
+  app.innerHTML = `
+    <h1>SvS の結果</h1>
+    <p class="lead">今回と、これまでの SvS の結果です（Whiteout Stats の記録）。</p>
+    ${svsTabs("results")}
+    ${n ? `<dl class="stats"><div><dt>SvS の回数</dt><dd class="num">${n}</dd></div><div><dt>準備 勝ち</dt><dd class="num">${pw}</dd></div><div><dt>王城 勝ち</dt><dd class="num">${cw}</dd></div><div><dt>王城を守った</dt><dd class="num">${ch}</dd></div></dl>` : ""}
+    ${sc.now && (sc.now.us != null || sc.now.days?.length) ? svsScoreHtml(sc.now, "今回", svsRes(sc.now) || "結果待ち", svs?.live?.at || svs?.updated_at) : ""}
+    <h2>これまで</h2>
+    ${svsHistList(past, 0)}
+    <p class="dim">霜竜の覇者・王城戦など、ほかのイベントの結果は<a href="#/record">戦績</a>にあります。</p>`;
+}
 
 // ---------- 王国：戦績・伸びた人 ----------
 const RESULT = { win: ["勝ち", "ok"], lose: ["負け", "ng"], draw: ["引き分け", ""], other: ["結果", ""] };
@@ -2921,7 +3068,7 @@ async function viewRecord() {
     const res = (rec?.results || []).filter(r => r.date).sort((a, b) => b.date.localeCompare(a.date));
   app.innerHTML = `
     <h1>戦績</h1>
-    <p class="lead">3476 が戦った王城戦・SvS・霜竜の覇者の結果です。</p>
+    <p class="lead">3476 が戦った王城戦・SvS・霜竜の覇者の結果です。イベントごとのくわしい流れは、各イベントのページにあります。</p>
     <h2>結果</h2>
     ${(() => { const sv = res.filter(r => r.kind === "svs"); if (!sv.length) return ""; const w = sv.filter(r => r.result === "win").length, d = sv.filter(r => r.result === "other").length;
       return `<dl class="stats"><div><dt>SvS の回数</dt><dd class="num">${sv.length}</dd></div><div><dt>王城 勝ち</dt><dd class="num">${w}</dd></div><div><dt>王城を守った</dt><dd class="num">${d}</dd></div><div><dt>準備 勝ち</dt><dd class="num">${sv.filter(r => /準備 勝ち/.test(r.note || "")).length}</dd></div></dl>`; })()}
@@ -2930,7 +3077,7 @@ async function viewRecord() {
       <span class="res ${k[1]}">${esc(r.label || k[0])}</span></li>`; }).join("")}</ul>${res.length > 5 ? "</details>" : ""}`
       : `<div class="note">まだ記録がありません。王城戦・SvS・霜竜の覇者の結果が出たら、ここに入ります。</div>`}
     ${res.length && rec?.source ? `<p class="dim">${esc(rec.source)}</p>` : ""}
-    ${past.length ? `<h2>SvS のこれまで <small>Whiteout Stats の記録</small></h2>
+    ${past.length ? `<h2>SvS のこれまで <small>くわしくは <a href="#/svs/results">SvS の結果</a></small></h2>
     <ul class="rec svsrec">${past.map(r => `<li class="card"><span class="when num">${md(svsDate(r)).text}</span>
       <div><b>対 #${esc(r.opponent)}</b>${r.prep_score != null ? `<p>準備 ${jp(r.prep_score)} 対 ${jp(r.opponent_prep_score)}</p>` : ""}</div>
       <span class="rs">${svsRes(r) || `<span class="res">結果待ち</span>`}</span></li>`).join("")}</ul>` : ""}`;
@@ -2972,7 +3119,7 @@ async function viewStart() {
     ["同盟に入る", "まずは同盟に入りましょう。同盟に入っている人は、ほかの人から都市を攻撃されないルールです。", "#/power", "同盟を見る"],
     ["ルールを読む", "3476 には、攻撃や採集のルールがあります。", "#/rules", "ルールを見る"],
     ["日程を見る", "王城戦・SvS・霜竜の覇者など、王国みんなで戦う日があります。", "#/events", "日程を見る"],
-    ["SvS に備える", "SvS の準備の日まで、加速や火晶をためておくと王国の点になります。", "#/prep", "準備のしかた"],
+    ["SvS に備える", "SvS の準備の日まで、加速や火晶をためておくと王国の点になります。", "#/svs/prep", "準備のしかた"],
   ];
   const words = [
     ["SvS（最強王国）", "2つの王国が準備のポイントと戦闘で競うイベント。4週ごと。"],
@@ -3013,28 +3160,30 @@ const SITEMAP = [
     { name: "今週の 3476", href: "#/", text: "次の大きな予定、今日やること、今週伸びた人、王国の動き" },
     { name: "お問い合わせ", href: "#/contact", text: "サイトへのご意見・まちがいの報告" },
   ] },
-  { title: "備える", icon: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', items: [
-    { name: "SvS の準備", href: "#/prep", text: "対戦相手と準備の点数、日ごとのテーマ、ためておくもの" },
-    { name: "執政官バフ", href: "officials/", text: "執政官スキル・官職の回し方とクールタイム" },
-    { name: "英雄データベース", href: "#/heroes", text: "74人の英雄を世代・兵種・レア度で探せる" },
-    { name: "セカチャテスト", href: "#/quiz", text: "セカチャ講座の確認テスト（第1〜3回）" },
-  ] },
-  { title: "戦う", icon: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', items: [
-    { name: "王国間の戦い（まとめ）", href: "wars/", text: "SvS・霜竜の覇者・雪原兵器工場リーグ戦と次の予定" },
-    { name: "SvS 対戦", href: "#/svs", text: "相手の王国との比較、準備の点（日ごと）、相手のこれまでの SvS" },
-    { name: "SvS 王城戦の作戦（1/2）", href: "wars/plan/", text: "3同盟の役割分担、流れ、ゴースト感知のやり方" },
-    { name: "日程", href: "#/events", text: "王城戦・SvS・霜竜などの予定" },
+  { title: "イベント", icon: '<path d="M4 4l7 7M4 8V4h4M20 4l-7 7M20 8V4h-4"/><path d="M7 14l-3 3 3 3M17 14l3 3-3 3"/>', items: [
+    { name: "一覧・日程", href: "#/events", text: "イベントの一覧、王国の日程、ゲーム内のカレンダー" },
+    { name: "SvS", href: "#/svs", text: "概要・いまの段階・全体の流れ" },
+    { name: "準備", href: "#/svs/prep", text: "日ごとのテーマ、点数とランキング、ためておくもの", sub: true },
+    { name: "相手", href: "#/svs/vs", text: "箱主・乗り手・準備の強さの比べ", sub: true },
+    { name: "戦闘日", href: "#/svs/battle", text: "時刻、戦場のルール、着弾時刻・作戦", sub: true },
+    { name: "結果", href: "#/svs/results", text: "今回とこれまでの SvS", sub: true },
     { name: "霜竜の覇者", href: "dragon/", text: "流れ・参戦資格・同盟を移るとき・負傷兵・戦場のルール" },
-    { name: "戦績", href: "#/record", text: "王城戦・SvS・霜竜の覇者の勝ち負けと、これまでの SvS" },
+    { name: "戦績", href: "#/record", text: "王城戦・SvS・霜竜の覇者の勝ち負け" },
   ] },
   { title: "王国", icon: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>', items: [
     { name: "勢力図", href: "#/power", text: "王国の概要、各同盟のトップ、工程ステーション、同盟ランキング" },
     { name: "同盟のページ", href: "#/power", text: "勢力図の同盟名から開く。名簿と戦力", sub: true },
-    { name: "ランキング", href: "#/ranking", text: "地底探検・戦力などの個人ランキング" },
     { name: "地図", href: "#/map", text: "工程ステーションと上位600人の都市。拡大縮小・位置の共有" },
-    { name: "個人", href: "#/player", text: "戦力の上位600人の英雄・兵士・領主装備・戦力の内訳・伸び" },
+    { name: "ランキング", href: "#/ranking", text: "地底探検・戦力などの個人ランキング" },
     { name: "伸びた人", href: "#/growth", text: "この1週間で地底探検・戦力が伸びた人と、伸びた同盟" },
+    { name: "個人", href: "#/player", text: "戦力の上位600人の英雄・兵士・領主装備・戦力の内訳・伸び" },
     { name: "ルール", href: "#/rules", text: "王国のルール。チャット用にコピーできる" },
+    { name: "移民", href: "#/migration", text: "移民の方針、王国の人数、人の出入り" },
+    { name: "執政官バフ", href: "officials/", text: "執政官スキル・官職の回し方とクールタイム" },
+  ] },
+  { title: "学ぶ", icon: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>', items: [
+    { name: "英雄データベース", href: "#/heroes", text: "74人の英雄を世代・兵種・レア度で探せる。4人まで比べられる" },
+    { name: "セカチャテスト", href: "#/quiz", text: "確認テスト（第1〜4回）" },
   ] },
   { title: "ツール", icon: '<path d="M14.5 6.5a4 4 0 0 0 5 5L13 18l-3 3-4-4 3-3 6.5-6.5a4 4 0 0 0-1-1z"/>', items: [
     { name: "ツール一覧", href: "#/tools", text: "王国の誰でも使えるツール" },
@@ -3045,8 +3194,7 @@ const SITEMAP = [
     { name: "ペット洗練チェッカー", href: "tools/pet/", text: "洗練のスクショから品質と次に使う印を出す" },
   ] },
   { title: "はじめての人へ", icon: '<path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 10c0-4 3-6 8-6 0 4-3 6-8 6z"/>', items: [
-    { name: "はじめての人へ", href: "#/start", text: "最初にやること、同盟の選び方、よく出てくる言葉" },
-    { name: "移民", href: "#/migration", text: "移民の方針、王国の人数、人の出入り" },
+    { name: "はじめての人へ", href: "#/start", text: "最初にやること、同盟の選び方、よく出てくる言葉。移民は王国のまとまりに" },
   ] },
 ];
 async function viewSitemap() {
@@ -3278,6 +3426,8 @@ function viewTeam() {
 async function route() {
   const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
   const [page = "", query = ""] = (parts[0] || "").split("?");
+  // 前のアドレスから新しいページへ（チャットに貼ったリンクが切れないように）
+  if (page === "prep") { location.replace("#/svs/prep" + (parts[1] ? "/" + parts[1] : "")); return; }
   document.body.dataset.page = page || "home"; // コンテンツヘッダーの絵をページごとに変える
   setNav(page);
   if (!PSET) PSET = new Set(((await load("data/players/index.json"))?.players || []).map(r => String(r[0])));
@@ -3291,8 +3441,7 @@ async function route() {
     else if (page === "tools") await viewTools();
     else if (page === "sitemap") await viewSitemap();
     else if (page === "power") await viewPower();
-    else if (page === "prep") await viewPrep(parts[1]);
-    else if (page === "svs") await viewSvs();
+    else if (page === "svs") await viewSvsArea(parts[1], parts[2]);
     else if (page === "map") await viewMap(query);
     else if (page === "heroes") await viewHeroes();
     else if (page === "quiz") await viewQuiz();
@@ -3434,8 +3583,8 @@ async function route() {
   const PAGES = {
     // 王国ポータル
     home: ["home", "今週もがんばろう！"],
-    prep: ["prep", "ためて、一気に使おう！"], tools: ["prep", "便利な道具、そろってるよ"], officials: ["prep", "バフの時間をそろえよう"],
-    wars: ["war", "みんなで勝ちにいこう！"], svs: ["war", "相手を知って、勝ちにいこう！"], events: ["war", "次の戦い、もうすぐだよ"], dragon: ["war", "竜の時間、集合〜！"], rally: ["war", "着弾をそろえて、一気に！"],
+    prep: ["prep", "ためて、一気に使おう！"], heroes: ["prep", "英雄を調べてみよう"], quiz: ["prep", "腕だめししてみよう！"], tools: ["prep", "便利な道具、そろってるよ"], officials: ["prep", "バフの時間をそろえよう"],
+    wars: ["war", "みんなで勝ちにいこう！"], svs: ["war", "準備から王城戦まで、ここで見られるよ"], events: ["war", "次の戦い、どれにする？"], dragon: ["war", "竜の時間、集合〜！"], rally: ["war", "着弾をそろえて、一気に！"],
     power: ["kingdom", "3476 のいまを見てみよう"], alliance: ["kingdom", "同盟のみんなの顔ぶれだよ"], ranking: ["kingdom", "みんながんばってる！"], record: ["war", "これまでの戦いの記録だよ"], growth: ["kingdom", "今週伸びたのはだれかな？"], player: ["kingdom", "強さのひみつを見てみよう"], map: ["kingdom", "王国の地図だよ"], rules: ["kingdom", "ルールを守って、なかよくね"],
     start: ["start", "ようこそ 3476 へ！"], migration: ["start", "新しい仲間、大かんげい！"],
     // 同盟サイト
