@@ -522,19 +522,19 @@
 <p style="margin-top:12px">差は、いちばん長く持っている同盟どうしで比べます。王城戦は2:00まで。白旗が決まったら、集結と援軍を止めて、治療とシールドに切り替えます。</p></section>
 
 <section><h2>まだ決まっていないこと</h2><ul class="td">
-<li>ゴースト感知の2人（集結主以外から）</li><li>Lov・Diz・SSSの同盟チャット係</li><li>ゴースト集結はSSSかDizか（この案はSSS）</li><li>割れなかったときの、やり直しの合図</li><li>撤退ライン（今は仮）</li><li>白旗を決める人と、ペットを使う合図を出す人</li></ul></section>
+<li>ゴースト感知のもう1人（ARIN、BISMUTHを見る）</li><li>Lov・Diz・SSSの同盟チャット係</li><li>ゴースト集結はSSSかDizか（この案はSSS）</li><li>割れなかったときの、やり直しの合図</li><li>撤退ライン（今は仮）</li><li>白旗を決める人と、ペットを使う合図を出す人</li></ul></section>
 
 
   </div>
 </main>
 <script>{
-const U='未定',R=[['号令（SvS用DiscordのVC）',[['Diz','大豆さん']]],['着弾時刻の管理',[['Diz','ちゃんなおさん']]],['集結',[['Lov','キラキラさん、大豆さん'],['Diz','コムさん、明石さん']]],['ゴースト感知',[['',U+'（集結主以外から2人）']]],['ゴースト集結（SSSかDizかは未定）',[['SSS','基本は2連：くに、ayamanさん'],['','SSSが30人以上なら3連：＋サトっちさん'],['','40人以上なら4連：＋せーいーさん']]],['駐屯',[['Lov','キラキラさん']]],['援軍',[['','王城を取った同盟の、集結に乗っていない人']]],['同盟チャット係（VCの号令を書く）',[['Lov',U],['Diz',U],['SSS',U]]]];
+const U='未定',R=[['号令（SvS用DiscordのVC）',[['Diz','大豆さん']]],['着弾時刻の管理',[['Diz','ちゃんなおさん']]],['集結',[['Lov','キラキラさん、大豆さん'],['Diz','コムさん、明石さん']]],['ゴースト感知',[['','くに：gorilla、짝 동1'],['',U+'（もう1人）：ARIN、BISMUTH']]],['ゴースト集結（SSSかDizかは未定）',[['SSS','基本は2連：くに、ayamanさん'],['','SSSが30人以上なら3連：＋サトっちさん'],['','40人以上なら4連：＋せーいーさん']]],['駐屯',[['Lov','キラキラさん']]],['援軍',[['','王城を取った同盟の、集結に乗っていない人']]],['同盟チャット係（VCの号令を書く）',[['Lov',U],['Diz',U],['SSS',U]]]];
 const $=i=>document.getElementById(i),un=t=>t.startsWith(U)?`<span class="un">${t}</span>`:t;
 R[0][1][0][0]='';R[1][1][0][0]='';
 $('roles').innerHTML=R.map(([h,l])=>`<li><h3>${h}</h3>${l.map(([a,n])=>a?`<div><b>${a}</b><span>${un(n)}</span></div>`:`<span style="display:block">${un(n)}</span>`).join('')}</li>`).join('');
 const F=[['en','ARIN 駐屯','ほかの人の場合もある','','ARIN','en'],['us','Lov・Diz 集結','キラキラ・大豆<br>コム・明石','大豆のVC「着弾○分○秒」','','en'],['en','gorilla ゴースト集結','ほかの人の場合もある','Lov・Dizの集結から1分以内（予想）','','en'],['us','SSS ゴースト集結','くに・ayaman<br>30人以上ならサトっちも','相手の集結を感知','','en'],['us','Lov・Diz 着弾','同じ時刻に着弾','','Lov<br>Diz','us'],['en','gorilla 着弾','割ってから0〜50秒後の見込み','','gorilla','en'],['us','SSS 着弾','その5〜10秒後の見込み','','SSS','us'],['us','SSS 援軍','集結に乗っていない人','SSSが王城を取った','','us'],['us','Lov 駐屯','キラキラ。Lovは援軍を入れ続ける','VCの合図。相手の集結がない時','Lov','us'],['en','ARIN また集結','ほかの人の場合もある','部隊が戻り、治療したあと（予想）','','us'],['us','SSS ゴースト集結','くに・ayaman<br>30人以上ならサトっちも','Lovの盾マーク。LovがVCで報告','','us']];
 $('flow').innerHTML='<div class="hd">味方</div><div class="hd">王城</div><div class="hd">相手</div>'+F.map(([s,t,n,k,c,o])=>{const b=`<div class="st ${s}"><b>${t}</b>${n}${k?`<i>${k}</i>`:''}</div>`;return(s=='us'?b:'<div></div>')+`<div class="c ${o}">${c}</div>`+(s=='en'?b:'<div></div>')}).join('');
-$('enemy').innerHTML=[['感知1人目',['ARIN한국 1938','gorilla 1913']],['感知2人目',['짝 동1 1853','BISMUTH 1764']]].map(([h,l])=>`<div class="box"><h3>${h}</h3>${l.map(x=>`<p><b>${x}</b></p>`).join('')}</div>`).join('');
+$('enemy').innerHTML=[['くに',['gorilla 1913','짝 동1 1853']],['もう1人（未定）',['ARIN한국 1938','BISMUTH 1764']]].map(([h,l])=>`<div class="box"><h3>${h}</h3>${l.map(x=>`<p><b>${x}</b></p>`).join('')}</div>`).join('');
 $('copy').onclick=async e=>{const t='【当日の役割分担（案）】\n\n'+R.map(([h,l])=>'■'+h+'\n'+l.map(([a,n])=>(a?a+'：':'')+n).join('\n')).join('\n\n');const b=e.currentTarget;try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch{b.textContent='コピーできませんでした'}setTimeout(()=>b.textContent='役割分担をコピー',2000)};
 }</script>
 <footer>
