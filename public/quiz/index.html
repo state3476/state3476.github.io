@@ -71,6 +71,9 @@
   .qback { display: inline-block; margin: 0 0 12px; font-size: 13px; font-weight: 700; color: #3F4FB8; text-decoration: none; }
   .qback:hover { text-decoration: underline; }
   @media print { .qback { display: none; } }
+
+  /* スマホで左右にぶれないように（2027-01-02）：はみ出したものがあっても横に動かさない */
+  html, body { max-width: 100%; overflow-x: clip; }
 </style>
 <script src="../gc.js" defer></script>
 </head>

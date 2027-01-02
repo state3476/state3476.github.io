@@ -356,6 +356,9 @@
   footer .footnav a:hover { background: var(--accent-soft); text-decoration: none; }
   footer .footnote { margin: 0 auto; max-width: 36em; line-height: 1.8; text-wrap: balance; }
   footer .footname { margin: 12px 0 0; font-family: var(--font-round); font-size: 13px; font-weight: 700; color: #3F74B5; letter-spacing: .04em; }
+
+  /* スマホで左右にぶれないように（2027-01-02）：はみ出したものがあっても横に動かさない */
+  html, body { max-width: 100%; overflow-x: clip; }
 </style>
 <script src="../../gc.js" defer></script>
 </head>
