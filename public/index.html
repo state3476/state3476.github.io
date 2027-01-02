@@ -1047,6 +1047,10 @@
 
   /* スマホで左右にぶれないように（2027-01-02）：はみ出したものがあっても横に動かさない */
   html, body { max-width: 100%; overflow-x: clip; }
+
+  /* 今夜の作戦への入口（2027-01-02） */
+  a.swplan, .svsweek a.swplan { border: 0 !important; background: linear-gradient(#5B6FD0, #4458B8) !important; color: #fff !important; box-shadow: 0 4px 12px rgba(68,88,184,.25); padding: 12px 16px; }
+  a.swplan b, a.swplan small, a.swplan i, a.swplan svg { color: #fff !important; } a.swplan small { opacity: .9; }
 </style>
 <script src="gc.js" defer></script>
 </head>
@@ -2537,6 +2541,7 @@ function svsWeekHtml(plan, ph, svs, man) {
       <b class="swbig num" data-to="${on ? end.getTime() : castle.getTime()}" data-fmt="hms">${hmsLeft((on ? end : castle) - now)}</b>
       <p class="swsub">${on ? `戦闘の終わり（翌${hm(end)}）まで` : `王城戦は、準備で負けた側の王国で${fin ? `（今回は <b>#${esc(fin)}</b>）` : ""}`}</p>
     </section>
+    <a class="swtool card swplan" href="wars/plan/">${SVG('<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>')}<span><b>今夜の作戦</b><small>配置図・流れ・役割分担</small></span><i aria-hidden="true">›</i></a>
     <section class="sw2 card">
       <p class="swl">戦場でのルール</p>
       <ul class="swrules">${rules.map(r => `<li><span>${SVG(ruleIc(r))}</span>${esc(r)}</li>`).join("")}</ul>
@@ -3058,6 +3063,7 @@ async function viewSvsBattle() {
     <p class="lead">相手の王国へ移って戦える日です。王城戦は、準備で負けた側の王国で行われます。</p>
     ${svsTabs("battle")}
     ${when}
+    <a class="card swtool swplan" href="wars/plan/" style="padding:12px 16px;margin:0 0 12px">${SVG('<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>')}<span><b>今夜の作戦</b><small>配置図・流れ・役割分担</small></span><i aria-hidden="true">›</i></a>
     <a class="card jbtn" href="#/svs/join"><b>乗り手の参加登録</b><small>SSS の集結に乗ってくれる人はこちら</small><i aria-hidden="true">›</i></a>
     <h2>戦場でのルール</h2>
     <section class="card"><ul class="swrules">${rules.map(r => `<li><span>${SVG(ruleIc(r))}</span>${esc(r)}</li>`).join("")}</ul>
