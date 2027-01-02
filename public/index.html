@@ -1034,6 +1034,16 @@
   .svlinks small { display: block; font-size: 13px; color: var(--muted); } .svlinks i, .evh i { font-style: normal; font-size: 22px; color: var(--muted); }
   .evh p { margin: 4px 0 0; font-size: 14px; } .evh .evn { font-size: 13px; }
   .evh.off { opacity: .85; } .evh .soon { font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+
+  /* 急募（2027-01-02） */
+  .urgent { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; margin: 0 0 16px; padding: 12px 16px; border-radius: var(--r-md); background: var(--flame-soft); border: 2px solid var(--flame); }
+  .urgent .ug { padding: 4px 10px; border-radius: 999px; background: #C0473A; color: #fff; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .urgent b { color: var(--flame-ink); font-size: 16px; } .urgent p { margin: 4px 0 0; font-size: 14px; } .urgent small { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+  .urgent .ugo { display: inline-flex; align-items: center; min-height: 40px; margin-top: 8px; padding: 0 16px; border-radius: 999px; background: #C0473A; color: #fff; font-size: 14px; font-weight: 800; text-decoration: none; }
+  .jf { margin-top: 0; } .jflow { margin: 0; padding-left: 24px; display: grid; gap: 4px; font-size: 14px; }
+  .jbtn { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 12px 16px; margin: 0 0 16px; border: 2px solid var(--flame); background: var(--flame-soft); color: inherit; text-decoration: none; }
+  .jbtn b { color: var(--flame-ink); } .jbtn small { grid-column: 1; font-size: 13px; color: var(--muted); } .jbtn i { grid-row: 1 / 3; grid-column: 2; font-style: normal; font-size: 22px; }
 </style>
 <script src="gc.js" defer></script>
 </head>
@@ -2532,6 +2542,15 @@ function svsWeekHtml(plan, ph, svs, man) {
     <div class="swact">${copyBtn(svsChatLine(plan, "war"))}<a class="swgo" href="#/rules">王国のルール</a><a class="swgo" href="#/svs/vs">相手との比べ</a></div>`;
 }
 
+// ---------- 急募のお知らせ（2027-01-02）。site.json の urgent：{ title, text, href, until }。until を過ぎたら出さない ----------
+let URGENT = null;
+async function urgentHtml() {
+  if (URGENT === null) URGENT = (await load("content/site.json"))?.urgent || {};
+  const u = URGENT;
+  if (!u?.title || (u.until && Date.now() > Date.parse(u.until))) return "";
+  return `<section class="urgent" role="note"><span class="ug">急募</span><div><b>${esc(u.title)}</b>${u.text ? `<p>${esc(u.text)}</p>` : ""}${u.href ? `<a class="ugo" href="${esc(u.href)}">${esc(u.go || "くわしく・登録")} →</a>` : ""}${u.until ? `<small>${esc(md(u.until.slice(0, 10)).text)} ${esc(u.until.slice(11, 16))} まで</small>` : ""}</div></section>`;
+}
+
 // ---------- ホーム（今週） ----------
 const BIG = ["svs", "dragon", "castle", "fortress", "foundry", "canyon"];
 async function viewHome() {
@@ -2963,6 +2982,7 @@ async function viewSvsArea(sub, n) {
   if (sub === "vs") return viewSvs();
   if (sub === "battle") return viewSvsBattle();
   if (sub === "results") return viewSvsResults();
+  if (sub === "join") return viewSvsJoin();
   return viewSvsTop();
 }
 const svsLoad = () => Promise.all([load("content/events.json"), load("data/svs.json"), load("content/svs.json")]);
@@ -3035,6 +3055,7 @@ async function viewSvsBattle() {
     <p class="lead">相手の王国へ移って戦える日です。王城戦は、準備で負けた側の王国で行われます。</p>
     ${svsTabs("battle")}
     ${when}
+    <a class="card jbtn" href="#/svs/join"><b>乗り手の参加登録</b><small>SSS の集結に乗ってくれる人はこちら</small><i aria-hidden="true">›</i></a>
     <h2>戦場でのルール</h2>
     <section class="card"><ul class="swrules">${rules.map(r => `<li><span>${SVG(ruleIc(r))}</span>${esc(r)}</li>`).join("")}</ul>
       <p class="dim">相手の王国と取り決めをしたときは、それが優先です。</p></section>
@@ -3058,6 +3079,64 @@ async function viewSvsResults() {
     ${svsHistList(past, 0)}
     <p class="dim">霜竜の覇者・王城戦など、ほかのイベントの結果は<a href="#/record">戦績</a>にあります。</p>`;
 }
+
+// ---------- SvS の乗り手の参加登録（2027-01-02）。送り先はご意見フォームと同じ受け取り役（Worker → 非公開の Issue）。----------
+// Worker を変えずに使うため、種類は「サイト全体のお問い合わせ」で送り、本文の頭に【SvS参加】を付ける（Issue の検索で数えられる）
+const JOIN_TIMES = ["21:00からずっと", "23:00ごろまで", "0:00ごろまで", "途中から参加"];
+async function viewSvsJoin() {
+  const f = await formCfg();
+  app.innerHTML = `
+    <h1>SvS 乗り手の参加登録</h1>
+    <p class="lead">今夜の王城戦で、SSS の集結に乗ってくれる人の登録です。登録はここだけで受け付けます（個チャは不要）。</p>
+    ${svsTabs("battle")}
+    ${f?.endpoint ? `<form class="card fb fbf jf" data-t="${Date.now()}" novalidate>
+      <label class="fbl">ゲーム内の名前 <small>必須</small><input name="jname" maxlength="24" autocomplete="off" required></label>
+      <label class="fbl">いまの同盟<input name="jally" maxlength="8" autocomplete="off" placeholder="XYZ"></label>
+      <div class="fbl">出られる時間<div class="fbk" role="radiogroup" aria-label="出られる時間">${JOIN_TIMES.map((t, i) => `<label><input type="radio" name="jtime" value="${esc(t)}"${i ? "" : " checked"}><span>${esc(t)}</span></label>`).join("")}</div></div>
+      <label class="fbl">ひとこと <small>なくてもOK</small><input name="jnote" maxlength="80" autocomplete="off"></label>
+      <label class="fbhp" aria-hidden="true">この欄は空のまま<input name="hp" tabindex="-1" autocomplete="off"></label>
+      <div class="fbgo"><button type="submit" class="main">参加を登録する</button><span class="fbmsg" role="status"></span></div>
+      <small>登録した内容は、サイトを作っている人だけが読みます（公開されません）。</small>
+    </form>` : `<p class="dim">登録はまだ準備中です。</p>`}
+    <h2>登録したら</h2>
+    <ol class="jflow">
+      <li>治療を済ませて、病院を空けておく</li>
+      <li>昼のうちに <b>SSS</b> へ移動し、同盟チャットで「参加」とひとこと</li>
+      <li>20:00〜20:50 に配置につく（19:00 に王城のまわりからいったん出され、20:00 ごろから戻れる）</li>
+      <li>同盟チャットで指示を待つ</li>
+      <li>指示どおりに集結に乗る</li>
+    </ol>
+    <h2>参加すると</h2>
+    <ul class="svwhy">
+      <li>○ 王国が勝てば、全員の太陽コインが15枚 → 50枚に（戦争フェーズ。altema.jp）</li>
+      <li>○ 敵を倒す・自分の兵が負傷するだけでもポイントが入る。戦闘日の個人ランク報酬あり（altema.jp）</li>
+      <li>○ 王城への攻撃は、兵が負傷するだけ（病院に空きがあれば兵は減らない）</li>
+      <li>△ 人数が読めないので、余った人は砲台や単凸でポイント稼ぎをお願いするかも</li>
+      <li>△ 集結がかかったら乗るだけの作業です</li>
+      <li>△ 攻撃のあと30分はシールドを張れない</li>
+      <li>△ 元の同盟に戻ると階級はリセット（盟主にホワイトリストに入れてもらうと戻りやすい）</li>
+    </ul>`;
+}
+document.addEventListener("submit", async ev => {
+  const fm = ev.target.closest?.("form.jf"); if (!fm) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+  const f = await formCfg(), msg = fm.querySelector(".fbmsg"), btn = fm.querySelector("button");
+  const v = n => (fm.elements[n]?.value || "").trim();
+  const name = v("jname"), ally = v("jally").replace(/^\[|\]$/g, ""), time = fm.querySelector('input[name="jtime"]:checked')?.value || "";
+  if (!name) { msg.textContent = "名前を入れてください"; fm.elements.jname.focus(); return; }
+  btn.disabled = true; msg.textContent = "送っています…";
+  try {
+    const body = `【SvS参加】${ally ? `[${ally}] ` : ""}${name} / ${time}${v("jnote") ? ` / ${v("jnote")}` : ""}`;
+    const r = await fetch(f.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "サイト全体のお問い合わせ", body, name: [ally && `[${ally}]`, name].filter(Boolean).join(" "), hp: v("hp"), page: "#/svs/join", ms: Date.now() - Number(fm.dataset.t) }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+    fm.innerHTML = `<p class="fbdone">登録しました。ありがとう！下の「登録したら」の順に進めてください。</p>`;
+    window.gcEvent && gcEvent("svs-join");
+  } catch (e) {
+    btn.disabled = false;
+    msg.textContent = String(e.message) === "rate" ? "続けて送られています。1分ほどあけてください。" : "送れませんでした。少し時間をおいて、もう一度押してください。";
+  }
+}, true);
 
 // ---------- 王国：戦績・伸びた人 ----------
 const RESULT = { win: ["勝ち", "ok"], lose: ["負け", "ng"], draw: ["引き分け", ""], other: ["結果", ""] };
@@ -3453,6 +3532,10 @@ async function route() {
     else if (page === "growth") await viewGrowth();
     else if (page === "start") await viewStart();
     else await viewHome();
+    if (["", "svs", "events"].includes(page) && parts[1] !== "join") {
+      const uh = await urgentHtml();
+      if (uh) { const lead = app.querySelector(":scope > .lead") || app.querySelector(":scope > h1"); lead ? lead.insertAdjacentHTML("afterend", uh) : app.insertAdjacentHTML("afterbegin", uh); }
+    }
   } catch (e) {
     console.error(e);
     app.innerHTML = empty("データを読み込めませんでした", "少し時間をおいて開き直してください。");

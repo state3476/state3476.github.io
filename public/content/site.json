@@ -18,5 +18,13 @@
   "form": {
     "endpoint": "https://feedback-3476.sabaccoalliance.workers.dev/",
     "note": "ご意見・要望の受け取り役（Cloudflare Workers）の URL。空ならフォームは「準備中」。Worker のコードは scripts/feedback-worker.js"
+  },
+  "urgent": {
+    "title": "今夜のSvS 王城戦で、SSSの集結に乗ってくれる人を募集しています",
+    "text": "今日だけSSSに入って、終わったら元の同盟に戻ってOKです。参加できる人は、下のボタンから登録してください（個チャは不要です）。",
+    "until": "2027-01-02T22:00:00+09:00",
+    "note": "急募のお知らせ。until を過ぎると自動で消える。出さないときは title を空に",
+    "href": "#/svs/join",
+    "go": "参加を登録する"
   }
 }
