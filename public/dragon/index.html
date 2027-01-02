@@ -867,6 +867,11 @@ document.querySelectorAll("#roleTabs button").forEach(b => b.onclick = () => {
   @keyframes piyo-in { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
   @keyframes piyo-hop { 0%, 84%, 100% { transform: translateY(0); } 88% { transform: translateY(-8px) rotate(-2deg); } 92% { transform: translateY(0); } 95% { transform: translateY(-3px); } }
   @media (prefers-reduced-motion: reduce) { .piyo-pop svg, .piyo-foot svg, .piyo-hero, .piyo-hero svg { animation: none; } }
+
+  /* ぴよの吹き出しが画面からはみ出さないように（2027-01-02）：幅を縮められるようにして、どこでも折り返す */
+  .piyo-hero { max-width: 100%; }
+  .piyo-hero p { flex: 1 1 auto; min-width: 0; max-width: calc(100% - 128px); word-break: normal; overflow-wrap: anywhere; line-break: strict; }
+  @media (max-width: 420px) { .piyo-hero svg { width: 96px; height: 85px; } .piyo-hero p { max-width: calc(100% - 104px); font-size: 14px; padding: 8px 12px; } }
 </style>
 <script>
 // ぴよ：場面（TPO）に合わせて出す。表情・季節の小物・まとまりごとの衣装つき
